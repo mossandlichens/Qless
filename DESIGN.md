@@ -39,6 +39,20 @@ Every rule below is enforced in code and covered by tests. See [ACCESSIBILITY.md
 
 ## 1. Foundations
 
+### Logo
+<img src="docs/brand/qless-mark.svg" alt="Qless mark" width="48">
+
+The mark is a **Q whose tail is a line of people leaving the queue**: three dots that shrink and fade. It sits on a rounded square (radius 9 on 32) with a blue gradient from `#3D63F5` to `brand.primaryDark` (`#1D39C4`).
+
+| Asset | File | Use |
+|---|---|---|
+| Mark (SVG) | `docs/brand/qless-mark.svg` · `Frontend/public/favicon.svg` | Favicon, app icon, anywhere square |
+| In-app | `BrandMark` component (`size`, `showName`, `inverted`: white tile + blue Q for blue grounds) | Sidebar, header, sign-in, display board |
+| Logo + wordmark | `docs/brand/qless-logo.png` (light) · `qless-logo-dark.png` (dark) | README, slides, documents |
+| Touch icon | `Frontend/public/apple-touch-icon.png` (180px, square) | iOS home screen |
+
+The wordmark is "Qless" in Poppins 700. Keep the mark at least 16px, with clear space of a quarter of its size, and don't recolor or rotate it.
+
 ### Stack rules
 | Concern | Use | Don't |
 |---|---|---|

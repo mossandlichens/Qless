@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Avatar, Badge, Empty, Flex, Typography, theme } from 'antd';
 import { brand, chartColors, font } from '../tokens';
 
@@ -93,12 +94,25 @@ export function EmptyState({ title, description, action, image = Empty.PRESENTED
 }
 
 export function BrandMark({ size = 32, showName = true, inverted = false }) {
+  // Unique gradient id so several marks on one page don't clash.
+  const gradientId = `qless-bg-${useId().replace(/[^\w-]/g, "")}`;
+  // On blue grounds (inverted) the tile turns white and the Q blue.
+  const ink = inverted ? brand.primary : '#fff';
   return (
     <Flex align="center" gap={10}>
+      {/* The Q's tail is a line of people leaving the queue. Same artwork as docs/brand/qless-mark.svg. */}
       <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="9" fill={brand.primary} />
-        <circle cx="15" cy="15" r="7.5" fill="none" stroke="#fff" strokeWidth="2.6" />
-        <path d="M19.5 19.5 L24 24" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#3D63F5" />
+            <stop offset="1" stopColor={brand.primaryDark} />
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="9" fill={inverted ? '#fff' : `url(#${gradientId})`} />
+        <path d="M15.31 20.26 A7 7 0 1 1 20.26 15.31" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="19.7" cy="19.7" r="2.2" fill={ink} />
+        <circle cx="23.4" cy="23.4" r="1.7" fill={ink} fillOpacity="0.8" />
+        <circle cx="26.3" cy="26.3" r="1.2" fill={ink} fillOpacity="0.55" />
       </svg>
       {showName && (
         <span style={{ fontWeight: 700, fontSize: size * 0.6, letterSpacing: '-0.01em', color: inverted ? '#fff' : undefined }}>

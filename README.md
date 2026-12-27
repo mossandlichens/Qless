@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/qless-logo-dark.png">
+    <img src="docs/brand/qless-logo.png" alt="Qless" height="56">
+  </picture>
+</p>
+
 # Qless
 
 Queue management for any business where people wait: hospitals, salons, service centres, banks and public offices. Customers check live queues and book tokens online. Front desks register walk-ins. Providers call and serve people from their own workspace. Admins see at a glance which queues need attention. Everything updates in real time.

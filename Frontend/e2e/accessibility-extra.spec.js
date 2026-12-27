@@ -57,8 +57,11 @@ test.describe('Keyboard only', () => {
     // Let the opening animation finish before closing (slower machines in CI).
     await expect(page.locator('.ant-modal.ant-zoom-appear')).toHaveCount(0);
     await page.waitForTimeout(300);
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
+    // Retry Escape if it lands before the modal is listening (seen on slow CI runners).
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden({ timeout: 1000 });
+    }).toPass({ timeout: 10000 });
   });
 
   test('every interactive element shows a visible focus ring', async ({ page }) => {

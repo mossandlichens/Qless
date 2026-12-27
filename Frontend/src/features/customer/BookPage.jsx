@@ -84,7 +84,12 @@ export default function BookPage() {
           description={
             <Flex gap={8} wrap>
               {active.map((t) => (
-                <Button key={t.id} size="small" onClick={() => navigate(`/app/my-tokens/${t.id}`)}>
+                <Button
+                  key={t.id}
+                  size="small"
+                  style={{ height: 'auto', maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}
+                  onClick={() => navigate(`/app/my-tokens/${t.id}`)}
+                >
                   {t.displayCode} · {t.service.name} · {t.status === 'WAITING' ? `#${t.position}` : t.status.toLowerCase()}
                 </Button>
               ))}

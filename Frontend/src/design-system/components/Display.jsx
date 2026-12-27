@@ -12,7 +12,7 @@ export function TokenCode({ code, size = 'md', color }) {
         fontWeight: 700,
         fontSize: sizes[size],
         letterSpacing: size === 'xl' ? '0.04em' : '0.02em',
-        color: color ?? token.colorPrimary,
+        color: color ?? token.colorPrimaryText,
         lineHeight: 1,
         whiteSpace: 'nowrap',
       }}
@@ -47,7 +47,8 @@ const colorFor = (name = '') => chartColors[[...name].reduce((s, c) => s + c.cha
 
 export function UserAvatar({ name, size = 'default', online }) {
   const avatar = (
-    <Avatar size={size} style={{ background: colorFor(name), fontWeight: 600, flexShrink: 0 }}>
+    // Decorative: the person's name is always shown next to the avatar.
+    <Avatar aria-hidden="true" size={size} style={{ background: colorFor(name), fontWeight: 600, flexShrink: 0 }}>
       {initials(name)}
     </Avatar>
   );

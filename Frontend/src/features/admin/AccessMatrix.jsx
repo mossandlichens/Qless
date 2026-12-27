@@ -35,7 +35,7 @@ export default function AccessMatrix() {
           align: 'center',
           render: (_, c) =>
             c.roles.includes(role) ? (
-              <CheckCircleFilled style={{ color: token.colorSuccess }} aria-label="Allowed" />
+              <CheckCircleFilled role="img" style={{ color: token.colorSuccess }} aria-label="Allowed" />
             ) : (
               <MinusOutlined style={{ color: token.colorTextQuaternary }} aria-label="Not allowed" />
             ),

@@ -5,6 +5,6 @@ export { INDUSTRIES, termsFor, useTerms } from './terminology';
 export { default as PageHeader } from './components/PageHeader';
 export { default as StatCard } from './components/StatCard';
 export { default as HowItWorks } from './components/HowItWorks';
-export { StatusTag, SourceTag, PriorityTag, RoleTag } from './components/Tags';
+export { ToneTag, StatusTag, SourceTag, PriorityTag, RoleTag, LoadTag } from './components/Tags';
 export { TokenCode, LiveBadge, UserAvatar, PersonCell, EmptyState, BrandMark } from './components/Display';
 export { formatMinutes, timeAgo, formatTime } from './format';

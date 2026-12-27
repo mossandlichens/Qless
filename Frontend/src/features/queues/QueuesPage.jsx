@@ -39,7 +39,16 @@ export default function QueuesPage() {
       width: 56,
       render: (_, t) => (t.status === 'WAITING' ? <Typography.Text type="secondary">{position(t)}</Typography.Text> : <Badge status="processing" />),
     },
-    { title: 'Token', dataIndex: 'displayCode', width: 110, render: (c) => <TokenCode code={c} size="sm" /> },
+    {
+      title: 'Token',
+      dataIndex: 'displayCode',
+      width: 110,
+      render: (c, t) => (
+        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setSelectedId(t.id)} aria-label={`${c} details`}>
+          <TokenCode code={c} size="sm" />
+        </Button>
+      ),
+    },
     {
       title: terms.customer,
       key: 'customer',
@@ -61,7 +70,15 @@ export default function QueuesPage() {
   ];
 
   const finishedColumns = [
-    { title: 'Token', dataIndex: 'displayCode', render: (c) => <TokenCode code={c} size="sm" /> },
+    {
+      title: 'Token',
+      dataIndex: 'displayCode',
+      render: (c, t) => (
+        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setSelectedId(t.id)} aria-label={`${c} details`}>
+          <TokenCode code={c} size="sm" />
+        </Button>
+      ),
+    },
     { title: terms.customer, dataIndex: 'customerName' },
     { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag status={s} /> },
     { title: terms.provider, dataIndex: ['provider', 'name'], render: (n) => n ?? '—', responsive: ['md'] },
@@ -96,7 +113,7 @@ export default function QueuesPage() {
             label: (
               <Flex align="center" gap={8} style={{ padding: '4px 2px' }}>
                 {s.name}
-                <Badge count={s.waitingCount} showZero color={s.waitingCount ? undefined : '#d9d9d9'} size="small" />
+                <Badge count={s.waitingCount} showZero color={s.waitingCount ? undefined : '#5B6472'} size="small" />
               </Flex>
             ),
           }))}

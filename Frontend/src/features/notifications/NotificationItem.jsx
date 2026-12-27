@@ -31,6 +31,9 @@ export default function NotificationItem({ item, onClick, compact }) {
       gap={12}
       align="flex-start"
       onClick={onClick}
+      {...(onClick && !item.isRead
+        ? { role: 'button', tabIndex: 0, onKeyDown: (e) => (e.key === 'Enter' || e.key === ' ') && onClick() }
+        : {})}
       style={{
         padding: compact ? '12px 16px' : '16px 20px',
         cursor: onClick ? 'pointer' : 'default',
@@ -59,7 +62,12 @@ export default function NotificationItem({ item, onClick, compact }) {
           {timeAgo(item.createdAt)}
         </Typography.Text>
       </div>
-      {!item.isRead && <Badge status="processing" />}
+      {!item.isRead && (
+        <>
+          <Badge status="processing" />
+          <span className="qless-sr-only">Unread. Press to mark as read.</span>
+        </>
+      )}
     </Flex>
   );
 }

@@ -1,10 +1,14 @@
 import { theme as antdTheme } from 'antd';
-import { brand, font, layout, radius } from './tokens';
+import { brand, font, layout, radius, semanticText } from './tokens';
 
 // Builds the AntD ConfigProvider theme for a color mode.
 // Global tokens set the brand; component tokens tune individual components.
+// Text tokens are overridden where AntD's defaults fall below WCAG 2.2 AA (4.5:1):
+// AntD's "secondary"/description text is 45% black (3.4:1), so it is raised to 62%.
 export const getTheme = (mode = 'light') => {
   const dark = mode === 'dark';
+  const text = semanticText[mode];
+  const ink = dark ? '255, 255, 255' : '0, 0, 0';
   return {
     cssVar: { key: 'qless' },
     algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
@@ -14,7 +18,19 @@ export const getTheme = (mode = 'light') => {
       colorSuccess: brand.success,
       colorWarning: brand.warning,
       colorError: brand.error,
-      colorLink: brand.primary,
+      colorLink: text.primary,
+      colorLinkHover: dark ? '#ADC6FF' : brand.primaryDark,
+      colorPrimaryText: text.primary,
+      colorSuccessText: text.success,
+      colorWarningText: text.warning,
+      colorErrorText: text.error,
+      colorInfoText: text.info,
+      colorText: `rgba(${ink}, 0.88)`,
+      colorTextSecondary: `rgba(${ink}, 0.7)`,
+      colorTextTertiary: `rgba(${ink}, 0.62)`,
+      colorTextDescription: `rgba(${ink}, 0.62)`,
+      colorTextPlaceholder: `rgba(${ink}, 0.55)`,
+      colorTextLabel: `rgba(${ink}, 0.7)`,
       fontFamily: font.family,
       fontFamilyCode: font.mono,
       fontSize: 14,
@@ -24,6 +40,8 @@ export const getTheme = (mode = 'light') => {
       colorBgLayout: dark ? '#0B0F19' : '#F4F6FB',
       colorBgContainer: dark ? '#141A26' : '#FFFFFF',
       colorBorderSecondary: dark ? '#222B3B' : '#EAEDF3',
+      // Input borders are control boundaries: keep them ≥3:1 against the card.
+      colorBorder: dark ? '#5A6478' : '#8C8C8C',
       controlHeight: 36,
       wireframe: false,
       motionDurationMid: '0.2s',
@@ -40,21 +58,27 @@ export const getTheme = (mode = 'light') => {
       Menu: {
         itemBorderRadius: radius.sm + 2,
         itemMarginInline: 12,
-        itemHeight: 42,
+        itemHeight: 44,
         iconSize: 17,
         collapsedIconSize: 18,
         itemBg: 'transparent',
         subMenuItemBg: 'transparent',
-        itemSelectedBg: dark ? 'rgba(47,84,235,0.18)' : '#EEF2FF',
-        itemSelectedColor: brand.primary,
+        itemSelectedBg: dark ? 'rgba(47,84,235,0.24)' : '#EEF2FF',
+        itemSelectedColor: dark ? '#ADC6FF' : brand.primaryDark,
+        groupTitleColor: `rgba(${ink}, 0.62)`,
         groupTitleFontSize: 11,
       },
       Card: { paddingLG: 20, headerFontSize: 15 },
-      Table: { headerBg: dark ? '#182033' : '#F8FAFC', headerColor: dark ? '#A3ACBF' : '#5B6479', rowHoverBg: dark ? '#1A2233' : '#F8FAFF' },
+      // Selected tabs and pages are text in the primary color: use the readable variant in dark mode.
+      Tabs: { itemSelectedColor: text.primary, itemActiveColor: text.primary, itemHoverColor: text.primary, inkBarColor: text.primary },
+      Pagination: { itemActiveColor: text.primary, itemActiveBg: dark ? '#141A26' : '#FFFFFF' },
+      // Form error messages are text: use the readable error color for the theme.
+      Form: { colorError: text.error, labelColor: `rgba(${ink}, 0.88)` },
+      Table: { headerBg: dark ? '#182033' : '#F8FAFC', headerColor: dark ? '#C2C9D6' : '#4A5263', rowHoverBg: dark ? '#1A2233' : '#F8FAFF' },
       Statistic: { contentFontSize: 28 },
       Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none' },
       Tag: { defaultBg: dark ? '#1F2737' : '#F5F7FA' },
-      Segmented: { itemSelectedBg: dark ? '#2A3448' : '#FFFFFF' },
+      Segmented: { itemSelectedBg: dark ? '#2A3448' : '#FFFFFF', itemColor: `rgba(${ink}, 0.7)` },
     },
   };
 };

@@ -89,6 +89,7 @@ export default function SettingsPage() {
               </Typography.Paragraph>
               <Input
                 readOnly
+                aria-label="Waiting-room display link"
                 value={displayUrl}
                 suffix={
                   <Flex gap={4}>

@@ -1,7 +1,7 @@
-import { useNavigate } from 'react-router-dom';
-import { Button, Card, Flex, Tag, Typography, theme } from 'antd';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Card, Flex, Typography, theme } from 'antd';
 import { SoundOutlined } from '@ant-design/icons';
-import { TokenCode, formatMinutes, queueLoad } from '../../design-system';
+import { LoadTag, TokenCode, formatMinutes, queueLoad } from '../../design-system';
 import { useCallNext } from '../queues/queueApi';
 
 // One queue, readable at a glance: how many are waiting, who is being served, who's next.
@@ -21,12 +21,10 @@ export default function ServiceQueueCard({ service }) {
       styles={{ body: { display: 'flex', flexDirection: 'column', gap: 14, height: '100%' } }}
     >
       <Flex justify="space-between" align="center" gap={8}>
-        <Typography.Text strong ellipsis style={{ fontSize: 15 }}>
+        <Link to={`/app/queues?service=${service.id}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 600, fontSize: 15 }}>
           {service.name}
-        </Typography.Text>
-        <Tag color={load.color} style={{ marginInlineEnd: 0 }}>
-          {load.label}
-        </Tag>
+        </Link>
+        <LoadTag load={load} />
       </Flex>
 
       <Flex align="baseline" gap={6}>
@@ -39,7 +37,7 @@ export default function ServiceQueueCard({ service }) {
           <Typography.Text type="secondary">Now serving</Typography.Text>
           {now ? (
             <span>
-              <TokenCode code={now.displayCode} size="sm" color={now.status === 'CALLED' ? token.colorWarning : undefined} />
+              <TokenCode code={now.displayCode} size="sm" color={now.status === 'CALLED' ? token.colorWarningText : undefined} />
               {now.room && <Typography.Text type="secondary"> · {now.room}</Typography.Text>}
             </span>
           ) : (

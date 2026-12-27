@@ -23,6 +23,20 @@ This file is the reference. The same system is also published as a Claude Design
 
 ---
 
+## Accessibility (WCAG 2.2 AA)
+
+Every rule below is enforced in code and covered by tests. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
+- **Contrast:** text ≥ 4.5:1; controls, focus rings and chart colors ≥ 3:1, in both themes. Use `semanticText` (or AntD `color*Text` tokens) for words, and fills only for icons and borders. Tags always go through `ToneTag` (`tones` palette), never AntD preset colors, which fall below 4.5:1.
+- **Focus:** a 2px `focusRing` outline with a 2px offset. Never set `outline: none`.
+- **Landmarks:** a skip link to `#main` comes first. Use `header`, `nav aria-label="Main"`, `main`, `aside`.
+- **Fields:** every input has a visible label or an `aria-label`. Errors are linked through `aria-describedby`, and a failed submit focuses the first error.
+- **Targets:** ≥ 24px always, and ≥ 44px under `pointer: coarse`.
+- **Charts:** wrap in `figure` with a caption, mark the drawing `aria-hidden`, and add a `.qless-sr-only` data table.
+- **Keyboard:** anything clickable must be a real `button` or `Link`. For clickable rows and cards, expose a link or button inside them.
+- **Layout:** no sideways scroll at 320px; text survives 1.4.12 spacing.
+- **Motion:** honor `prefers-reduced-motion`.
+
 ## 1. Foundations
 
 ### Stack rules
@@ -41,8 +55,8 @@ CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind u
 | Token | Value | Use |
 |---|---|---|
 | `brand.primary` | `#2F54EB` | Primary actions, links, focus, selected nav |
-| `brand.accent` | `#13C2C2` | Live/streaming highlights, secondary chart series |
-| `brand.success / warning / error / info` | AntD presets | Status feedback only |
+| `brand.accent` | `#006D75` | Live/streaming highlights, secondary chart series (6.1:1) |
+| `brand.success / warning / error / info` | `#237804` / `#AD6800` / `#CF1322` / `#0958D9` | Fills and icons; use `semanticText` for words |
 | `radius.sm / md / lg / xl` | 6 / 10 / 14 / 20 | Inputs / cards / panels / hero surfaces |
 | `layout.siderWidth` | 248 (72 collapsed) | Sidebar |
 | `layout.headerHeight` | 64 | Top bar |

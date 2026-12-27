@@ -57,7 +57,7 @@ function WalkInForm({ services, onIssued }) {
         <Form.Item style={{ marginBottom: 20 }}>
           <Flex align="center" gap={12}>
             <Form.Item name="priority" valuePropName="checked" noStyle>
-              <Switch />
+              <Switch aria-label="Priority" />
             </Form.Item>
             <div>
               <Typography.Text strong>Priority</Typography.Text>

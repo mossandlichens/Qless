@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, Col, Descriptions, Flex, Input, Modal, Row, Segmented, Skeleton, Tag, Typography, theme } from 'antd';
 import { ClockCircleOutlined, EnvironmentOutlined, PhoneOutlined, PlusCircleOutlined, SearchOutlined, TeamOutlined } from '@ant-design/icons';
-import { EmptyState, HowItWorks, INDUSTRIES, PageHeader, TokenCode, formatMinutes, termsFor } from '../../design-system';
+import { EmptyState, HowItWorks, INDUSTRIES, PageHeader, ToneTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { useBookToken, useMyTokens, useOrganizations } from './customerApi';
 
 const ACTIVE = ['WAITING', 'CALLED', 'SERVING'];
 
 function waitTone(token, minutes) {
-  if (minutes <= 10) return token.colorSuccess;
-  if (minutes <= 30) return token.colorWarning;
-  return token.colorError;
+  if (minutes <= 10) return token.colorSuccessText;
+  if (minutes <= 30) return token.colorWarningText;
+  return token.colorErrorText;
 }
 
 function ServiceRow({ service, org, held, onBook }) {
@@ -25,7 +25,7 @@ function ServiceRow({ service, org, held, onBook }) {
           </Typography.Paragraph>
         )}
       </div>
-      <Flex gap={16} align="center">
+      <Flex gap={12} align="center" wrap>
         <Typography.Text type="secondary" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
           <TeamOutlined /> {service.waitingCount} waiting
         </Typography.Text>
@@ -33,9 +33,9 @@ function ServiceRow({ service, org, held, onBook }) {
           <ClockCircleOutlined /> ~{formatMinutes(service.estimatedWaitMinutes)}
         </Typography.Text>
         {held ? (
-          <Tag color="blue">You hold {held.displayCode}</Tag>
+          <ToneTag tone="blue">You hold {held.displayCode}</ToneTag>
         ) : (
-          <Button type="primary" ghost icon={<PlusCircleOutlined />} onClick={() => onBook(service, org)}>
+          <Button icon={<PlusCircleOutlined />} onClick={() => onBook(service, org)}>
             Get token
           </Button>
         )}
@@ -110,6 +110,7 @@ export default function BookPage() {
         <Input
           allowClear
           prefix={<SearchOutlined />}
+          aria-label="Search places and services"
           placeholder="Search a place, service or area"
           value={q}
           onChange={(e) => setQ(e.target.value)}

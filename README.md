@@ -9,9 +9,45 @@ Queue management for any business where people wait: hospitals, salons, service 
 | Database | PostgreSQL + Prisma ORM |
 | Auth | JWT access token (15 min, in memory) + rotating refresh token (httpOnly cookie, hashed in DB); role is re-checked against the DB on every request |
 | Realtime | Server-Sent Events: per-user channel (your tokens) + per-organization channel (queue changes, public display) |
-| Testing | Playwright end-to-end tests (`Frontend/e2e`) |
+| Testing | Playwright end-to-end tests, axe-core accessibility scans, keyboard, reflow and text-spacing checks (`Frontend/e2e`) |
+| Accessibility | WCAG 2.2 AA: see [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | Delivery | GitHub Actions → Docker images on GHCR → Docker Compose on the server |
 | Design | [DESIGN.md](DESIGN.md): tokens, components, patterns and rules |
+
+## Screenshots
+
+From the **Salon** demo (Luxe & Co. Hair Studio). Regenerate them with `cd Frontend && npm run screenshots`.
+
+| Sign in | Admin dashboard |
+|---|---|
+| ![Sign-in page](docs/screenshots/desktop-login.png) | ![Admin dashboard: status alert, three numbers, services sorted busiest first](docs/screenshots/desktop-admin-dashboard.png) |
+| **Front desk** | **Stylist: My queue** |
+| ![Front desk: walk-in form and live queue cards](docs/screenshots/desktop-frontdesk.png) | ![Stylist's current client with Complete and Refer actions](docs/screenshots/desktop-stylist-queue.png) |
+| **Customer: book a token** | **Customer: live ticket** |
+| ![Book a token filtered to salons](docs/screenshots/desktop-customer-book.png) | ![Customer's live ticket with progress steps](docs/screenshots/desktop-customer-ticket.png) |
+| **Admin: staff & roles** | **Waiting-room display** |
+| ![Staff list with roles](docs/screenshots/desktop-admin-staff.png) | ![Public display board](docs/screenshots/desktop-display-board.png) |
+
+**Mobile**
+
+| Sign in | Front desk | Menu | Stylist | Admin | Customer ticket |
+|---|---|---|---|---|---|
+| ![Mobile sign-in](docs/screenshots/mobile-login.png) | ![Mobile front desk](docs/screenshots/mobile-frontdesk.png) | ![Mobile navigation drawer](docs/screenshots/mobile-menu.png) | ![Mobile stylist queue](docs/screenshots/mobile-stylist-queue.png) | ![Mobile admin dashboard](docs/screenshots/mobile-admin-dashboard.png) | ![Mobile customer ticket](docs/screenshots/mobile-customer-ticket.png) |
+
+**Design system** ([DESIGN.md](DESIGN.md))
+
+![Design system: colour tokens, cover, status tags, ticket codes, stat and queue cards](docs/screenshots/design-system.png)
+
+## Accessibility
+
+The design targets **WCAG 2.2 AA**:
+- **Contrast:** 4.5:1 for text, and 3:1 for controls and chart colors.
+- **Keyboard:** visible focus, and a skip link.
+- **Forms:** labelled fields with announced errors.
+- **Touch:** 44px targets on touch screens.
+- **Charts:** text alternatives for every chart.
+
+axe-core runs on every page in CI, in both themes. `e2e/accessibility-extra.spec.js` also automates a keyboard-only flow, reflow at 400% zoom (320px) and WCAG 1.4.12 text spacing. A manual screen reader pass is still tracked in Qless (checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)).
 
 ## Live demo (one click, Docker)
 
@@ -104,7 +140,7 @@ npm run test:e2e                  # full suite against http://localhost:5173 (de
 E2E_BASE_URL=https://your-site npm run test:smoke   # read-only checks, safe for production
 ```
 
-The suite covers sign-in, role-based menus, access control, a front desk walk-in, a doctor calling and serving, a customer booking and cancelling, the public display, and a mobile layout check. `.mcp.json` registers the **Playwright MCP server**, so Claude Code can drive a browser for exploratory testing too.
+The suite covers sign-in, role-based menus, access control, a front desk walk-in, a doctor calling and serving, a customer booking and cancelling, the public display, and a mobile layout check. It also includes axe-core accessibility scans of every page in both themes, plus keyboard-only, 400% reflow and text-spacing tests. `.mcp.json` registers the **Playwright MCP server**, so Claude Code can drive a browser for exploratory testing too.
 
 ## Production (GitHub + Docker)
 
@@ -158,6 +194,8 @@ Qless/
 │       ├── layouts/         AppLayout (sidebar dashboard), AuthLayout
 │       └── features/        auth, profile, customer, frontdesk, provider, queues, admin, notifications, display
 ├── DESIGN.md                design system reference
+├── ACCESSIBILITY.md         WCAG 2.2 AA approach, tests and manual checklist
+├── docs/screenshots/        README screenshots (npm run screenshots)
 ├── Dockerfile               single image: API + built app (Render, one-container hosts)
 ├── render.yaml              Render blueprint (one-click live demo)
 ├── docker-compose.yml       local stack (build from source)

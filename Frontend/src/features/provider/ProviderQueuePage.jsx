@@ -62,7 +62,7 @@ function CurrentToken({ token, service }) {
       style={{ borderColor: token.status === 'CALLED' ? t.colorWarningBorder : t.colorPrimaryBorder, borderWidth: 2 }}
       title={
         <Flex align="center" gap={8}>
-          {token.status === 'CALLED' ? <SoundOutlined style={{ color: t.colorWarning }} /> : <SolutionOutlined style={{ color: t.colorPrimary }} />}
+          {token.status === 'CALLED' ? <SoundOutlined aria-hidden style={{ color: t.colorWarningText }} /> : <SolutionOutlined aria-hidden style={{ color: t.colorPrimary }} />}
           {token.status === 'CALLED' ? `Waiting for ${terms.customer.toLowerCase()} to arrive` : `${terms.visit} in progress`}
         </Flex>
       }
@@ -70,7 +70,7 @@ function CurrentToken({ token, service }) {
     >
       <Row gutter={[24, 24]} align="middle">
         <Col xs={24} md={10} style={{ textAlign: 'center' }}>
-          <TokenCode code={token.displayCode} size="xl" color={token.status === 'CALLED' ? t.colorWarning : undefined} />
+          <TokenCode code={token.displayCode} size="xl" color={token.status === 'CALLED' ? t.colorWarningText : undefined} />
           <div style={{ marginTop: 12 }}>
             <Statistic title={token.status === 'CALLED' ? 'Since called' : 'Duration'} value={clock(since, now)} styles={{ content: { fontFamily: 'var(--ant-font-family-code)' } }} />
           </div>
@@ -92,6 +92,7 @@ function CurrentToken({ token, service }) {
       <Divider />
       <Typography.Text strong>Notes</Typography.Text>
       <Input.TextArea
+        aria-label="Notes"
         rows={3}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}

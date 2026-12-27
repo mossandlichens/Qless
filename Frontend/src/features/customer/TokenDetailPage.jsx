@@ -51,7 +51,7 @@ export default function TokenDetailPage() {
             <Typography.Title level={4} style={{ margin: '4px 0 20px' }}>
               {token.service.name}
             </Typography.Title>
-            <TokenCode code={token.displayCode} size="xl" color={token.status === 'CALLED' ? t.colorWarning : undefined} />
+            <TokenCode code={token.displayCode} size="xl" color={token.status === 'CALLED' ? t.colorWarningText : undefined} />
 
             {token.status === 'CALLED' && (
               <Alert
@@ -87,6 +87,16 @@ export default function TokenDetailPage() {
                   We'll notify you when you're #2 and again when you're called.
                 </Typography.Text>
               </>
+            )}
+
+            {token.status === 'SERVING' && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginTop: 24, textAlign: 'left' }}
+                title={`Your ${terms.visit.toLowerCase()} is in progress`}
+                description={token.provider ? `With ${token.provider.name}${token.provider.room ? ` · ${token.provider.room}` : ''}.` : undefined}
+              />
             )}
 
             {token.status === 'COMPLETED' && (

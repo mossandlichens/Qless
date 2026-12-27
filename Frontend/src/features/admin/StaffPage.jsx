@@ -267,7 +267,7 @@ export default function StaffPage() {
                       { label: terms.providers, value: 'PROVIDER' },
                     ]}
                   />
-                  <Input allowClear prefix={<SearchOutlined />} placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260, maxWidth: '100%' }} />
+                  <Input allowClear prefix={<SearchOutlined />} aria-label="Search staff" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260, maxWidth: '100%' }} />
                 </Flex>
                 <Table
                   rowKey="id"

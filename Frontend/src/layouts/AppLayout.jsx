@@ -39,7 +39,11 @@ function SideMenu({ onNavigate }) {
     onNavigate?.();
   };
 
-  return <Menu mode="inline" items={items} selectedKeys={selected ? [selected.key] : []} onClick={onClick} style={{ borderInlineEnd: 0 }} />;
+  return (
+    <nav aria-label="Main">
+      <Menu mode="inline" items={items} selectedKeys={selected ? [selected.key] : []} onClick={onClick} style={{ borderInlineEnd: 0 }} />
+    </nav>
+  );
 }
 
 function OrgBadge({ collapsed }) {
@@ -116,6 +120,9 @@ export default function AppLayout() {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      <a href="#main" className="qless-skip">
+        Skip to main content
+      </a>
       {isMobile ? (
         <Drawer
           placement="left"
@@ -181,7 +188,7 @@ export default function AppLayout() {
             )}
             <NotificationBell />
             <Dropdown menu={userMenu} trigger={['click']} placement="bottomRight">
-              <Flex align="center" gap={10} style={{ cursor: 'pointer', paddingInlineStart: 4 }} role="button" aria-label="Account menu">
+              <Flex align="center" gap={10} style={{ cursor: 'pointer', paddingInlineStart: 4 }} role="button" tabIndex={0} aria-haspopup="menu">
                 <UserAvatar name={user.name} />
                 {screens.md && (
                   <Flex vertical style={{ lineHeight: 1.25 }}>
@@ -198,7 +205,7 @@ export default function AppLayout() {
           </Flex>
         </Header>
 
-        <Content style={{ padding: isMobile ? 16 : layout.pagePadding }}>
+        <Content id="main" tabIndex={-1} style={{ padding: isMobile ? 16 : layout.pagePadding }}>
           <div style={{ maxWidth: layout.contentMaxWidth, margin: '0 auto' }}>
             <Outlet />
           </div>

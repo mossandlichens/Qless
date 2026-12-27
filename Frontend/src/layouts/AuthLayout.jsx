@@ -14,11 +14,14 @@ export default function AuthLayout({ children }) {
   const { token } = theme.useToken();
   return (
     <Row style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+      <a href="#main" className="qless-skip">
+        Skip to main content
+      </a>
       <Col
         xs={0}
         lg={10}
         style={{
-          background: `linear-gradient(155deg, ${brand.primaryDark} 0%, ${brand.primary} 55%, #3E6BFF 100%)`,
+          background: `linear-gradient(155deg, ${brand.primaryDark} 0%, ${brand.primary} 100%)`,
           color: '#fff',
           padding: '48px 56px',
         }}
@@ -32,7 +35,7 @@ export default function AuthLayout({ children }) {
               <br />
               people's time.
             </Typography.Title>
-            <Typography.Paragraph style={{ color: 'rgba(255,255,255,0.8)', fontSize: 16, maxWidth: 440 }}>
+            <Typography.Paragraph style={{ color: 'rgba(255,255,255,0.92)', fontSize: 16, maxWidth: 440 }}>
               One platform for hospitals, salons, service centres, banks and public offices to run fair, transparent queues.
             </Typography.Paragraph>
             <Flex vertical gap={20} style={{ marginTop: 36 }}>
@@ -47,7 +50,7 @@ export default function AuthLayout({ children }) {
                   </Flex>
                   <div>
                     <div style={{ fontWeight: 600 }}>{title}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>{text}</div>
+                    <div style={{ color: 'rgba(255,255,255,0.92)', fontSize: 13 }}>{text}</div>
                   </div>
                 </Flex>
               ))}
@@ -69,7 +72,9 @@ export default function AuthLayout({ children }) {
         </Flex>
       </Col>
       <Col xs={24} lg={14} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '48px 16px' }}>
-        <div style={{ width: '100%', maxWidth: 460 }}>{children}</div>
+        <main id="main" tabIndex={-1} style={{ width: '100%', maxWidth: 460 }}>
+          {children}
+        </main>
       </Col>
     </Row>
   );

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Card, Flex, Input, Select, Table, Typography } from 'antd';
+import { Button, Card, Flex, Input, Select, Table, Typography } from 'antd';
 import { ProfileOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import {
@@ -36,7 +36,9 @@ export default function TodayTokensPage() {
       width: 130,
       render: (code, t) => (
         <Flex vertical gap={4} align="flex-start">
-          <TokenCode code={code} size="sm" />
+          <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setSelectedId(t.id)} aria-label={`${code} details`}>
+            <TokenCode code={code} size="sm" />
+          </Button>
           <PriorityTag priority={t.priority} />
         </Flex>
       ),
@@ -78,6 +80,7 @@ export default function TodayTokensPage() {
           <Input
             allowClear
             prefix={<SearchOutlined />}
+            aria-label="Search tokens"
             placeholder="Search token, name or phone"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -85,6 +88,7 @@ export default function TodayTokensPage() {
           />
           <Select
             allowClear
+            aria-label={`Filter by ${terms.service.toLowerCase()}`}
             placeholder={`All ${terms.services.toLowerCase()}`}
             value={serviceId}
             onChange={setServiceId}
@@ -93,6 +97,7 @@ export default function TodayTokensPage() {
           />
           <Select
             allowClear
+            aria-label="Filter by status"
             placeholder="Any status"
             value={status}
             onChange={setStatus}

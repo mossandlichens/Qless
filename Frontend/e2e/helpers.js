@@ -23,3 +23,11 @@ export async function dismissGuides(page) {
     for (const id of ['front-desk', 'queues', 'my-queue', 'book']) localStorage.setItem(`qless.howto.${id}`, '1');
   });
 }
+
+// Live pages keep a Server-Sent Events stream open, so "networkidle" never happens.
+// Wait for the page to finish loading its data instead.
+export async function waitForPage(page) {
+  await page.locator('#main').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.ant-skeleton, .ant-spin-spinning, .ant-table-placeholder .ant-spin'), null, { timeout: 15_000 });
+  await page.waitForTimeout(400);
+}

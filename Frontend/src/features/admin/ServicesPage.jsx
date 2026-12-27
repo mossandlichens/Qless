@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { App, Avatar, Button, Card, Drawer, Flex, Form, Input, InputNumber, Switch, Table, Tag, Tooltip, Typography } from 'antd';
 import { AppstoreOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { EmptyState, PageHeader, UserAvatar, useTerms } from '../../design-system';
+import { EmptyState, PageHeader, ToneTag, UserAvatar, useTerms } from '../../design-system';
 import { useServices } from '../queues/queueApi';
 import { useSaveService } from './adminApi';
 
@@ -113,7 +113,7 @@ export default function ServicesPage() {
                 </div>
               ),
             },
-            { title: 'Prefix', dataIndex: 'prefix', render: (p) => <Tag color="geekblue">{p}</Tag> },
+            { title: 'Prefix', dataIndex: 'prefix', render: (p) => <ToneTag tone="geekblue">{p}</ToneTag> },
             { title: 'Avg. time', dataIndex: 'avgServiceMinutes', render: (m) => `${m} min` },
             {
               title: terms.providers,
@@ -128,7 +128,7 @@ export default function ServicesPage() {
                     </Avatar.Group>
                   </Tooltip>
                 ) : (
-                  <Typography.Text type="warning">None assigned</Typography.Text>
+                  <Typography.Text type="danger">None assigned</Typography.Text>
                 ),
             },
             { title: 'Tokens issued', dataIndex: ['_count', 'tokens'], responsive: ['lg'] },

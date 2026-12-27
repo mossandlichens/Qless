@@ -34,8 +34,8 @@ function DetailsForm({ user }) {
       <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: 'Enter your name' }]}>
         <Input prefix={<UserOutlined />} />
       </Form.Item>
-      <Form.Item label="Email" extra="Contact your administrator to change your sign-in email.">
-        <Input prefix={<MailOutlined />} value={user.email} disabled />
+      <Form.Item label="Email" htmlFor="profile-email" extra="Contact your administrator to change your sign-in email.">
+        <Input id="profile-email" prefix={<MailOutlined />} value={user.email} disabled />
       </Form.Item>
       <Form.Item name="phone" label="Phone" rules={[{ pattern: /^\+?[\d\s()-]{7,20}$/, message: 'Enter a valid phone number' }]}>
         <Input prefix={<PhoneOutlined />} placeholder="+1 (555) 123-4567" />

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider, useSelector } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
@@ -17,10 +17,14 @@ injectStore(store);
 
 function ThemedApp() {
   const mode = useSelector((s) => s.ui.themeMode);
+  useEffect(() => {
+    document.documentElement.dataset.theme = mode;
+  }, [mode]);
   return (
     // AntD styles go into the "antd" CSS layer so Tailwind utilities can override layout.
     <StyleProvider layer>
-      <ConfigProvider theme={getTheme(mode)} locale={enUS}>
+      {/* Failed submits move focus to the first invalid field, so its error is announced. */}
+      <ConfigProvider theme={getTheme(mode)} locale={enUS} form={{ scrollToFirstError: { focus: true, block: 'center' } }}>
         <AntApp notification={{ placement: 'topRight', maxCount: 4 }} message={{ maxCount: 3 }}>
           <App />
         </AntApp>

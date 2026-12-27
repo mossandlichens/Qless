@@ -17,17 +17,34 @@ const save = (key, value) => {
   }
 };
 
+// Light is the default for every new session. ?theme=dark (used by the
+// accessibility tests and handy for demos) switches the current tab only.
+const initialTheme = () => {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get('theme');
+    if (fromUrl === 'dark' || fromUrl === 'light') sessionStorage.setItem('qless.theme', fromUrl);
+    return sessionStorage.getItem('qless.theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+};
+
 const uiSlice = createSlice({
   name: 'ui',
   initialState: {
     // Always start in light mode; dark mode is an opt-in for the current session only.
-    themeMode: 'light',
+    themeMode: initialTheme(),
     siderCollapsed: load('qless.sider', 'false') === 'true',
     liveStatus: 'offline', // connecting | connected | offline
   },
   reducers: {
     toggleTheme(state) {
       state.themeMode = state.themeMode === 'dark' ? 'light' : 'dark';
+      try {
+        sessionStorage.setItem('qless.theme', state.themeMode);
+      } catch {
+        /* ignore */
+      }
     },
     setSiderCollapsed(state, { payload }) {
       state.siderCollapsed = payload;

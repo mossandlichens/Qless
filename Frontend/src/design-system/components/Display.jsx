@@ -1,15 +1,17 @@
 import { Avatar, Badge, Empty, Flex, Typography, theme } from 'antd';
 import { brand, chartColors, font } from '../tokens';
 
-// Ticket code in a monospace face, the most important glyph in the product.
+// Ticket code in bold Poppins with tabular digits, the most important glyph in the product.
 export function TokenCode({ code, size = 'md', color }) {
   const { token } = theme.useToken();
-  const sizes = { sm: 15, md: 20, lg: 40, xl: 72 };
+  // Large sizes shrink on narrow screens so codes never overflow at 320px (400% zoom).
+  const sizes = { sm: 15, md: 20, lg: 'clamp(28px, 10vw, 40px)', xl: 'clamp(40px, 14vw, 72px)' };
   return (
     <span
       style={{
         fontFamily: font.mono,
         fontWeight: 700,
+        fontVariantNumeric: 'tabular-nums',
         fontSize: sizes[size],
         letterSpacing: size === 'xl' ? '0.04em' : '0.02em',
         color: color ?? token.colorPrimaryText,

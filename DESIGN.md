@@ -63,7 +63,7 @@ CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind u
 | `layout.pagePadding` | 24 (16 on mobile) | Content padding |
 | `layout.contentMaxWidth` | 1440 | Max content width |
 | `font.family` | Poppins | All UI text |
-| `font.mono` | JetBrains Mono | Ticket codes (`TokenCode`) |
+| `font.mono` | Poppins 700, tabular digits | Ticket codes (`TokenCode`) |
 
 `getTheme(mode)` returns the AntD `ConfigProvider` theme for `light` or `dark`. It sets the global tokens and the component tokens for Layout, Menu, Card, Table, Button, Tag and Segmented. Dark mode switches AntD's algorithm. Because components read colors via tokens, they need no changes.
 

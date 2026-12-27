@@ -35,7 +35,7 @@ export const layout = {
 };
 
 export const font = {
-  family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  family: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   mono: "'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace",
 };
 

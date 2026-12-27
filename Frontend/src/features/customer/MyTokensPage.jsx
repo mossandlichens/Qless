@@ -40,7 +40,13 @@ function ActiveTokenCard({ token }) {
               <div style={{ fontWeight: 600, fontSize: 18 }}>{formatMinutes(token.estimatedWaitMinutes)}</div>
             </div>
           </Flex>
-          <Progress percent={Math.round(100 / token.position)} showInfo={false} size="small" style={{ marginTop: 8 }} />
+          <Progress
+            percent={Math.round(100 / token.position)}
+            showInfo={false}
+            size="small"
+            style={{ marginTop: 8 }}
+            aria-label={`${token.displayCode}: position ${token.position} in line`}
+          />
         </>
       ) : (
         <Typography.Paragraph strong style={{ marginTop: 16, marginBottom: 0 }}>

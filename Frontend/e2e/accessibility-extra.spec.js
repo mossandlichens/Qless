@@ -54,6 +54,9 @@ test.describe('Keyboard only', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Keyboard Visitor')).toBeVisible();
     expect(await page.evaluate(() => !!document.activeElement?.closest('.ant-modal'))).toBe(true);
+    // Let the opening animation finish before closing (slower machines in CI).
+    await expect(page.locator('.ant-modal.ant-zoom-appear')).toHaveCount(0);
+    await page.waitForTimeout(300);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   });

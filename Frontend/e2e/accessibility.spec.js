@@ -57,6 +57,17 @@ for (const theme of ['light', 'dark']) {
       });
     }
 
+    test('customer with a waiting token', async ({ page }) => {
+      await signIn(page, 'mason.reed@mail.test', theme);
+      await waitForPage(page);
+      await page.getByRole('button', { name: 'Get token' }).first().click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Book token' }).click();
+      await expect(page).toHaveURL(/\/app\/my-tokens\/.+/);
+      await expectNoViolations(page, 'customer ticket');
+      await page.goto('/app/my-tokens');
+      await expectNoViolations(page, 'customer my-tokens with active tokens');
+    });
+
     test('login form errors are announced', async ({ page }) => {
       await page.goto(`/login?theme=${theme}`);
       await page.getByRole('button', { name: 'Sign in' }).click();

@@ -76,7 +76,13 @@ export const getTheme = (mode = 'light') => {
       Form: { colorError: text.error, labelColor: `rgba(${ink}, 0.88)` },
       Table: { headerBg: dark ? '#182033' : '#F8FAFC', headerColor: dark ? '#C2C9D6' : '#4A5263', rowHoverBg: dark ? '#1A2233' : '#F8FAFF' },
       Statistic: { contentFontSize: 28 },
-      Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none' },
+      Button: {
+        fontWeight: 500,
+        primaryShadow: 'none',
+        defaultShadow: 'none',
+        // Dark mode: danger text uses the readable red; solid danger buttons get dark text on it (6.8:1).
+        ...(dark && { colorError: text.error, colorErrorHover: '#FFA39E', colorErrorActive: '#FF4D4F', dangerColor: '#141A26' }),
+      },
       Tag: { defaultBg: dark ? '#1F2737' : '#F5F7FA' },
       Segmented: { itemSelectedBg: dark ? '#2A3448' : '#FFFFFF', itemColor: `rgba(${ink}, 0.7)` },
     },

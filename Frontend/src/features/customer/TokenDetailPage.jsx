@@ -82,7 +82,12 @@ export default function TokenDetailPage() {
                     </Col>
                   ))}
                 </Row>
-                <Progress percent={Math.round(100 / token.position)} showInfo={false} style={{ marginTop: 20 }} />
+                <Progress
+                  percent={Math.round(100 / token.position)}
+                  showInfo={false}
+                  style={{ marginTop: 20 }}
+                  aria-label={`Position ${token.position} in line`}
+                />
                 <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                   We'll notify you when you're #2 and again when you're called.
                 </Typography.Text>

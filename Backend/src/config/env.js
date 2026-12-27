@@ -11,6 +11,8 @@ const schema = z.object({
   REFRESH_TOKEN_DAYS: z.coerce.number().default(7),
   // Refresh cookie is Secure (HTTPS-only) in production by default; set false only for plain-HTTP trials.
   COOKIE_SECURE: z.stringbool().optional(),
+  // Folder with the built frontend; set in the single-container image.
+  STATIC_DIR: z.string().optional(),
   SIMULATE: z.stringbool().default(false),
   SIMULATE_INTERVAL_MS: z.coerce.number().min(1000).default(4000),
 });

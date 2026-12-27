@@ -13,6 +13,22 @@ Queue management for any business where people wait: hospitals, salons, service 
 | Delivery | GitHub Actions → Docker images on GHCR → Docker Compose on the server |
 | Design | [DESIGN.md](DESIGN.md): tokens, components, patterns and rules |
 
+## Live demo (one click, Docker)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mossandlichens/Qless)
+
+`render.yaml` deploys the root `Dockerfile` as one container. The API also serves the built app. It runs with a free Postgres database. On first start the demo data loads automatically (`SEED_DEMO_IF_EMPTY=true`), so the demo accounts below work straight away. The simulator keeps the queues moving. Render redeploys on every push to `main`.
+
+- **Sleeps when idle:** free instances sleep after 15 minutes without visitors, so the first visit after a pause takes about a minute.
+- **Database expires:** Render's free Postgres expires after 30 days. Upgrade the plan to keep it.
+
+The same image runs anywhere Docker does:
+
+```bash
+docker run -p 8080:4000 -e DATABASE_URL=postgresql://… -e JWT_ACCESS_SECRET=… -e JWT_REFRESH_SECRET=… \
+  -e COOKIE_SECURE=false -e SEED_DEMO_IF_EMPTY=true ghcr.io/mossandlichens/qless-app:latest
+```
+
 ## Roles & access
 
 One organization (tenant) per hospital, salon, branch and so on. The industry setting changes the app's wording everywhere (Patient/Doctor/Department ↔ Client/Stylist/Service ↔ Customer/Officer/Counter…).
@@ -142,6 +158,8 @@ Qless/
 │       ├── layouts/         AppLayout (sidebar dashboard), AuthLayout
 │       └── features/        auth, profile, customer, frontdesk, provider, queues, admin, notifications, display
 ├── DESIGN.md                design system reference
+├── Dockerfile               single image: API + built app (Render, one-container hosts)
+├── render.yaml              Render blueprint (one-click live demo)
 ├── docker-compose.yml       local stack (build from source)
 ├── docker-compose.prod.yml  production stack (GHCR images)
 ├── .env.production.example  production settings template

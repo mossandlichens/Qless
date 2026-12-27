@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -18,7 +19,8 @@ import publicRoutes from './modules/public/public.routes.js';
 export const app = express();
 
 app.set('trust proxy', 1);
-app.use(helmet());
+// Defaults, minus upgrade-insecure-requests so plain-HTTP trials still load assets.
+app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
@@ -35,6 +37,23 @@ app.use('/api/queue', queueRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/public', publicRoutes);
+
+// Single-container mode: the API also serves the built frontend (STATIC_DIR),
+// so one Docker image is the whole app. Unknown non-API paths get index.html.
+if (env.STATIC_DIR) {
+  app.use(
+    express.static(env.STATIC_DIR, {
+      index: false,
+      setHeaders: (res, file) => {
+        if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    }),
+  );
+  app.get(/^\/(?!api\/).*/, (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(env.STATIC_DIR, 'index.html'));
+  });
+}
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,8 +1,9 @@
-import { Col, Flex, Row, Typography, theme } from 'antd';
+import { Col, Flex, Row, theme } from 'antd';
 import { BrandMark, brand } from '../design-system';
+import AuthShowcase from './AuthShowcase';
 
-// Split screen: a short brand message on the left (hidden on small screens), form on the right.
-// Both sides are vertically centered so the headline and the form line up.
+// Split screen: a three-slide product showcase on the left (hidden on small screens), form on the right.
+// Both sides are vertically centered so the showcase and the form line up.
 export default function AuthLayout({ children }) {
   const { token } = theme.useToken();
   return (
@@ -20,17 +21,10 @@ export default function AuthLayout({ children }) {
         }}
       >
         {/* Flex lives on an inner wrapper so the Col's responsive hiding (xs=0) still applies.
-            The empty spacer mirrors the logo's height so the message sits at the true center. */}
-        <Flex vertical justify="space-between" style={{ minHeight: '100%' }}>
+            The empty spacer mirrors the logo's height so the showcase sits at the true center. */}
+        <Flex vertical justify="space-between" gap={32} style={{ minHeight: '100%' }} className="qless-auth-panel">
           <BrandMark size={34} inverted />
-          <div style={{ maxWidth: 420 }}>
-            <Typography.Title level={1} style={{ color: '#fff', fontWeight: 700, lineHeight: 1.15, marginBottom: 16 }}>
-              Queues that respect people's time.
-            </Typography.Title>
-            <Typography.Paragraph style={{ color: 'rgba(255,255,255,0.92)', fontSize: 17, lineHeight: 1.6, marginBottom: 0 }}>
-              Book a token, see your place in line, and get called when it's your turn.
-            </Typography.Paragraph>
-          </div>
+          <AuthShowcase />
           <div style={{ height: 34 }} aria-hidden="true" />
         </Flex>
       </Col>

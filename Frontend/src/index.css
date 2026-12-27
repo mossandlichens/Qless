@@ -172,6 +172,37 @@ body {
 }
 
 /* 2.3.3 – respect reduced motion. */
+/* Sign-in showcase controls: 24px targets, white focus ring on the blue panel. */
+.qless-auth-panel :focus-visible {
+  outline-color: #fff !important;
+}
+.qless-showcase-dot,
+.qless-showcase-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.qless-showcase-dot span {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #fff;
+  transition: width 0.3s ease, opacity 0.3s ease;
+}
+.qless-showcase-pause {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

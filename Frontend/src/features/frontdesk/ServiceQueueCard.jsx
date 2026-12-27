@@ -1,0 +1,70 @@
+import { useNavigate } from 'react-router-dom';
+import { Button, Card, Flex, Tag, Typography, theme } from 'antd';
+import { SoundOutlined } from '@ant-design/icons';
+import { TokenCode, formatMinutes, queueLoad } from '../../design-system';
+import { useCallNext } from '../queues/queueApi';
+
+// One queue, readable at a glance: how many are waiting, who is being served, who's next.
+export default function ServiceQueueCard({ service }) {
+  const { token } = theme.useToken();
+  const navigate = useNavigate();
+  const callNext = useCallNext();
+  const load = queueLoad(service.estimatedWaitMinutes);
+  const now = service.nowServing[0];
+  const next = service.upNext[0];
+
+  return (
+    <Card
+      hoverable
+      onClick={() => navigate(`/app/queues?service=${service.id}`)}
+      style={{ height: '100%' }}
+      styles={{ body: { display: 'flex', flexDirection: 'column', gap: 14, height: '100%' } }}
+    >
+      <Flex justify="space-between" align="center" gap={8}>
+        <Typography.Text strong ellipsis style={{ fontSize: 15 }}>
+          {service.name}
+        </Typography.Text>
+        <Tag color={load.color} style={{ marginInlineEnd: 0 }}>
+          {load.label}
+        </Tag>
+      </Flex>
+
+      <Flex align="baseline" gap={6}>
+        <span style={{ fontSize: 34, fontWeight: 700, lineHeight: 1 }}>{service.waitingCount}</span>
+        <Typography.Text type="secondary">waiting · about {formatMinutes(service.estimatedWaitMinutes)}</Typography.Text>
+      </Flex>
+
+      <Flex vertical gap={6} style={{ fontSize: 13 }}>
+        <Flex justify="space-between">
+          <Typography.Text type="secondary">Now serving</Typography.Text>
+          {now ? (
+            <span>
+              <TokenCode code={now.displayCode} size="sm" color={now.status === 'CALLED' ? token.colorWarning : undefined} />
+              {now.room && <Typography.Text type="secondary"> · {now.room}</Typography.Text>}
+            </span>
+          ) : (
+            <Typography.Text type="secondary">—</Typography.Text>
+          )}
+        </Flex>
+        <Flex justify="space-between">
+          <Typography.Text type="secondary">Next in line</Typography.Text>
+          {next ? <TokenCode code={next.displayCode} size="sm" color={token.colorText} /> : <Typography.Text type="secondary">—</Typography.Text>}
+        </Flex>
+      </Flex>
+
+      <Button
+        block
+        icon={<SoundOutlined />}
+        style={{ marginTop: 'auto' }}
+        disabled={!service.waitingCount}
+        loading={callNext.isPending}
+        onClick={(e) => {
+          e.stopPropagation();
+          callNext.mutate(service.id);
+        }}
+      >
+        Call next
+      </Button>
+    </Card>
+  );
+}

@@ -1,0 +1,178 @@
+# Qless Design System
+
+The Qless UI is built on **Ant Design v6** with a thin layer of product tokens, shared components and conventions. The goal is that any new screen looks like it was always part of the product, for any industry, in light or dark mode.
+
+Everything lives in `Frontend/src/design-system/` and is imported from one place:
+
+```js
+import { PageHeader, StatCard, StatusTag, TokenCode, useTerms, brand } from '../../design-system';
+```
+
+This file is the reference. The same system is also published as a Claude Design System for reuse in future work: https://claude.ai/artifact/DyDdgBLv8Z9ryY9n1LvCFB (private to the owner until shared).
+
+---
+
+## 0. Principles
+
+1. **Understandable at a glance.** A first-time user should know what to do within 5 seconds. Lead with one sentence or number, not a wall of widgets.
+2. **Calm under pressure.** Queues are stressful. Use generous spacing, one primary action per area, and plain words ("Waiting now", not "Queue depth").
+3. **Status at a glance.** Every token state has one color and one line icon, used the same way everywhere.
+4. **Live by default.** Data updates in real time. Show the Live indicator once (in the header) and never ask users to refresh.
+5. **Industry-neutral.** Never hard-code "patient" or "doctor". Use `useTerms()` so the same screen fits any business.
+6. **Light first.** The app always starts in light mode. Dark mode is an opt-in preference.
+
+---
+
+## 1. Foundations
+
+### Stack rules
+| Concern | Use | Don't |
+|---|---|---|
+| Components | AntD (`Card`, `Table`, `Form`, `Drawer`, `Modal`…) | Hand-rolled buttons, inputs, modals |
+| Color | `theme.useToken()` (`token.colorPrimary`, `token.colorSuccessBg`…) or `tokens.js` | Hex values or Tailwind color classes in feature code |
+| Icons | `@ant-design/icons` **Outlined** (line) set only | Filled/TwoTone icons (except a filled check in status confirmations), emoji |
+| Layout | AntD `Row/Col/Flex`, or Tailwind layout utilities (`flex`, `gap-*`, `grid`) | Tailwind preflight (disabled) or Tailwind for color |
+| Server state | TanStack Query | Copying API data into Redux |
+| Client state | Redux Toolkit (`auth`, `ui`) | Component-local state for global prefs |
+
+CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind utilities can adjust layout without fighting AntD.
+
+### Tokens (`tokens.js` → `theme.js`)
+| Token | Value | Use |
+|---|---|---|
+| `brand.primary` | `#2F54EB` | Primary actions, links, focus, selected nav |
+| `brand.accent` | `#13C2C2` | Live/streaming highlights, secondary chart series |
+| `brand.success / warning / error / info` | AntD presets | Status feedback only |
+| `radius.sm / md / lg / xl` | 6 / 10 / 14 / 20 | Inputs / cards / panels / hero surfaces |
+| `layout.siderWidth` | 248 (72 collapsed) | Sidebar |
+| `layout.headerHeight` | 64 | Top bar |
+| `layout.pagePadding` | 24 (16 on mobile) | Content padding |
+| `layout.contentMaxWidth` | 1440 | Max content width |
+| `font.family` | Inter | All UI text |
+| `font.mono` | JetBrains Mono | Ticket codes (`TokenCode`) |
+
+`getTheme(mode)` returns the AntD `ConfigProvider` theme for `light` or `dark`. It sets the global tokens and the component tokens for Layout, Menu, Card, Table, Button, Tag and Segmented. Dark mode switches AntD's algorithm. Because components read colors via tokens, they need no changes.
+
+### Typography
+- Page title: `Typography.Title level={3}` (inside `PageHeader`)
+- Card titles: AntD default (15px, 600)
+- Body: 14px; secondary text via `type="secondary"`
+- Ticket codes: always `<TokenCode>`, sizes `sm 15 / md 20 / lg 40 / xl 72`
+
+### Spacing
+A 4px base: 4, 8, 12, 16, 24 and 32. Use 16px grid gutters (`<Row gutter={[16, 16]}>`), 24px between page sections, and 12px inside compact rows.
+
+---
+
+## 2. Semantic mappings
+
+### Token status (one color + one icon, everywhere)
+| Status | Tag color | Icon | Meaning |
+|---|---|---|---|
+| `WAITING` | processing (blue) | ClockCircle | In the queue |
+| `CALLED` | warning (gold) | Sound | Asked to proceed |
+| `SERVING` | purple | Sync (spinning) | Being served now |
+| `COMPLETED` | success | CheckCircle | Visit finished |
+| `CANCELLED` | default | Stop | No longer needed |
+| `NO_SHOW` | error | ExclamationCircle | Didn't respond when called |
+| `TRANSFERRED` | cyan | Swap | Referred to another service |
+
+Render with `<StatusTag status={token.status} />`. Never build a status tag by hand.
+
+Other tags: `<SourceTag source>` (Online / Walk-in / Referral), `<PriorityTag priority>`, and `<RoleTag role title?>`.
+
+### Roles
+| Role | Label | Color | Home |
+|---|---|---|---|
+| `ADMIN` | Administrator | magenta | `/app/overview` |
+| `RECEPTIONIST` | Front desk | blue | `/app/front-desk` |
+| `PROVIDER` | industry term or job title | green | `/app/my-queue` |
+| `CUSTOMER` | Customer | default | `/app/book` |
+
+### Industry terminology (`terminology.js`)
+Qless serves any queue-based business, so **never hard-code “patient”, “doctor” or “department”**. Use `const terms = useTerms()` (staff) or `termsFor(industry)` (anywhere else):
+
+| key | Healthcare | Salon | Service centre | Bank | Public office |
+|---|---|---|---|---|---|
+| `customer` | Patient | Client | Customer | Customer | Citizen |
+| `provider` | Doctor | Stylist | Technician | Officer | Officer |
+| `service` | Department | Service | Service | Counter | Counter |
+| `room` | Room | Chair | Bench | Window | Counter |
+| `visit` | Consultation | Appointment | Job | Transaction | Request |
+
+Each key also has a plural (`customers`, `providers`, `services`). To add an industry, add an entry to `INDUSTRIES` (and the Prisma `Industry` enum). Every screen picks it up.
+
+---
+
+## 3. Components
+
+| Component | Purpose | Key props |
+|---|---|---|
+| `PageHeader` | Every page's title block | `icon`, `title`, `subtitle`, `extra` (actions) |
+| `StatCard` | KPI tile | `title`, `value`, `suffix`, `icon`, `tone` (primary/success/warning/error/info), `footer`, `loading` |
+| `StatusTag`, `SourceTag`, `PriorityTag`, `RoleTag` | Semantic tags | see above |
+| `TokenCode` | Ticket number | `code`, `size`, `color` |
+| `LiveBadge` | Pulsing “Live” indicator | `text` |
+| `UserAvatar` | Initials avatar with a stable color | `name`, `size` |
+| `PersonCell` | Avatar + name + subtitle | `name`, `subtitle`, `size` |
+| `EmptyState` | Empty data with a next step | `title`, `description`, `action` |
+| `HowItWorks` | Dismissible 3-step guide at the top of a page for first-time users | `id` (remembers dismissal), `steps: [{ title, text }]` |
+| `queueLoad(minutes)` | Turns an estimated wait into Calm / Busy / Very busy with a tag color | returns `{ level, label, color }` |
+| `BrandMark` | Logo | `size`, `showName`, `inverted` |
+| `formatMinutes`, `timeAgo`, `formatTime` | Consistent formatting | — |
+
+Feature-level building blocks you can reuse:
+- `features/queues/TokenActions`: the correct actions for a token, given its status and the viewer's role
+- `features/queues/TokenDrawer`: full token details with a timeline
+- `features/queues/TransferModal`: refer a customer to another service
+- `features/frontdesk/ServiceQueueCard`: compact live queue card
+- `features/frontdesk/TicketModal`: printable ticket
+
+---
+
+## 4. Patterns
+
+**Page anatomy.** `PageHeader` (title + one-line plain subtitle), then an optional `HowItWorks` guide, then at most **three** `StatCard`s, then content cards. Use one primary button per section. If a page needs more than three numbers, it is two pages.
+
+**Dashboards.** Open with a single status `Alert` that answers "is anything wrong?" (success when all is calm). Follow it with three numbers, then lists sorted by what needs attention first (e.g. busiest queue first, with `queueLoad` tags). Use one simple chart at most, below the fold, titled in plain words.
+
+**Navigation.** Keep each role's sidebar to the screens they use daily (customers 2, providers 1, front desk 3, admins ≤ 7). Show group headings only when there is more than one group. Profile and notifications live in the account menu.
+
+**Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus a `MoreOutlined` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
+
+**Forms.** Use `layout="vertical"` and `requiredMark="optional"`. Put a line-icon `prefix` on identity fields. Validate on the client with the same rules as the server (see `passwordRules`). Create and edit happen in a `Drawer` with Cancel/Save in the footer.
+
+**Destructive actions.** Confirm with `modal.confirm` (or `Popconfirm` for inline actions). The dialog names the item and the consequence, and the confirm button is `danger`. Prefer deactivating over deleting.
+
+**Feedback.** Use `message.success/error` for command results, and `notification` for real-time events (`TOKEN_CALLED` stays until dismissed). Use skeletons while loading. `EmptyState` always says what will appear or what to do next.
+
+**Real time.** The header shows one `<LiveBadge />`; don't repeat it on every page. SSE events invalidate TanStack Query keys (`queue`, `tokens`, `analytics`, `notifications`). Polling is only a slow safety net, and users never need to refresh.
+
+**Navigation & access.** `app/navigation.jsx` is the single source for sidebar items, route guards and role home pages. Add a page there, then add a `PAGES` entry in `App.jsx`. Backend routes enforce the same roles with `authorize()`.
+
+**Responsive.** At `lg` and up, the sidebar is collapsible. Below `lg`, it becomes a drawer opened from the header. Grids collapse via `Col` breakpoints, and the page has no horizontal scroll at 375px.
+
+**Accessibility.** Icon-only buttons need an `aria-label` or a `Tooltip`. Interactive non-buttons get `role="button"`, `tabIndex` and Enter handling. Status is never conveyed by color alone: every tag pairs an icon with a label.
+
+---
+
+## 5. Do & don't
+
+| Do | Don't |
+|---|---|
+| Use one primary button per card or section | Put two primary buttons side by side |
+| Confirm destructive actions with a modal that names the item | Cancel or disable on a single click |
+| Use AntD components and theme tokens for color | Use Tailwind color classes or raw hex in feature code |
+| Show skeletons while loading, and an `EmptyState` with a next step | Leave a blank area or a bare "No data" |
+| Write labels a newcomer understands ("Find a token", "Waiting now") | Use internal jargon ("Overview KPIs", "Queue depth", "SLA") |
+| Pair every icon-only button with a tooltip or `aria-label` | Rely on color alone to convey status |
+
+## 6. Adding a new screen (checklist)
+1. Add a nav entry (key, path, label fn, line icon, roles) in `app/navigation.jsx`.
+2. Add the page to `PAGES` in `App.jsx` (it's lazy-loaded automatically).
+3. Start with `<PageHeader icon title subtitle extra />`.
+4. Read labels with `useTerms()`; read colors with `theme.useToken()`.
+5. Fetch with TanStack Query under a key that the live updates already invalidate.
+6. Handle loading (Skeleton), empty (`EmptyState`) and error (`message.error`) states.
+7. Check it at 375px wide. Could a first-time user act within 5 seconds?
+8. Add a Playwright test for the main action (`Frontend/e2e`).

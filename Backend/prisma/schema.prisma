@@ -1,0 +1,157 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ADMIN        – manages one organization: services, staff, settings, analytics
+// RECEPTIONIST – front desk: issues walk-in tokens, manages every queue
+// PROVIDER     – doctor / stylist / technician / teller: serves one service's queue
+// CUSTOMER     – books and tracks tokens online
+enum Role {
+  ADMIN
+  RECEPTIONIST
+  PROVIDER
+  CUSTOMER
+}
+
+enum Industry {
+  HEALTHCARE
+  SALON
+  SERVICE_CENTER
+  BANK
+  GOVERNMENT
+  OTHER
+}
+
+enum TokenStatus {
+  WAITING
+  CALLED
+  SERVING
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  TRANSFERRED
+}
+
+enum TokenSource {
+  ONLINE
+  WALK_IN
+  TRANSFER
+}
+
+model Organization {
+  id        String    @id @default(uuid())
+  name      String
+  industry  Industry
+  address   String?
+  phone     String?
+  email     String?
+  services  Service[]
+  users     User[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model User {
+  id             String         @id @default(uuid())
+  name           String
+  email          String         @unique
+  phone          String?
+  passwordHash   String
+  role           Role           @default(CUSTOMER)
+  title          String?
+  room           String?
+  isActive       Boolean        @default(true)
+  organizationId String?
+  organization   Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceId      String?
+  service        Service?       @relation("ServiceProviders", fields: [serviceId], references: [id], onDelete: SetNull)
+  tokens         Token[]        @relation("CustomerTokens")
+  servedTokens   Token[]        @relation("ProviderTokens")
+  refreshTokens  RefreshToken[]
+  notifications  Notification[]
+  lastLoginAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([organizationId, role])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Service {
+  id                String       @id @default(uuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  prefix            String       @default("A")
+  avgServiceMinutes Int          @default(10)
+  isActive          Boolean      @default(true)
+  providers         User[]       @relation("ServiceProviders")
+  tokens            Token[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model Token {
+  id                String         @id @default(uuid())
+  number            Int
+  displayCode       String
+  serviceDate       DateTime       @db.Date
+  status            TokenStatus    @default(WAITING)
+  source            TokenSource    @default(ONLINE)
+  priority          Int            @default(0)
+  serviceId         String
+  service           Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  userId            String?
+  user              User?          @relation("CustomerTokens", fields: [userId], references: [id], onDelete: SetNull)
+  customerName      String
+  customerPhone     String?
+  providerId        String?
+  provider          User?          @relation("ProviderTokens", fields: [providerId], references: [id], onDelete: SetNull)
+  notes             String?
+  transferredFromId String?
+  notifications     Notification[]
+  calledAt          DateTime?
+  servedAt          DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([serviceId, serviceDate, number])
+  @@index([serviceId, serviceDate, status])
+  @@index([userId])
+  @@index([providerId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenId   String?
+  token     Token?   @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+  type      String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}

@@ -1,0 +1,71 @@
+/* Layer order: AntD component styles sit below Tailwind utilities.
+   Tailwind preflight is intentionally omitted – AntD provides the reset.
+   Rule: AntD owns components and colors (via theme tokens);
+   Tailwind utilities are for layout only (flex, grid, gap, spacing). */
+@layer theme, base, antd, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* Qless always starts in light mode, regardless of the OS setting. */
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: rgba(0, 0, 0, 0.88);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Live indicator */
+.qless-live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #52c41a;
+}
+.qless-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: qless-pulse 1.8s ease-out infinite;
+}
+.qless-live.is-offline .qless-live-dot {
+  background: #bfbfbf;
+}
+.qless-live.is-offline .qless-live-dot::after {
+  animation: none;
+}
+@keyframes qless-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* Highlight a row/card briefly when live data changes it */
+@keyframes qless-flash {
+  from { box-shadow: 0 0 0 3px rgba(250, 173, 20, 0.55); }
+  to { box-shadow: 0 0 0 3px rgba(250, 173, 20, 0); }
+}
+.qless-flash {
+  animation: qless-flash 1.6s ease-out;
+}
+
+/* Thin scrollbars inside the sider */
+.qless-sider-scroll {
+  scrollbar-width: thin;
+}
+
+@media print {
+  .qless-no-print { display: none !important; }
+}

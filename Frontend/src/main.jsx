@@ -1,0 +1,42 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Provider, useSelector } from 'react-redux';
+import { BrowserRouter } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { App as AntApp, ConfigProvider } from 'antd';
+import { StyleProvider } from '@ant-design/cssinjs';
+import enUS from 'antd/locale/en_US';
+import { store } from './app/store';
+import { queryClient } from './app/queryClient';
+import { injectStore } from './lib/api';
+import { getTheme } from './design-system';
+import App from './App';
+import './index.css';
+
+injectStore(store);
+
+function ThemedApp() {
+  const mode = useSelector((s) => s.ui.themeMode);
+  return (
+    // AntD styles go into the "antd" CSS layer so Tailwind utilities can override layout.
+    <StyleProvider layer>
+      <ConfigProvider theme={getTheme(mode)} locale={enUS}>
+        <AntApp notification={{ placement: 'topRight', maxCount: 4 }} message={{ maxCount: 3 }}>
+          <App />
+        </AntApp>
+      </ConfigProvider>
+    </StyleProvider>
+  );
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <ThemedApp />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </Provider>
+  </StrictMode>,
+);

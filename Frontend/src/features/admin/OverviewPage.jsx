@@ -1,0 +1,169 @@
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Alert, Badge, Button, Card, Col, Flex, Row, Skeleton, Tag, Typography, theme } from 'antd';
+import { CheckCircleOutlined, HomeOutlined, RightOutlined, SyncOutlined, TeamOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { PageHeader, PersonCell, StatCard, TokenCode, brand, formatMinutes, queueLoad, useTerms } from '../../design-system';
+import { selectUser } from '../auth/authSlice';
+import { useOverview } from '../queues/queueApi';
+import { useAnalytics } from './adminApi';
+
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+
+// Admin home. Designed to be understood in a few seconds:
+// one status sentence, three numbers, then which departments need attention.
+export default function OverviewPage() {
+  const { token } = theme.useToken();
+  const terms = useTerms();
+  const navigate = useNavigate();
+  const user = useSelector(selectUser);
+  const { data: services, isLoading: loadingQueues } = useOverview();
+  const { data: analytics, isLoading: loadingStats } = useAnalytics();
+  const loading = loadingQueues || loadingStats;
+
+  const sorted = [...(services ?? [])].sort((a, b) => b.estimatedWaitMinutes - a.estimatedWaitMinutes);
+  const veryBusy = sorted.filter((s) => queueLoad(s.estimatedWaitMinutes).level === 'very-busy');
+  const waiting = sorted.reduce((n, s) => n + s.waitingCount, 0);
+  const serving = sorted.reduce((n, s) => n + s.nowServing.length, 0);
+  const k = analytics?.kpis;
+  const firstName = user.name.split(' ')[0];
+
+  return (
+    <>
+      <PageHeader
+        icon={HomeOutlined}
+        title={`${greeting()}, ${firstName}`}
+        subtitle={`Here's what's happening at ${user.organization?.name ?? 'your organization'} right now.`}
+      />
+
+      {loading ? (
+        <Skeleton active />
+      ) : (
+        <>
+          {veryBusy.length ? (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 16 }}
+              title={`${veryBusy.map((s) => s.name).join(' and ')} ${veryBusy.length > 1 ? 'are' : 'is'} very busy`}
+              description={`People there may wait over an hour. Consider moving a ${terms.provider.toLowerCase()} to help.`}
+            />
+          ) : (
+            <Alert type="success" showIcon style={{ marginBottom: 16 }} title={`All ${terms.services.toLowerCase()} are running smoothly`} />
+          )}
+
+          <Row gutter={[16, 16]}>
+            <Col xs={24} md={8}>
+              <StatCard title="Waiting now" value={waiting} suffix="people" icon={TeamOutlined} tone="info" footer="In line across all queues" />
+            </Col>
+            <Col xs={24} md={8}>
+              <StatCard title="Being served" value={serving} suffix="people" icon={SyncOutlined} tone="warning" footer={`With a ${terms.provider.toLowerCase()} right now`} />
+            </Col>
+            <Col xs={24} md={8}>
+              <StatCard
+                title="Finished today"
+                value={k?.completed ?? 0}
+                suffix="people"
+                icon={CheckCircleOutlined}
+                tone="success"
+                footer={`Typical wait today: about ${formatMinutes(k?.avgWaitMinutes)}`}
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+            <Col xs={24} xl={15}>
+              <Card title={`${terms.services} right now`} extra={<Typography.Text type="secondary">Busiest first</Typography.Text>} styles={{ body: { padding: 0 } }}>
+                {sorted.map((s) => {
+                  const load = queueLoad(s.estimatedWaitMinutes);
+                  return (
+                    <Flex
+                      key={s.id}
+                      align="center"
+                      gap={16}
+                      wrap
+                      onClick={() => navigate(`/app/queues?service=${s.id}`)}
+                      style={{ padding: '14px 20px', borderBottom: `1px solid ${token.colorBorderSecondary}`, cursor: 'pointer' }}
+                    >
+                      <div style={{ flex: '1 1 180px', minWidth: 0 }}>
+                        <Flex align="center" gap={8}>
+                          <Typography.Text strong>{s.name}</Typography.Text>
+                          <Tag color={load.color} style={{ marginInlineEnd: 0 }}>
+                            {load.label}
+                          </Tag>
+                        </Flex>
+                        <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                          {s.nowServing.length ? (
+                            <>
+                              Now serving <TokenCode code={s.nowServing[0].displayCode} size="sm" color={token.colorText} />
+                              {s.nowServing[0].room && ` in ${s.nowServing[0].room}`}
+                            </>
+                          ) : (
+                            'Nobody being served'
+                          )}
+                        </Typography.Text>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <Typography.Text strong style={{ fontSize: 18 }}>
+                          {s.waitingCount}
+                        </Typography.Text>
+                        <Typography.Text type="secondary"> waiting</Typography.Text>
+                        <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+                          about {formatMinutes(s.estimatedWaitMinutes)}
+                        </Typography.Text>
+                      </div>
+                      <RightOutlined style={{ color: token.colorTextQuaternary }} />
+                    </Flex>
+                  );
+                })}
+              </Card>
+            </Col>
+
+            <Col xs={24} xl={9}>
+              <Card title={`${terms.providers} today`} styles={{ body: { padding: 0 } }}>
+                {analytics.byProvider.map((p) => (
+                  <Flex key={p.id} align="center" gap={12} style={{ padding: '12px 20px', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <PersonCell name={p.name} subtitle={p.service} size="small" />
+                    </div>
+                    <Badge status={p.busy ? 'processing' : 'success'} text={p.busy ? 'Busy' : 'Free'} />
+                    <Typography.Text type="secondary" style={{ width: 70, textAlign: 'right', fontSize: 13 }}>
+                      {p.served} seen
+                    </Typography.Text>
+                  </Flex>
+                ))}
+                <Flex justify="center" style={{ padding: 12 }}>
+                  <Button type="link" onClick={() => navigate('/app/staff')}>
+                    Manage staff
+                  </Button>
+                </Flex>
+              </Card>
+            </Col>
+          </Row>
+
+          <Card title="Arrivals today" style={{ marginTop: 16 }} extra={<Typography.Text type="secondary">People who joined a queue, by hour</Typography.Text>}>
+            <div style={{ height: 220 }}>
+              <ResponsiveContainer>
+                <BarChart data={analytics.hourly} margin={{ left: -20, right: 8, top: 8 }}>
+                  <CartesianGrid vertical={false} stroke={token.colorBorderSecondary} />
+                  <XAxis dataKey="hour" tickFormatter={(h) => dayjs(h).format('h A')} stroke={token.colorTextTertiary} fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis allowDecimals={false} stroke={token.colorTextTertiary} fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip
+                    cursor={{ fill: token.colorFillQuaternary }}
+                    labelFormatter={(h) => dayjs(h).format('h:00 – h:59 A')}
+                    formatter={(v) => [`${v} people`, 'Arrived']}
+                  />
+                  <Bar dataKey="issued" fill={brand.primary} radius={[6, 6, 0, 0]} maxBarSize={48} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </>
+      )}
+    </>
+  );
+}

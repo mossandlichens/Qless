@@ -21,8 +21,10 @@ From the **Salon** demo (Luxe & Co. Hair Studio). Regenerate them with `cd Front
 | Sign in | Admin dashboard |
 |---|---|
 | ![Sign-in page](docs/screenshots/desktop-login.png) | ![Admin dashboard: status alert, three numbers, services sorted busiest first](docs/screenshots/desktop-admin-dashboard.png) |
-| **Front desk** | **Stylist: My queue** |
-| ![Front desk: walk-in form and live queue cards](docs/screenshots/desktop-frontdesk.png) | ![Stylist's current client with Complete and Refer actions](docs/screenshots/desktop-stylist-queue.png) |
+| **Front desk** | **Front desk: issue walk-in token (flyout)** |
+| ![Front desk: live queue cards](docs/screenshots/desktop-frontdesk.png) | ![Walk-in token form in a flyout](docs/screenshots/desktop-frontdesk-flyout.png) |
+| **Stylist: My queue** | |
+| ![Stylist's current client with Complete and Refer actions](docs/screenshots/desktop-stylist-queue.png) | |
 | **Customer: book a token** | **Customer: live ticket** |
 | ![Book a token filtered to salons](docs/screenshots/desktop-customer-book.png) | ![Customer's live ticket with progress steps](docs/screenshots/desktop-customer-ticket.png) |
 | **Admin: staff & roles** | **Waiting-room display** |
@@ -30,9 +32,9 @@ From the **Salon** demo (Luxe & Co. Hair Studio). Regenerate them with `cd Front
 
 **Mobile**
 
-| Sign in | Front desk | Menu | Stylist | Admin | Customer ticket |
-|---|---|---|---|---|---|
-| ![Mobile sign-in](docs/screenshots/mobile-login.png) | ![Mobile front desk](docs/screenshots/mobile-frontdesk.png) | ![Mobile navigation drawer](docs/screenshots/mobile-menu.png) | ![Mobile stylist queue](docs/screenshots/mobile-stylist-queue.png) | ![Mobile admin dashboard](docs/screenshots/mobile-admin-dashboard.png) | ![Mobile customer ticket](docs/screenshots/mobile-customer-ticket.png) |
+| Sign in | Front desk | Walk-in flyout | Menu | Stylist | Admin | Customer ticket |
+|---|---|---|---|---|---|---|
+| ![Mobile sign-in](docs/screenshots/mobile-login.png) | ![Mobile front desk](docs/screenshots/mobile-frontdesk.png) | ![Mobile walk-in token flyout](docs/screenshots/mobile-frontdesk-flyout.png) | ![Mobile navigation drawer](docs/screenshots/mobile-menu.png) | ![Mobile stylist queue](docs/screenshots/mobile-stylist-queue.png) | ![Mobile admin dashboard](docs/screenshots/mobile-admin-dashboard.png) | ![Mobile customer ticket](docs/screenshots/mobile-customer-ticket.png) |
 
 **Design system** ([DESIGN.md](DESIGN.md))
 
@@ -109,7 +111,7 @@ These accounts exist only after loading the demo data (`npm run seed`). **Passwo
 ### Try the full flow in 5 minutes
 Use two browser windows (one normal, one private) to be signed in as two people at once.
 1. **Customer books.** Sign in as `ethan.brooks@mail.test`, open **Book a token**, then choose St. Mary's → General Medicine → **Get token**. Keep the page open: your position updates by itself.
-2. **Front desk adds a walk-in.** Sign in as `frontdesk@stmarys.test`. In **Front desk**, choose General Medicine, type a name, turn on **Priority**, then press **Issue token**.
+2. **Front desk adds a walk-in.** Sign in as `frontdesk@stmarys.test`. In **Front desk**, press **Issue walk-in token**, choose General Medicine, type a name, turn on **Priority**, then press **Issue token**.
 3. **Doctor serves.** Sign in as `doctor@stmarys.test` and press **Call next patient**. The priority walk-in comes first. Then press **Start**, then **Complete**, or **Refer** them to the Laboratory.
 4. **Customer is notified.** They see "Almost your turn" at #2 and "It's your turn — Room 101" when called.
 5. **Admin watches.** As `admin@stmarys.test`, the **Dashboard** says which departments are busy.

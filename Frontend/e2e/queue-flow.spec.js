@@ -9,14 +9,18 @@ test.describe('Queue flow', () => {
     await login(page, ACCOUNTS.frontDesk);
     await expect(page).toHaveURL(/\/app\/front-desk/);
 
+    await page.getByRole('button', { name: 'Issue walk-in token' }).click();
+    const flyout = page.getByRole('dialog', { name: 'Issue walk-in token' });
+    await expect(flyout).toBeVisible();
     await page.getByLabel('Department').click();
     await page.getByLabel('Department').fill('General');
     await page.keyboard.press('Enter');
     await page.getByLabel('Patient name').fill('Playwright Walker');
     await page.getByRole('switch').click();
-    await page.getByRole('button', { name: 'Issue token' }).click();
+    await flyout.getByRole('button', { name: 'Issue token' }).click();
+    await expect(flyout).toBeHidden();
 
-    const ticket = page.getByRole('dialog');
+    const ticket = page.getByRole('dialog', { name: /Token issued/ });
     await expect(ticket.getByText('Token issued')).toBeVisible();
     await expect(ticket.getByText(/^GM-\d{3}$/)).toBeVisible();
     await expect(ticket.getByText('Priority')).toBeVisible();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, Col, Flex, Form, Input, Row, Select, Skeleton, Switch, Typography } from 'antd';
+import { Button, Card, Col, Drawer, Flex, Form, Grid, Input, Row, Select, Skeleton, Switch, Typography } from 'antd';
 import { DesktopOutlined, IdcardOutlined, PhoneOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { EmptyState, HowItWorks, PageHeader, formatMinutes, useTerms } from '../../design-system';
@@ -7,24 +7,33 @@ import { useOverview, useWalkIn } from '../queues/queueApi';
 import ServiceQueueCard from './ServiceQueueCard';
 import TicketModal from './TicketModal';
 
-function WalkInForm({ services, onIssued }) {
+// Walk-in form in a flyout, opened from the page header.
+function WalkInDrawer({ open, onClose, services, onIssued }) {
   const [form] = Form.useForm();
   const terms = useTerms();
   const walkIn = useWalkIn();
+  const screens = Grid.useBreakpoint();
 
   const onFinish = (values) =>
     walkIn.mutate(values, {
       onSuccess: (token) => {
-        form.resetFields(['customerName', 'customerPhone', 'priority']);
+        form.resetFields();
         onIssued(token);
       },
     });
 
   return (
-    <Card
-      title={
-        <Flex align="center" gap={8}>
-          <PlusOutlined /> Issue walk-in token
+    <Drawer
+      open={open}
+      onClose={onClose}
+      size={screens.sm ? 440 : '100%'}
+      title="Issue walk-in token"
+      footer={
+        <Flex justify="flex-end" gap={8}>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="primary" icon={<IdcardOutlined />} loading={walkIn.isPending} onClick={() => form.submit()}>
+            Issue token
+          </Button>
         </Flex>
       }
     >
@@ -54,7 +63,7 @@ function WalkInForm({ services, onIssued }) {
         <Form.Item name="customerPhone" label="Phone number">
           <Input size="large" prefix={<PhoneOutlined />} placeholder="+1 (555) 123-4567" autoComplete="off" />
         </Form.Item>
-        <Form.Item style={{ marginBottom: 20 }}>
+        <Form.Item style={{ marginBottom: 0 }}>
           <Flex align="center" gap={12}>
             <Form.Item name="priority" valuePropName="checked" noStyle>
               <Switch aria-label="Priority" />
@@ -67,11 +76,10 @@ function WalkInForm({ services, onIssued }) {
             </div>
           </Flex>
         </Form.Item>
-        <Button type="primary" htmlType="submit" size="large" block icon={<IdcardOutlined />} loading={walkIn.isPending}>
-          Issue token
-        </Button>
+        {/* Lets Enter submit from any field. */}
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
       </Form>
-    </Card>
+    </Drawer>
   );
 }
 
@@ -80,6 +88,7 @@ export default function FrontDeskPage() {
   const orgId = useSelector((s) => s.auth.user?.organizationId);
   const { data: services, isLoading } = useOverview();
   const [issued, setIssued] = useState(null);
+  const [walkInOpen, setWalkInOpen] = useState(false);
   const sum = (k) => (services ?? []).reduce((s, x) => s + (typeof k === 'function' ? k(x) : x[k]), 0);
 
   return (
@@ -93,11 +102,14 @@ export default function FrontDeskPage() {
             : `${sum('waitingCount')} people waiting · ${sum((s) => s.nowServing.length)} being served right now`
         }
         extra={
-          <>
+          <Flex gap={8} wrap>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setWalkInOpen(true)}>
+              Issue walk-in token
+            </Button>
             <Button icon={<DesktopOutlined />} onClick={() => window.open(`/display/${orgId}`, '_blank', 'noopener')}>
               Open display screen
             </Button>
-          </>
+          </Flex>
         }
       />
 
@@ -110,31 +122,33 @@ export default function FrontDeskPage() {
         ]}
       />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={9} xl={8}>
-          <WalkInForm services={services ?? []} onIssued={setIssued} />
-        </Col>
-        <Col xs={24} lg={15} xl={16}>
-          {isLoading ? (
-            <Card>
-              <Skeleton active />
-            </Card>
-          ) : services.length ? (
-            <Row gutter={[16, 16]}>
-              {services.map((s) => (
-                <Col key={s.id} xs={24} md={12} xxl={8}>
-                  <ServiceQueueCard service={s} />
-                </Col>
-              ))}
-            </Row>
-          ) : (
-            <Card>
-              <EmptyState title={`No active ${terms.services.toLowerCase()}`} description="An administrator can add them under Management." />
-            </Card>
-          )}
-        </Col>
-      </Row>
+      {isLoading ? (
+        <Card>
+          <Skeleton active />
+        </Card>
+      ) : services.length ? (
+        <Row gutter={[16, 16]}>
+          {services.map((s) => (
+            <Col key={s.id} xs={24} md={12} xl={8}>
+              <ServiceQueueCard service={s} />
+            </Col>
+          ))}
+        </Row>
+      ) : (
+        <Card>
+          <EmptyState title={`No active ${terms.services.toLowerCase()}`} description="An administrator can add them under Management." />
+        </Card>
+      )}
 
+      <WalkInDrawer
+        open={walkInOpen}
+        onClose={() => setWalkInOpen(false)}
+        services={services ?? []}
+        onIssued={(token) => {
+          setWalkInOpen(false);
+          setIssued(token);
+        }}
+      />
       <TicketModal token={issued} onClose={() => setIssued(null)} />
     </>
   );

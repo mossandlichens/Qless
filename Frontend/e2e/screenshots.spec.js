@@ -42,6 +42,10 @@ test('desktop', async ({ page, request }) => {
   await page.context().clearCookies();
   await signIn(page, SALON.frontDesk);
   await shot(page, 'desktop-frontdesk');
+  await page.getByRole('button', { name: 'Issue walk-in token' }).click();
+  await page.getByRole('dialog', { name: 'Issue walk-in token' }).waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, 'desktop-frontdesk-flyout');
 
   await page.context().clearCookies();
   await signIn(page, SALON.stylist);
@@ -86,6 +90,12 @@ test('mobile', async ({ browser }) => {
 
   await signIn(page, SALON.frontDesk);
   await shot(page, 'mobile-frontdesk');
+  await page.getByRole('button', { name: 'Issue walk-in token' }).click();
+  await page.getByRole('dialog', { name: 'Issue walk-in token' }).waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, 'mobile-frontdesk-flyout');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog', { name: 'Issue walk-in token' }).waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.getByRole('menuitem', { name: 'Queues' }).waitFor();
   await page.waitForTimeout(400);

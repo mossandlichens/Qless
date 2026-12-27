@@ -68,6 +68,19 @@ for (const theme of ['light', 'dark']) {
       await expectNoViolations(page, 'customer my-tokens with active tokens');
     });
 
+    test('front desk walk-in flyout', async ({ page }) => {
+      await signIn(page, ACCOUNTS.frontDesk, theme);
+      await waitForPage(page);
+      await page.getByRole('button', { name: 'Issue walk-in token' }).click();
+      const flyout = page.getByRole('dialog', { name: 'Issue walk-in token' });
+      await expect(flyout).toBeVisible();
+      await expectNoViolations(page, 'walk-in flyout');
+      // Submitting empty shows the errors inside the flyout.
+      await flyout.getByRole('button', { name: 'Issue token' }).click();
+      await expect(flyout.getByText('Enter a name')).toBeVisible();
+      await expectNoViolations(page, 'walk-in flyout with errors');
+    });
+
     test('login form errors are announced', async ({ page }) => {
       await page.goto(`/login?theme=${theme}`);
       await page.getByRole('button', { name: 'Sign in' }).click();

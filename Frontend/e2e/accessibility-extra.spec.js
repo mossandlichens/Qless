@@ -42,6 +42,10 @@ test.describe('Keyboard only', () => {
     expect(await focusedName(page)).toBe('Skip to main content');
     await page.keyboard.press('Enter');
 
+    // The walk-in form opens in a flyout from the page header.
+    await tabUntil(page, () => document.activeElement?.textContent?.trim() === 'Issue walk-in token');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Issue walk-in token' })).toBeVisible();
     await tabUntil(page, () => document.activeElement?.getAttribute('role') === 'combobox');
     await page.keyboard.type('Pediatrics');
     await page.keyboard.press('Enter');
@@ -51,7 +55,7 @@ test.describe('Keyboard only', () => {
     await page.keyboard.press('Enter');
 
     // The ticket dialog opens with focus inside it, and Escape closes it.
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('dialog', { name: /Token issued/ });
     await expect(dialog.getByText('Keyboard Visitor')).toBeVisible();
     expect(await page.evaluate(() => !!document.activeElement?.closest('.ant-modal'))).toBe(true);
     // Let the opening animation finish before closing (slower machines in CI).

@@ -1,13 +1,10 @@
 name: CI/CD
 
-# Every push / PR:      end-to-end tests (Playwright) against a real Postgres.
-# Push to main:         + build & publish Docker images to GHCR
-#                       + deploy to the production server over SSH (when configured)
-#                       + Playwright smoke test against the live site.
+# Manual only: start it from the Actions tab ("Run workflow").
+# Runs end-to-end tests (Playwright) against a real Postgres, then on main
+# builds & publishes Docker images to GHCR, deploys over SSH (when configured)
+# and smoke-tests the live site. Pushes no longer trigger it automatically.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 concurrency:

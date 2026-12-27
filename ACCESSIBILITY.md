@@ -25,7 +25,7 @@ npx playwright test e2e/accessibility.spec.js        # axe-core: every page, lig
 npx playwright test e2e/accessibility-extra.spec.js  # keyboard only, 400% reflow, text spacing
 ```
 
-Both run in CI on every push and pull request, as part of `npm run test:e2e`.
+Both are part of `npm run test:e2e`, locally and in the (manual) CI workflow.
 
 ## Manual screen reader pass (tracked)
 

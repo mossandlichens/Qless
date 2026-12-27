@@ -146,12 +146,12 @@ The suite covers sign-in, role-based menus, access control, a front desk walk-in
 
 ## Production (GitHub + Docker)
 
-The pipeline is in `.github/workflows/ci-cd.yml`:
+The pipeline is in `.github/workflows/ci-cd.yml`. It runs **only when started by hand** (Actions tab → CI/CD → **Run workflow**); pushes don't trigger it.
 
-| Trigger | What happens |
+| Step | What happens |
 |---|---|
-| Every push and pull request | Postgres + API + built frontend start in CI → demo data is seeded → **Playwright E2E** runs |
-| Push to `main` (tests green) | Docker images are built and pushed to `ghcr.io/mossandlichens/qless-backend` and `qless-frontend` (tags `latest` and the commit SHA) |
+| Tests | Postgres + API + built frontend start in CI → demo data is seeded → **Playwright E2E** runs |
+| On `main` (tests green) | Docker images are built and pushed to `ghcr.io/mossandlichens/qless-backend` and `qless-frontend` (tags `latest` and the commit SHA) |
 | …and the server is configured | Over SSH, the server pulls the new images and restarts (`docker compose -f docker-compose.prod.yml up -d`). Database migrations run automatically on start |
 | …after deploy | A **Playwright smoke test** runs against the live URL |
 

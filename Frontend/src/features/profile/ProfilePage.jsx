@@ -26,7 +26,6 @@ function DetailsForm({ user }) {
   return (
     <Form
       layout="vertical"
-      requiredMark="optional"
       initialValues={{ name: user.name, phone: user.phone ?? '', title: user.title ?? '' }}
       onFinish={(v) => update.mutate(v, { onSuccess: () => message.success('Profile updated') })}
       style={{ maxWidth: 520 }}
@@ -61,7 +60,6 @@ function SecurityForm() {
     <Form
       form={form}
       layout="vertical"
-      requiredMark={false}
       style={{ maxWidth: 520 }}
       onFinish={({ currentPassword, newPassword }) =>
         change.mutate(

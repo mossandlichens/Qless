@@ -37,7 +37,7 @@ function WalkInDrawer({ open, onClose, services, onIssued }) {
         </Flex>
       }
     >
-      <Form form={form} layout="vertical" requiredMark="optional" onFinish={onFinish} initialValues={{ priority: false }}>
+      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ priority: false }}>
         <Form.Item name="serviceId" label={terms.service} rules={[{ required: true, message: `Choose a ${terms.service.toLowerCase()}` }]}>
           <Select
             size="large"

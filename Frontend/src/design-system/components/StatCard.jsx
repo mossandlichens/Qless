@@ -1,11 +1,30 @@
 import { Card, Flex, Skeleton, Typography, theme } from 'antd';
+import { useSelector } from 'react-redux';
 
-const TONES = ['primary', 'success', 'warning', 'error', 'info'];
+// Icon tile colors: [icon, ground]. Clear, recognisable hues (green = done) that still
+// keep 3:1 against their ground for non-text contrast (WCAG 1.4.11).
+const TILE = {
+  light: {
+    primary: ['#2F54EB', '#F0F5FF'],
+    success: ['#389E0D', '#F6FFED'],
+    warning: ['#AD6800', '#FFF7E6'],
+    error: ['#CF1322', '#FFF1F0'],
+    info: ['#0958D9', '#E6F4FF'],
+  },
+  dark: {
+    primary: ['#85A5FF', '#131629'],
+    success: ['#73D13D', '#162312'],
+    warning: ['#FFC53D', '#2B2111'],
+    error: ['#FF7875', '#2A1215'],
+    info: ['#69B1FF', '#111D2C'],
+  },
+};
 
 // KPI tile: label, big number, line icon in a tinted square, optional footnote.
 export default function StatCard({ title, value, suffix, icon: Icon, tone = 'primary', footer, loading }) {
   const { token } = theme.useToken();
-  const key = TONES.includes(tone) ? tone[0].toUpperCase() + tone.slice(1) : 'Primary';
+  const mode = useSelector((s) => s.ui.themeMode) === 'dark' ? 'dark' : 'light';
+  const [iconColor, ground] = TILE[mode][tone] ?? TILE[mode].primary;
   return (
     <Card variant="outlined" style={{ height: '100%' }}>
       {loading ? (
@@ -34,8 +53,8 @@ export default function StatCard({ title, value, suffix, icon: Icon, tone = 'pri
                 width: 40,
                 height: 40,
                 borderRadius: token.borderRadiusLG,
-                background: token[`color${key}Bg`],
-                color: token[`color${key}`],
+                background: ground,
+                color: iconColor,
                 fontSize: 18,
                 flexShrink: 0,
               }}

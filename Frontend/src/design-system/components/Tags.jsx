@@ -34,8 +34,12 @@ const SOURCE_ICONS = { ONLINE: GlobalOutlined, WALK_IN: UserAddOutlined, TRANSFE
 export function ToneTag({ tone = 'neutral', icon, children, style }) {
   const mode = useSelector((s) => s.ui.themeMode);
   const [color, background, borderColor] = (tones[tone] ?? tones.neutral)[mode === 'dark' ? 'dark' : 'light'];
+  // AntD only spaces a bare .anticon from the label; the wrapped icon needs an explicit gap.
   return (
-    <Tag icon={icon && <span aria-hidden="true">{icon}</span>} style={{ color, background, borderColor, ...style }}>
+    <Tag
+      icon={icon && <span aria-hidden="true">{icon}</span>}
+      style={{ color, background, borderColor, display: 'inline-flex', alignItems: 'center', gap: 4, ...style }}
+    >
       {children}
     </Tag>
   );

@@ -29,7 +29,7 @@ function ServiceDrawer({ service, open, onClose }) {
         </Flex>
       }
     >
-      <Form form={form} layout="vertical" requiredMark="optional" onFinish={onFinish} initialValues={service ?? { avgServiceMinutes: 10 }}>
+      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={service ?? { avgServiceMinutes: 10 }}>
         <Form.Item name="name" label="Name" rules={[{ required: true, min: 2, message: 'Enter a name' }]}>
           <Input placeholder={`e.g. ${terms.service === 'Department' ? 'Radiology' : 'Express service'}`} />
         </Form.Item>

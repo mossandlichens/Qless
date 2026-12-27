@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Avatar, Badge, Empty, Flex, Typography, theme } from 'antd';
 import { brand, chartColors, font } from '../tokens';
 
-// Ticket code in bold Poppins with tabular digits, the most important glyph in the product.
+// Ticket code in bold IBM Plex Sans with tabular digits, the most important glyph in the product.
 export function TokenCode({ code, size = 'md', color }) {
   const { token } = theme.useToken();
   // Large sizes shrink on narrow screens so codes never overflow at 320px (400% zoom).

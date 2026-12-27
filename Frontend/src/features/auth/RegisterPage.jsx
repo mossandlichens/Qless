@@ -27,7 +27,7 @@ export default function RegisterPage() {
         </Typography.Title>
         <Typography.Text type="secondary">Book tokens online and track your place in line from anywhere.</Typography.Text>
 
-        <Form layout="vertical" requiredMark="optional" onFinish={onFinish} style={{ marginTop: 24 }} size="large">
+        <Form layout="vertical" onFinish={onFinish} style={{ marginTop: 24 }} size="large">
           <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: 'Enter your full name' }]}>
             <Input prefix={<UserOutlined />} placeholder="Jordan Avery" autoComplete="name" />
           </Form.Item>

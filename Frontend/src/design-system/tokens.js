@@ -35,9 +35,9 @@ export const layout = {
 };
 
 export const font = {
-  family: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-  // Ticket codes use Poppins too, with tabular digits so codes line up (no dotted zero).
-  mono: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  family: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  // Ticket codes use the UI face too, with tabular digits so codes line up (no dotted zero).
+  mono: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
 };
 
 // Tag tones: text / ground / border per theme. Text meets 4.5:1 on its ground.

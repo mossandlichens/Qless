@@ -28,7 +28,7 @@ export default function LoginPage() {
         </Typography.Title>
         <Typography.Text type="secondary">Welcome back. Sign in to your workspace.</Typography.Text>
 
-        <Form layout="vertical" requiredMark={false} onFinish={onFinish} style={{ marginTop: 24 }} size="large">
+        <Form layout="vertical" onFinish={onFinish} style={{ marginTop: 24 }} size="large">
           <Form.Item name="email" label="Email" rules={[{ required: true, message: 'Enter your email' }, { type: 'email', message: 'Enter a valid email' }]}>
             <Input prefix={<MailOutlined />} placeholder="you@company.com" autoComplete="email" />
           </Form.Item>

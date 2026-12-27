@@ -75,7 +75,6 @@ function StaffDrawer({ member, open, onClose }) {
       <Form
         form={form}
         layout="vertical"
-        requiredMark="optional"
         onFinish={onFinish}
         initialValues={member?.id ? { ...member, serviceId: member.service?.id } : { role: 'RECEPTIONIST', password: generatePassword() }}
       >

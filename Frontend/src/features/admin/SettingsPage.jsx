@@ -28,7 +28,7 @@ export default function SettingsPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>
           <Card title="Details">
-            <Form form={form} layout="vertical" initialValues={data} onFinish={onFinish} requiredMark="optional">
+            <Form form={form} layout="vertical" initialValues={data} onFinish={onFinish}>
               <Form.Item name="name" label="Organization name" rules={[{ required: true, min: 2 }]}>
                 <Input />
               </Form.Item>

@@ -24,7 +24,7 @@ function ThemedApp() {
     // AntD styles go into the "antd" CSS layer so Tailwind utilities can override layout.
     <StyleProvider layer>
       {/* Failed submits move focus to the first invalid field, so its error is announced. */}
-      <ConfigProvider theme={getTheme(mode)} locale={enUS} form={{ scrollToFirstError: { focus: true, block: 'center' } }}>
+      <ConfigProvider theme={getTheme(mode)} locale={enUS} form={{ requiredMark: true, scrollToFirstError: { focus: true, block: 'center' } }}>
         <AntApp notification={{ placement: 'topRight', maxCount: 4 }} message={{ maxCount: 3 }}>
           <App />
         </AntApp>

@@ -51,7 +51,7 @@ The mark is a **Q whose tail is a line of people leaving the queue**: three dots
 | Logo + wordmark | `docs/brand/qless-logo.png` (light) · `qless-logo-dark.png` (dark) | README, slides, documents |
 | Touch icon | `Frontend/public/apple-touch-icon.png` (180px, square) | iOS home screen |
 
-The wordmark is "Qless" in Poppins 700. Keep the mark at least 16px, with clear space of a quarter of its size, and don't recolor or rotate it.
+The wordmark is "Qless" in IBM Plex Sans 700. Keep the mark at least 16px, with clear space of a quarter of its size, and don't recolor or rotate it.
 
 ### Stack rules
 | Concern | Use | Don't |
@@ -76,8 +76,8 @@ CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind u
 | `layout.headerHeight` | 64 | Top bar |
 | `layout.pagePadding` | 24 (16 on mobile) | Content padding |
 | `layout.contentMaxWidth` | 1440 | Max content width |
-| `font.family` | Poppins | All UI text |
-| `font.mono` | Poppins 700, tabular digits | Ticket codes (`TokenCode`) |
+| `font.family` | IBM Plex Sans | All UI text |
+| `font.mono` | IBM Plex Sans 700, tabular digits | Ticket codes (`TokenCode`) |
 
 `getTheme(mode)` returns the AntD `ConfigProvider` theme for `light` or `dark`. It sets the global tokens and the component tokens for Layout, Menu, Card, Table, Button, Tag and Segmented. Dark mode switches AntD's algorithm. Because components read colors via tokens, they need no changes.
 
@@ -168,7 +168,7 @@ Feature-level building blocks you can reuse:
 
 **Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus a `MoreOutlined` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
 
-**Forms.** Use `layout="vertical"` and `requiredMark="optional"`. Put a line-icon `prefix` on identity fields. Validate on the client with the same rules as the server (see `passwordRules`). Create and edit happen in a `Drawer` with Cancel/Save in the footer.
+**Forms.** Use `layout="vertical"`. Required fields show the red asterisk (set globally in `ConfigProvider`); optional fields get no marker. Put a line-icon `prefix` on identity fields. Validate on the client with the same rules as the server (see `passwordRules`). Create and edit happen in a `Drawer` with Cancel/Save in the footer.
 
 **Destructive actions.** Confirm with `modal.confirm` (or `Popconfirm` for inline actions). The dialog names the item and the consequence, and the confirm button is `danger`. Prefer deactivating over deleting.
 

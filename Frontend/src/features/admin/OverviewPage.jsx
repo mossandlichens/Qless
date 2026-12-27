@@ -26,7 +26,7 @@ const greeting = () => {
 };
 
 // Admin home. Designed to be understood in a few seconds:
-// one status sentence, three numbers, then which departments need attention.
+// one status line, three numbers, then which departments need attention.
 export default function OverviewPage() {
   const { token } = theme.useToken();
   const terms = useTerms();
@@ -62,7 +62,11 @@ export default function OverviewPage() {
               showIcon
               style={{ marginBottom: 16 }}
               title={`${veryBusy.map((s) => s.name).join(' and ')} ${veryBusy.length > 1 ? 'are' : 'is'} very busy`}
-              description={`People there may wait over an hour. Consider moving a ${terms.provider.toLowerCase()} to help.`}
+              action={
+                <Button size="small" onClick={() => navigate('/app/queues')}>
+                  See queues
+                </Button>
+              }
             />
           ) : (
             <Alert
@@ -81,7 +85,6 @@ export default function OverviewPage() {
                 suffix="people"
                 icon={TeamOutlined}
                 tone="info"
-                footer="In line across all queues"
               />
             </Col>
             <Col xs={24} md={8}>
@@ -91,7 +94,6 @@ export default function OverviewPage() {
                 suffix="people"
                 icon={SyncOutlined}
                 tone="warning"
-                footer={`With a ${terms.provider.toLowerCase()} right now`}
               />
             </Col>
             <Col xs={24} md={8}>
@@ -101,7 +103,6 @@ export default function OverviewPage() {
                 suffix="people"
                 icon={CheckCircleOutlined}
                 tone="success"
-                footer={`Typical wait today: about ${formatMinutes(k?.avgWaitMinutes)}`}
               />
             </Col>
           </Row>

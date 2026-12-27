@@ -30,7 +30,7 @@ export default function TransferModal({ token, open, onClose }) {
       <Typography.Paragraph type="secondary">
         {token?.customerName} will get a new priority token in the selected {terms.service.toLowerCase()} and be notified.
       </Typography.Paragraph>
-      <Form form={form} layout="vertical" requiredMark={false}>
+      <Form form={form} layout="vertical">
         <Form.Item name="serviceId" label={terms.service} rules={[{ required: true, message: `Choose a ${terms.service.toLowerCase()}` }]}>
           <Select
             placeholder={`Select ${terms.service.toLowerCase()}`}

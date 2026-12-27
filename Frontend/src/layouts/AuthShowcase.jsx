@@ -4,8 +4,8 @@ import {
   BellOutlined,
   CheckCircleFilled,
   WarningFilled,
-  PauseOutlined,
-  CaretRightOutlined,
+  LeftOutlined,
+  RightOutlined,
   SoundOutlined,
 } from '@ant-design/icons';
 import { brand } from '../design-system';
@@ -228,17 +228,24 @@ const SLIDES = [
 const INTERVAL = 6000;
 
 // Three-slide product showcase for the sign-in panel. Auto-advances, but pauses on hover or
-// focus, has a Pause button (WCAG 2.2.2) and stays still for people who prefer reduced motion.
+// focus, stops for good once someone uses Previous/Next or a dot (WCAG 2.2.2), and stays
+// still for people who prefer reduced motion.
 export default function AuthShowcase() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const [stopped, setStopped] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   const [hovering, setHovering] = useState(false);
 
   useEffect(() => {
-    if (paused || hovering) return undefined;
+    if (stopped || hovering) return undefined;
     const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), INTERVAL);
     return () => clearInterval(id);
-  }, [paused, hovering]);
+  }, [stopped, hovering]);
+
+  // Manual navigation takes over from the timer.
+  const go = (i) => {
+    setStopped(true);
+    setIndex((i + SLIDES.length) % SLIDES.length);
+  };
 
   return (
     <section
@@ -300,7 +307,10 @@ export default function AuthShowcase() {
         })}
       </div>
 
-      <Flex align="center" gap={14} style={{ marginTop: 28 }}>
+      <Flex align="center" gap={12} style={{ marginTop: 28 }}>
+        <button type="button" className="qless-showcase-arrow" aria-label="Previous slide" onClick={() => go(index - 1)}>
+          <LeftOutlined />
+        </button>
         <Flex gap={8}>
           {SLIDES.map(({ title }, i) => (
             <button
@@ -309,24 +319,14 @@ export default function AuthShowcase() {
               className="qless-showcase-dot"
               aria-label={`Show slide ${i + 1}: ${title}`}
               aria-current={i === index ? 'true' : undefined}
-              onClick={() => setIndex(i)}
+              onClick={() => go(i)}
             >
-              <span
-                style={{
-                  width: i === index ? 24 : 8,
-                  opacity: i === index ? 1 : 0.55,
-                }}
-              />
+              <span style={{ width: i === index ? 24 : 8, opacity: i === index ? 1 : 0.55 }} />
             </button>
           ))}
         </Flex>
-        <button
-          type="button"
-          className="qless-showcase-pause"
-          aria-label={paused ? 'Play slides' : 'Pause slides'}
-          onClick={() => setPaused((p) => !p)}
-        >
-          {paused ? <CaretRightOutlined /> : <PauseOutlined />}
+        <button type="button" className="qless-showcase-arrow" aria-label="Next slide" onClick={() => go(index + 1)}>
+          <RightOutlined />
         </button>
       </Flex>
     </section>

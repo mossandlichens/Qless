@@ -177,7 +177,7 @@ body {
   outline-color: #fff !important;
 }
 .qless-showcase-dot,
-.qless-showcase-pause {
+.qless-showcase-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,11 +196,15 @@ body {
   background: #fff;
   transition: width 0.3s ease, opacity 0.3s ease;
 }
-.qless-showcase-pause {
+.qless-showcase-arrow {
   width: 32px;
   height: 32px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.16);
+  transition: background 0.2s ease;
+}
+.qless-showcase-arrow:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {

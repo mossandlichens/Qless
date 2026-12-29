@@ -17,7 +17,8 @@ const base = {
   serviceId: z.uuid().nullable().optional(),
 };
 const createSchema = z.object({ ...base, email: z.email().toLowerCase(), password });
-const updateSchema = z.object({ ...base, isActive: z.boolean(), password }).partial();
+// No password here: each person changes their own from their profile.
+const updateSchema = z.object({ ...base, isActive: z.boolean() }).partial();
 const listSchema = z.object({ role: staffRole.optional(), q: z.string().trim().max(80).optional() });
 
 router.use(authenticate, authorize('ADMIN'), requireOrganization);

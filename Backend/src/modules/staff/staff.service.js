@@ -40,7 +40,7 @@ export const create = async (user, { password, ...data }) => {
   return publicUser(created);
 };
 
-export const update = async (user, id, { password, ...data }) => {
+export const update = async (user, id, data) => {
   const target = await prisma.user.findUnique({ where: { id } });
   assertSameOrganization(user, target);
   if (target.id === user.id && (data.isActive === false || (data.role && data.role !== 'ADMIN'))) {
@@ -56,12 +56,11 @@ export const update = async (user, id, { password, ...data }) => {
     data: {
       ...data,
       serviceId: role === 'PROVIDER' ? serviceId : null,
-      ...(password && { passwordHash: await bcrypt.hash(password, 10) }),
     },
     include,
   });
-  // Disabling or resetting a password ends that person's sessions.
-  if (data.isActive === false || password) {
+  // Disabling someone ends their sessions.
+  if (data.isActive === false) {
     await prisma.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
   }
   return publicUser(updated);

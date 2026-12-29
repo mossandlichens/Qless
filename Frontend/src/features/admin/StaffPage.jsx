@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { App, Badge, Button, Card, Drawer, Dropdown, Flex, Form, Input, Modal, Radio, Segmented, Select, Table, Typography, theme } from 'antd';
+import { App, Badge, Button, Card, Drawer, Dropdown, Flex, Form, Input, Radio, Segmented, Select, Table, Typography, theme } from 'antd';
 import {
   EditOutlined,
-  KeyOutlined,
   MoreOutlined,
   PlusOutlined,
   SafetyOutlined,
@@ -139,29 +138,6 @@ function StaffDrawer({ member, open, onClose }) {
   );
 }
 
-function ResetPasswordModal({ member, onClose }) {
-  const [form] = Form.useForm();
-  const save = useSaveStaff();
-  return (
-    <Modal
-      open={!!member}
-      onCancel={onClose}
-      title={`Reset password for ${member?.name}`}
-      okText="Reset password"
-      confirmLoading={save.isPending}
-      onOk={() => form.validateFields().then(({ password }) => save.mutate({ id: member.id, password }, { onSuccess: onClose }))}
-      destroyOnHidden
-    >
-      <Typography.Paragraph type="secondary">They will be signed out of every device and must use the new password.</Typography.Paragraph>
-      <Form form={form} layout="vertical" initialValues={{ password: generatePassword() }}>
-        <Form.Item name="password" label="New password" rules={passwordRules}>
-          <Input suffix={<Button type="text" size="small" aria-label="Generate password" icon={<ThunderboltOutlined />} onClick={() => form.setFieldValue('password', generatePassword())} />} />
-        </Form.Item>
-      </Form>
-    </Modal>
-  );
-}
-
 export default function StaffPage() {
   const terms = useTerms();
   const me = useSelector(selectUser);
@@ -169,7 +145,6 @@ export default function StaffPage() {
   const [role, setRole] = useState('ALL');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(null);
-  const [resetting, setResetting] = useState(null);
   const { data = [], isLoading } = useStaff({ role: role === 'ALL' ? undefined : role, q: q || undefined });
   const save = useSaveStaff();
 
@@ -213,7 +188,6 @@ export default function StaffPage() {
             trigger={['click']}
             menu={{
               items: [
-                { key: 'reset', icon: <KeyOutlined />, label: 'Reset password', onClick: () => setResetting(m) },
                 {
                   key: 'toggle',
                   icon: m.isActive ? <StopOutlined /> : <CheckCircleOutlined />,
@@ -291,7 +265,6 @@ export default function StaffPage() {
         ]}
       />
       <StaffDrawer key={editing?.id ?? 'new'} member={editing} open={!!editing} onClose={() => setEditing(null)} />
-      <ResetPasswordModal member={resetting} onClose={() => setResetting(null)} />
     </>
   );
 }

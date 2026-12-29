@@ -6,7 +6,7 @@ import { EmptyState } from '../../design-system';
 import { useMarkAllRead, useMarkRead, useNotifications } from './notificationsApi';
 import NotificationItem from './NotificationItem';
 
-export default function NotificationBell() {
+export default function NotificationBell({ placement = 'bottomRight' }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { token } = theme.useToken();
@@ -50,7 +50,7 @@ export default function NotificationBell() {
       trigger="click"
       open={open}
       onOpenChange={setOpen}
-      placement="bottomRight"
+      placement={placement}
       arrow={false}
       styles={{ container: { padding: 0 } }}
     >

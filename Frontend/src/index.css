@@ -172,6 +172,30 @@ body {
 }
 
 /* 2.3.3 – respect reduced motion. */
+/* Sidebar account button: the whole row opens the account menu. */
+.qless-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.qless-account:hover {
+  background: var(--ant-color-fill-tertiary, rgba(0, 0, 0, 0.04));
+}
+.qless-account.is-compact {
+  flex: none;
+  padding: 2px;
+  border-radius: 50%;
+}
+
 /* Sign-in showcase controls: 24px targets, white focus ring on the blue panel. */
 .qless-auth-panel :focus-visible {
   outline-color: #fff !important;

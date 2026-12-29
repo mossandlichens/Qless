@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Alert, Badge, Button, Card, Col, Flex, Row, Skeleton, Typography, theme } from 'antd';
-import { CheckCircleOutlined, HomeOutlined, RightOutlined, SyncOutlined, TeamOutlined } from '@ant-design/icons';
+import { Badge, Button, Card, Col, Flex, Row, Skeleton, Typography, theme } from 'antd';
+import { HomeOutlined, RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
@@ -42,6 +42,8 @@ export default function OverviewPage() {
   const waiting = sorted.reduce((n, s) => n + s.waitingCount, 0);
   const serving = sorted.reduce((n, s) => n + s.nowServing.length, 0);
   const k = analytics?.kpis;
+  const busiest = sorted[0];
+  const busyStaff = (analytics?.byProvider ?? []).filter((p) => p.busy).length;
   const firstName = user.name.split(' ')[0];
 
   return (
@@ -56,53 +58,40 @@ export default function OverviewPage() {
         <Skeleton active />
       ) : (
         <>
-          {veryBusy.length ? (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ marginBottom: 16 }}
-              title={`${veryBusy.map((s) => s.name).join(' and ')} ${veryBusy.length > 1 ? 'are' : 'is'} very busy`}
-              action={
-                <Button size="small" onClick={() => navigate('/app/queues')}>
-                  See queues
-                </Button>
-              }
-            />
-          ) : (
-            <Alert
-              type="success"
-              showIcon
-              style={{ marginBottom: 16 }}
-              title={`All ${terms.services.toLowerCase()} are running smoothly`}
-            />
-          )}
-
+          {/* Four plain cards: label, number, one colored line that says whether it's good or bad. */}
           <Row gutter={[16, 16]}>
-            <Col xs={24} md={8}>
+            <Col xs={24} sm={12} xl={6}>
               <StatCard
                 title="Waiting now"
                 value={waiting}
-                suffix="people"
-                icon={TeamOutlined}
-                tone="info"
+                footer={`Across ${sorted.length} ${(sorted.length === 1 ? terms.service : terms.services).toLowerCase()}`}
               />
             </Col>
-            <Col xs={24} md={8}>
+            <Col xs={24} sm={12} xl={6}>
               <StatCard
                 title="Being served"
                 value={serving}
-                suffix="people"
-                icon={SyncOutlined}
-                tone="warning"
+                footer={`${busyStaff} of ${analytics.byProvider.length} ${terms.providers.toLowerCase()} busy`}
               />
             </Col>
-            <Col xs={24} md={8}>
+            <Col xs={24} sm={12} xl={6}>
               <StatCard
                 title="Finished today"
                 value={k?.completed ?? 0}
-                suffix="people"
-                icon={CheckCircleOutlined}
-                tone="success"
+                footer={`Typical wait ${formatMinutes(k?.avgWaitMinutes)}`}
+                footerTone="success"
+              />
+            </Col>
+            <Col xs={24} sm={12} xl={6}>
+              <StatCard
+                title="Busiest right now"
+                value={busiest && busiest.waitingCount ? busiest.name : 'All calm'}
+                footer={
+                  veryBusy.length
+                    ? `Very busy · about ${formatMinutes(busiest.estimatedWaitMinutes)} wait`
+                    : `All ${terms.services.toLowerCase()} running smoothly`
+                }
+                footerTone={veryBusy.length ? 'warning' : 'success'}
               />
             </Col>
           </Row>
@@ -223,25 +212,28 @@ export default function OverviewPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <table className="qless-sr-only">
-                <caption>Arrivals by hour today</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Hour</th>
-                    <th scope="col">People arrived</th>
-                    <th scope="col">Finished</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {analytics.hourly.map((h) => (
-                    <tr key={h.hour}>
-                      <th scope="row">{dayjs(h.hour).format('h A')}</th>
-                      <td>{h.issued}</td>
-                      <td>{h.completed}</td>
+              {/* Wrapped: tables ignore the 1px size, so the hiding goes on a block. */}
+              <div className="qless-sr-only">
+                <table>
+                  <caption>Arrivals by hour today</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Hour</th>
+                      <th scope="col">People arrived</th>
+                      <th scope="col">Finished</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {analytics.hourly.map((h) => (
+                      <tr key={h.hour}>
+                        <th scope="row">{dayjs(h.hour).format('h A')}</th>
+                        <td>{h.issued}</td>
+                        <td>{h.completed}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </figure>
           </Card>
         </>

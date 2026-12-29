@@ -1,22 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-// Per-device UI preferences. Storage can throw (private mode, blocked site data),
+// UI preferences for this tab. Storage can throw (private mode, blocked site data),
 // so every access is guarded and the app works without it.
-const load = (key, fallback) => {
-  try {
-    return localStorage.getItem(key) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const save = (key, value) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* ignore */
-  }
-};
-
 // Light is the default for every new session. ?theme=dark (used by the
 // accessibility tests and handy for demos) switches the current tab only.
 const initialTheme = () => {
@@ -34,21 +19,19 @@ const uiSlice = createSlice({
   initialState: {
     // Always start in light mode; dark mode is an opt-in for the current session only.
     themeMode: initialTheme(),
-    siderCollapsed: load('qless.sider', 'false') === 'true',
     liveStatus: 'offline', // connecting | connected | offline
   },
   reducers: {
     toggleTheme(state) {
-      state.themeMode = state.themeMode === 'dark' ? 'light' : 'dark';
+      uiSlice.caseReducers.setTheme(state, { payload: state.themeMode === 'dark' ? 'light' : 'dark' });
+    },
+    setTheme(state, { payload }) {
+      state.themeMode = payload === 'dark' ? 'dark' : 'light';
       try {
         sessionStorage.setItem('qless.theme', state.themeMode);
       } catch {
         /* ignore */
       }
-    },
-    setSiderCollapsed(state, { payload }) {
-      state.siderCollapsed = payload;
-      save('qless.sider', String(payload));
     },
     setLiveStatus(state, { payload }) {
       state.liveStatus = payload;
@@ -56,5 +39,5 @@ const uiSlice = createSlice({
   },
 });
 
-export const { toggleTheme, setSiderCollapsed, setLiveStatus } = uiSlice.actions;
+export const { toggleTheme, setTheme, setLiveStatus } = uiSlice.actions;
 export default uiSlice.reducer;

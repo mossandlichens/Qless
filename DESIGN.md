@@ -72,7 +72,7 @@ CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind u
 | `brand.accent` | `#006D75` | Live/streaming highlights, secondary chart series (6.1:1) |
 | `brand.success / warning / error / info` | `#237804` / `#AD6800` / `#CF1322` / `#0958D9` | Fills and icons; use `semanticText` for words |
 | `radius.sm / md / lg / xl` | 6 / 10 / 14 / 20 | Inputs / cards / panels / hero surfaces |
-| `layout.siderWidth` | 248 (72 collapsed) | Sidebar |
+| `layout.siderWidth` | 248 | Sidebar |
 | `layout.headerHeight` | 64 | Top bar |
 | `layout.pagePadding` | 24 (16 on mobile) | Content padding |
 | `layout.contentMaxWidth` | 1440 | Max content width |
@@ -160,11 +160,11 @@ Feature-level building blocks you can reuse:
 
 ## 4. Patterns
 
-**Page anatomy.** `PageHeader` (title + one-line plain subtitle), then an optional `HowItWorks` guide, then at most **three** `StatCard`s, then content cards. Use one primary button per section. If a page needs more than three numbers, it is two pages.
+**Page anatomy.** `PageHeader` (big title + one-line plain subtitle, actions on the right, no icon tile), then an optional `HowItWorks` guide, then a row of up to **four** `StatCard`s, then content cards. A stat card is a label, one number (or a short word) and at most one footnote; color the footnote with `footerTone` when it says good or bad. Use one primary button per section. If a page needs more than three numbers, it is two pages.
 
 **Dashboards.** Open with a single status `Alert` that answers "is anything wrong?" (success when all is calm). Follow it with three numbers, then lists sorted by what needs attention first (e.g. busiest queue first, with `queueLoad` tags). Use one simple chart at most, below the fold, titled in plain words.
 
-**Navigation.** Keep each role's sidebar to the screens they use daily (customers 2, providers 1, front desk 3, admins ≤ 7). Show group headings only when there is more than one group. Profile and notifications live in the account menu.
+**Navigation.** One flat sidebar list: daily screens, a divider, then setup (admins only). Keep it to the screens each role uses daily (customers 2, providers 1, front desk 3, admins ≤ 7). The sidebar footer holds live status, the Light/Dark switch and the account button (profile, notifications, sign out) with the notification bell. Desktop has no top bar; the page header is the top of the page.
 
 **Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus a `MoreOutlined` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
 
@@ -178,7 +178,7 @@ Feature-level building blocks you can reuse:
 
 **Navigation & access.** `app/navigation.jsx` is the single source for sidebar items, route guards and role home pages. Add a page there, then add a `PAGES` entry in `App.jsx`. Backend routes enforce the same roles with `authorize()`.
 
-**Responsive.** At `lg` and up, the sidebar is collapsible. Below `lg`, it becomes a drawer opened from the header. Grids collapse via `Col` breakpoints, and the page has no horizontal scroll at 375px.
+**Responsive.** At `lg` and up, the sidebar is always shown. Below `lg`, a slim top bar (menu, logo, bell, avatar) opens it as a drawer. Grids collapse via `Col` breakpoints, and the page has no horizontal scroll at 375px.
 
 **Accessibility.** Icon-only buttons need an `aria-label` or a `Tooltip`. Interactive non-buttons get `role="button"`, `tabIndex` and Enter handling. Status is never conveyed by color alone: every tag pairs an icon with a label.
 

@@ -20,27 +20,43 @@ const TILE = {
   },
 };
 
-// KPI tile: label, big number, line icon in a tinted square, optional footnote.
-export default function StatCard({ title, value, suffix, icon: Icon, tone = 'primary', footer, loading }) {
+// KPI tile: label, big number, optional line icon in a tinted square, optional one-line footnote.
+// `footerTone` colors the footnote (success / warning / error) so the card reads as good or bad at a glance.
+export default function StatCard({ title, value, suffix, icon: Icon, tone = 'primary', footer, footerTone, loading }) {
   const { token } = theme.useToken();
   const mode = useSelector((s) => s.ui.themeMode) === 'dark' ? 'dark' : 'light';
   const [iconColor, ground] = TILE[mode][tone] ?? TILE[mode].primary;
   return (
-    <Card variant="outlined" style={{ height: '100%' }}>
+    <Card variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '20px 24px' } }}>
       {loading ? (
         <Skeleton active paragraph={{ rows: 1 }} />
       ) : (
         <Flex justify="space-between" align="flex-start" gap={12}>
           <div style={{ minWidth: 0 }}>
-            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+            <Typography.Text type="secondary" style={{ fontSize: 14 }}>
               {title}
             </Typography.Text>
-            <Flex align="baseline" gap={6} style={{ marginTop: 6 }}>
-              <span style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.1, color: token.colorText }}>{value}</span>
+            {/* Words (e.g. a service name) are longer than numbers, so they get a smaller size. */}
+            <Flex align="baseline" gap={6} style={{ marginTop: 8 }}>
+              <Typography.Text
+                ellipsis={{ tooltip: typeof value === 'string' ? value : undefined }}
+                style={{ fontSize: typeof value === 'string' ? 22 : 30, fontWeight: 700, lineHeight: 1.35, color: token.colorText }}
+              >
+                {value}
+              </Typography.Text>
               {suffix && <Typography.Text type="secondary">{suffix}</Typography.Text>}
             </Flex>
             {footer && (
-              <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+              <Typography.Text
+                type={footerTone ? undefined : 'secondary'}
+                strong={!!footerTone}
+                style={{
+                  fontSize: 13,
+                  display: 'block',
+                  marginTop: 10,
+                  color: footerTone ? token[`color${footerTone[0].toUpperCase()}${footerTone.slice(1)}Text`] : undefined,
+                }}
+              >
                 {footer}
               </Typography.Text>
             )}

@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 //   Production: E2E_BASE_URL=https://… npm run test:smoke
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['**/screenshots.spec.js'],
+  testIgnore: ['**/screenshots.spec.js', '**/demo.spec.js'],
   // Tests share one seeded database, so run them one at a time.
   fullyParallel: false,
   workers: 1,

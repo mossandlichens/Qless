@@ -18,7 +18,7 @@ export default function SettingsPage() {
     save.mutate(values, { onSuccess: () => api.get('/auth/me').then((r) => dispatch(setUser(r.data.user))) });
   const industry = Form.useWatch('industry', form) ?? data?.industry;
   const terms = termsFor(industry);
-  const displayUrl = `${window.location.origin}/display/${orgId}`;
+  const displayUrl = `${window.location.origin}${import.meta.env.BASE_URL}display/${orgId}`;
 
   if (isLoading) return <Skeleton active />;
 

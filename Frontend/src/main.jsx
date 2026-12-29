@@ -1,3 +1,5 @@
+// Demo build only (GitHub Pages): runs the backend in the browser. Empty otherwise; must load first.
+import 'virtual:qless-demo';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider, useSelector } from 'react-redux';
@@ -37,7 +39,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <ThemedApp />
         </BrowserRouter>
       </QueryClientProvider>

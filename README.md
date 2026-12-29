@@ -13,7 +13,7 @@ Queue management for any business where people wait: hospitals, salons, service 
 
 | Try it | Understand it | Track it | See it |
 |---|---|---|---|
-| [Deploy your own demo](#live-demo-one-click-docker) and use **Try the demo** on the sign-in page | [Product spec](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8782019) · [Architecture & API](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8814593) (Confluence) | [Project plan](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8847362) · [Jira board QLES](https://mossandlichens.atlassian.net/jira/software/projects/QLES/boards) | [Screenshots](#screenshots) · [DESIGN.md](DESIGN.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| **[Live demo](https://mossandlichens.github.io/Qless/)**: runs in your browser, pick a role under **Try the demo** | [Product spec](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8782019) · [Architecture & API](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8814593) (Confluence) | [Project plan](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8847362) · [Jira board QLES](https://mossandlichens.atlassian.net/jira/software/projects/QLES/boards) | [Screenshots](#screenshots) · [DESIGN.md](DESIGN.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 
 | Layer | Tech |
 |---|---|
@@ -64,7 +64,17 @@ The design targets **WCAG 2.2 AA**:
 
 axe-core runs on every page in CI, in both themes. `e2e/accessibility-extra.spec.js` also automates a keyboard-only flow, reflow at 400% zoom (320px) and WCAG 1.4.12 text spacing. A manual screen reader pass is still tracked in Qless (checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)).
 
-## Live demo (one click, Docker)
+## Live demo (GitHub Pages)
+
+**https://mossandlichens.github.io/Qless/**
+
+This demo needs no server. The real backend code (`Backend/src`) is bundled into the page, with small browser stand-ins for the database, cookies and live updates (`Frontend/demo`). Each visitor gets their own copy of the demo data, saved in their browser. Queues move by themselves, and open tabs stay in sync. **Reset demo** on the sign-in page starts fresh, and the data reloads every day.
+
+- **Publish or update:** Actions → **Deploy demo** → Run workflow. It builds the demo, runs `npm run test:demo`, then publishes. One-time setup: Settings → Pages → Source: **GitHub Actions**.
+- **Run it locally:** `cd Frontend && npm run dev:demo`, then open http://localhost:5174/Qless/
+- **Limits:** visitors don't see each other's changes, and nothing is sent anywhere. For a shared, real server use the Docker option below.
+
+## Live demo with a real server (one click, Docker)
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mossandlichens/Qless)
 
@@ -203,6 +213,7 @@ Qless/
 ├── Backend/                 Express API, Prisma schema/migrations/seed, Dockerfile
 │   └── src/modules/         auth, organizations, services, staff, tokens, queue, analytics, notifications, public
 ├── Frontend/                React app, Playwright tests (e2e/), nginx config, Dockerfile
+│   ├── demo/                GitHub Pages demo: runs Backend/src in the browser (in-memory store, shims)
 │   └── src/
 │       ├── design-system/   tokens, AntD theme, terminology, shared components (see DESIGN.md)
 │       ├── app/             store, ui slice, navigation (single source for menu + route roles)
@@ -217,7 +228,7 @@ Qless/
 ├── docker-compose.prod.yml  production stack (GHCR images)
 ├── .env.production.example  production settings template
 ├── .mcp.json                Playwright MCP server for Claude Code
-└── .github/workflows/ci-cd.yml
+└── .github/workflows/       ci-cd.yml (tests, Docker), deploy-demo.yml (GitHub Pages demo), both manual
 ```
 
 ## API summary

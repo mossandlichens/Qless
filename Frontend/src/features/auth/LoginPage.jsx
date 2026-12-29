@@ -95,6 +95,14 @@ export default function LoginPage() {
         <Typography.Paragraph type="secondary" style={{ textAlign: 'center', fontSize: 12, marginTop: 8, marginBottom: 0 }}>
           Staff accounts are created by your administrator.
         </Typography.Paragraph>
+        {import.meta.env.VITE_DEMO && (
+          <Typography.Paragraph type="secondary" style={{ textAlign: 'center', fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+            This demo runs in your browser and keeps its data on this device.{' '}
+            <Button type="link" size="small" style={{ padding: 0, height: 'auto', fontSize: 12 }} onClick={() => window.qlessDemo.reset()}>
+              Reset demo
+            </Button>
+          </Typography.Paragraph>
+        )}
       </Card>
     </AuthLayout>
   );

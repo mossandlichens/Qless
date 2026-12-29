@@ -106,7 +106,7 @@ export default function FrontDeskPage() {
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setWalkInOpen(true)}>
               Issue walk-in token
             </Button>
-            <Button icon={<DesktopOutlined />} onClick={() => window.open(`/display/${orgId}`, '_blank', 'noopener')}>
+            <Button icon={<DesktopOutlined />} onClick={() => window.open(`${import.meta.env.BASE_URL}display/${orgId}`, '_blank', 'noopener')}>
               Open display screen
             </Button>
           </Flex>

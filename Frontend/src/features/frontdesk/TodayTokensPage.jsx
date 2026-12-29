@@ -7,7 +7,6 @@ import {
   PageHeader,
   PersonCell,
   PriorityTag,
-  SourceTag,
   StatusTag,
   TokenCode,
   formatMinutes,
@@ -46,7 +45,6 @@ export default function TodayTokensPage() {
     },
     { title: terms.customer, key: 'customer', render: (_, t) => <PersonCell name={t.customerName} subtitle={t.customerPhone} size="small" /> },
     { title: terms.service, dataIndex: ['service', 'name'], responsive: ['md'] },
-    { title: 'Source', dataIndex: 'source', render: (s) => <SourceTag source={s} />, responsive: ['lg'] },
     { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag status={s} /> },
     {
       title: terms.provider,
@@ -54,20 +52,29 @@ export default function TodayTokensPage() {
       responsive: ['xl'],
       render: (_, t) =>
         t.provider ? (
-          <Typography.Text>
-            {t.provider.name}
-            <Typography.Text type="secondary"> · {t.provider.room}</Typography.Text>
-          </Typography.Text>
+          <div>
+            <Typography.Text>{t.provider.name}</Typography.Text>
+            <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+              {t.provider.room}
+            </Typography.Text>
+          </div>
         ) : (
           <Typography.Text type="secondary">—</Typography.Text>
         ),
     },
-    { title: 'Issued', dataIndex: 'createdAt', render: formatTime, sorter: (a, b) => dayjs(a.createdAt) - dayjs(b.createdAt), responsive: ['sm'] },
     {
-      title: 'Waited',
-      key: 'waited',
-      responsive: ['lg'],
-      render: (_, t) => formatMinutes(dayjs(t.calledAt ?? undefined).diff(t.createdAt, 'minute', true)),
+      title: 'Issued',
+      dataIndex: 'createdAt',
+      sorter: (a, b) => dayjs(a.createdAt) - dayjs(b.createdAt),
+      responsive: ['sm'],
+      render: (d, t) => (
+        <div>
+          <Typography.Text>{formatTime(d)}</Typography.Text>
+          <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+            {t.calledAt ? 'waited' : 'waiting'} {formatMinutes(dayjs(t.calledAt ?? undefined).diff(d, 'minute', true))}
+          </Typography.Text>
+        </div>
+      ),
     },
     { title: '', key: 'actions', align: 'right', render: (_, t) => <TokenActions token={t} /> },
   ];

@@ -164,7 +164,7 @@ Feature-level building blocks you can reuse:
 
 **Dashboards.** Open with a single status `Alert` that answers "is anything wrong?" (success when all is calm). Follow it with three numbers, then lists sorted by what needs attention first (e.g. busiest queue first, with `queueLoad` tags). Use one simple chart at most, below the fold, titled in plain words.
 
-**Navigation.** One flat sidebar list: daily screens, a divider, then setup (admins only). Keep it to the screens each role uses daily (customers 2, providers 1, front desk 3, admins ≤ 7). The sidebar footer holds live status, the Light/Dark switch and the account button (profile, notifications, sign out) with the notification bell. Desktop has no top bar; the page header is the top of the page.
+**Navigation.** One flat sidebar list: daily screens, a divider, then setup (admins only). Keep it to the screens each role uses daily (customers 2, providers 1, front desk 3, admins ≤ 7). The sidebar footer holds the Light/Dark switch and the account button (profile, notifications, sign out). A slim top bar on desktop holds live status and the notification bell, top right where people look for them. Switching views inside a page uses `SectionTabs` (the same pill control as filters), and on/off settings in tables use a `Switch` column, never a one-item menu.
 
 **Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus a `MoreOutlined` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
 
@@ -174,7 +174,9 @@ Feature-level building blocks you can reuse:
 
 **Feedback.** Use `message.success/error` for command results, and `notification` for real-time events (`TOKEN_CALLED` stays until dismissed). Use skeletons while loading. `EmptyState` always says what will appear or what to do next.
 
-**Real time.** The header shows one `<LiveBadge />`; don't repeat it on every page. SSE events invalidate TanStack Query keys (`queue`, `tokens`, `analytics`, `notifications`). Polling is only a slow safety net, and users never need to refresh.
+**Notifications.** Customers hear about their own tokens. Staff get a few alerts that need action: providers when a priority or referred person joins their queue, the front desk when someone misses their turn.
+
+**Real time.** The top bar shows one `<LiveBadge />`; don't repeat it on every page. SSE events invalidate TanStack Query keys (`queue`, `tokens`, `analytics`, `notifications`). Polling is only a slow safety net, and users never need to refresh.
 
 **Navigation & access.** `app/navigation.jsx` is the single source for sidebar items, route guards and role home pages. Add a page there, then add a `PAGES` entry in `App.jsx`. Backend routes enforce the same roles with `authorize()`.
 

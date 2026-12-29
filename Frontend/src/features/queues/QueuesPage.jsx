@@ -152,8 +152,10 @@ export default function QueuesPage() {
             />
           </Card>
 
-          <Collapse
-            items={[
+          <Card styles={{ body: { padding: 0 } }}>
+            <Collapse
+              ghost
+              items={[
               {
                 key: 'finished',
                 label: `Already finished today (${data.finished.length})`,
@@ -170,7 +172,8 @@ export default function QueuesPage() {
                 ),
               },
             ]}
-          />
+            />
+          </Card>
         </Flex>
       )}
       <TokenDrawer token={selected ? { ...selected, service: data?.service } : null} onClose={() => setSelectedId(null)} />

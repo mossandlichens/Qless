@@ -14,6 +14,9 @@ const TYPE_STYLE = {
   TOKEN_TRANSFERRED: 'info',
   TOKEN_NO_SHOW: 'error',
   TOKEN_CANCELLED: 'info',
+  PRIORITY_ARRIVED: 'warning',
+  REFERRAL_ARRIVED: 'info',
+  TOKEN_MISSED: 'warning',
 };
 const TITLES = {
   TOKEN_CALLED: "It's your turn",
@@ -25,6 +28,9 @@ const TITLES = {
   TOKEN_NO_SHOW: 'Marked as missed',
   TOKEN_SERVING: 'Now being served',
   TOKEN_CANCELLED: 'Token cancelled',
+  PRIORITY_ARRIVED: 'Priority in your queue',
+  REFERRAL_ARRIVED: 'New referral',
+  TOKEN_MISSED: 'Missed turn',
 };
 
 // Parses a text/event-stream body into { event, data } frames.

@@ -1,11 +1,9 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { App, Alert, Button, Card, Col, Descriptions, Divider, Flex, Form, Input, Row, Switch, Typography } from 'antd';
+import { useSelector } from 'react-redux';
+import { App, Alert, Button, Card, Col, Descriptions, Divider, Flex, Form, Input, Row, Typography } from 'antd';
 import {
-  BgColorsOutlined,
   EnvironmentOutlined,
   LockOutlined,
   MailOutlined,
-  MoonOutlined,
   PhoneOutlined,
   SafetyOutlined,
   SaveOutlined,
@@ -14,7 +12,6 @@ import {
 import dayjs from 'dayjs';
 import { PageHeader, RoleTag, SectionTabs, UserAvatar, termsFor, timeAgo } from '../../design-system';
 import { errorMessage } from '../../lib/api';
-import { toggleTheme } from '../../app/uiSlice';
 import { isStaffRole, selectUser } from '../auth/authSlice';
 import { useChangePassword, useUpdateProfile } from '../auth/authApi';
 import { passwordRules } from '../auth/RegisterPage';
@@ -102,32 +99,13 @@ function SecurityForm() {
   );
 }
 
-function Preferences() {
-  const dispatch = useDispatch();
-  const mode = useSelector((s) => s.ui.themeMode);
-  return (
-    <Flex justify="space-between" align="center" style={{ maxWidth: 520 }}>
-      <Flex gap={12} align="center">
-        <MoonOutlined style={{ fontSize: 18 }} />
-        <div>
-          <Typography.Text strong>Dark mode</Typography.Text>
-          <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-            Easier on the eyes in low light. Saved on this device.
-          </Typography.Text>
-        </div>
-      </Flex>
-      <Switch checked={mode === 'dark'} onChange={() => dispatch(toggleTheme())} />
-    </Flex>
-  );
-}
-
 export default function ProfilePage() {
   const user = useSelector(selectUser);
   const terms = termsFor(user.organization?.industry);
 
   return (
     <>
-      <PageHeader icon={UserOutlined} title="My profile" subtitle="Manage your personal details, password and preferences." />
+      <PageHeader icon={UserOutlined} title="My profile" subtitle="Manage your personal details and password." />
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
           <Card>
@@ -162,7 +140,6 @@ export default function ProfilePage() {
               items={[
                 { key: 'details', label: 'Personal details', icon: <UserOutlined />, children: <DetailsForm user={user} /> },
                 { key: 'security', label: 'Password & security', icon: <LockOutlined />, children: <SecurityForm /> },
-                { key: 'prefs', label: 'Preferences', icon: <BgColorsOutlined />, children: <Preferences /> },
               ]}
             />
           </Card>

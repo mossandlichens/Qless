@@ -3,7 +3,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Drawer, Dropdown, Flex, Grid, Layout, Menu, Segmented, Tooltip, Typography, theme } from 'antd';
-import { BellOutlined, DownOutlined, LogoutOutlined, MenuOutlined, MoonOutlined, SunOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  BellOutlined,
+  DownOutlined,
+  LogoutOutlined,
+  MenuOutlined,
+  MoonOutlined,
+  SunOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { BrandMark, LiveBadge, UserAvatar, layout, useTerms } from '../design-system';
 import { logout, selectUser } from '../features/auth/authSlice';
 import NotificationBell from '../features/notifications/NotificationBell';
@@ -35,7 +43,13 @@ function SideMenu({ onNavigate }) {
 
   return (
     <nav aria-label="Main">
-      <Menu mode="inline" items={items} selectedKeys={selected ? [selected.key] : []} onClick={onClick} style={{ borderInlineEnd: 0 }} />
+      <Menu
+        mode="inline"
+        items={items}
+        selectedKeys={selected ? [selected.key] : []}
+        onClick={onClick}
+        style={{ borderInlineEnd: 0 }}
+      />
     </nav>
   );
 }
@@ -57,23 +71,28 @@ function useAccountMenu() {
   ];
 }
 
-// Bottom of the sidebar: live status, theme and the signed-in person.
+// Live-updates status: reassures staff that screens refresh on their own.
+function LiveStatus() {
+  const live = useSelector((s) => s.ui.liveStatus) === 'connected';
+  return (
+    <Tooltip title={live ? 'Screens update automatically, no need to refresh' : 'Reconnecting…'}>
+      <div className={live ? 'qless-live' : 'qless-live is-offline'}>
+        <LiveBadge text={live ? 'Live updates on' : 'Reconnecting…'} />
+      </div>
+    </Tooltip>
+  );
+}
+
+// Bottom of the sidebar: theme and the signed-in person.
 function SiderFooter() {
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
-  const { themeMode, liveStatus } = useSelector((s) => s.ui);
+  const themeMode = useSelector((s) => s.ui.themeMode);
   const { token } = theme.useToken();
   const accountItems = useAccountMenu();
-  const live = liveStatus === 'connected';
 
   return (
     <Flex vertical gap={14} style={{ padding: '16px 16px 20px', borderTop: `1px solid ${token.colorBorderSecondary}` }}>
-      <Tooltip title={live ? 'Screens update automatically, no need to refresh' : 'Reconnecting…'} placement="right">
-        <div className={live ? 'qless-live' : 'qless-live is-offline'} style={{ paddingInline: 4, width: 'fit-content' }}>
-          <LiveBadge text={live ? 'Live updates on' : 'Reconnecting…'} />
-        </div>
-      </Tooltip>
-
       <div>
         <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }} id="theme-label">
           Theme
@@ -90,23 +109,20 @@ function SiderFooter() {
         />
       </div>
 
-      <Flex align="center" gap={4}>
-        <Dropdown menu={{ items: accountItems }} trigger={['click']} placement="topLeft">
-          <button type="button" className="qless-account" aria-haspopup="menu">
-            <UserAvatar name={user.name} />
-            <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-              <Typography.Text strong ellipsis style={{ display: 'block', fontSize: 13 }}>
-                {user.name}
-              </Typography.Text>
-              <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12 }}>
-                {user.organization?.name ?? user.email}
-              </Typography.Text>
-            </span>
-            <DownOutlined style={{ fontSize: 10, color: token.colorTextTertiary }} />
-          </button>
-        </Dropdown>
-        <NotificationBell placement="rightBottom" />
-      </Flex>
+      <Dropdown menu={{ items: accountItems }} trigger={['click']} placement="topLeft">
+        <button type="button" className="qless-account" aria-haspopup="menu">
+          <UserAvatar name={user.name} />
+          <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+            <Typography.Text strong ellipsis style={{ display: 'block', fontSize: 13 }}>
+              {user.name}
+            </Typography.Text>
+            <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12 }}>
+              {user.organization?.name ?? user.email}
+            </Typography.Text>
+          </span>
+          <DownOutlined style={{ fontSize: 10, color: token.colorTextTertiary }} />
+        </button>
+      </Dropdown>
     </Flex>
   );
 }
@@ -160,7 +176,28 @@ export default function AppLayout() {
       )}
 
       <Layout>
-        {/* Phones get a slim bar for the menu; on desktop each page's own header does the job. */}
+        {/* Desktop: a slim bar for live status and notifications, top right where people look for them. */}
+        {!isMobile && (
+          <Header
+            style={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 20,
+              height: layout.headerHeight,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: 16,
+              paddingInline: 40,
+              background: token.colorBgLayout,
+              borderBottom: `1px solid ${token.colorBorderSecondary}`,
+            }}
+          >
+            <LiveStatus />
+            <NotificationBell />
+          </Header>
+        )}
+        {/* Phones get a slim bar for the menu. */}
         {isMobile && (
           <Header
             style={{
@@ -179,7 +216,12 @@ export default function AppLayout() {
             <Flex align="center" gap={4} style={{ marginInlineStart: 'auto' }}>
               <NotificationBell />
               <Dropdown menu={{ items: accountItems }} trigger={['click']} placement="bottomRight">
-                <button type="button" className="qless-account is-compact" aria-haspopup="menu" aria-label={`Account: ${user.name}`}>
+                <button
+                  type="button"
+                  className="qless-account is-compact"
+                  aria-haspopup="menu"
+                  aria-label={`Account: ${user.name}`}
+                >
                   <UserAvatar name={user.name} />
                 </button>
               </Dropdown>
@@ -187,7 +229,7 @@ export default function AppLayout() {
           </Header>
         )}
 
-        <Content id="main" tabIndex={-1} style={{ padding: isMobile ? 16 : '32px 40px' }}>
+        <Content id="main" tabIndex={-1} style={{ padding: isMobile ? 16 : '28px 40px 40px' }}>
           <div style={{ maxWidth: layout.contentMaxWidth, margin: '0 auto' }}>
             <Outlet />
           </div>

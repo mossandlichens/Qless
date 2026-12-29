@@ -100,6 +100,13 @@ export const emitQueueChange = async (service) => {
 const notifyCustomer = (token, type, message) =>
   token.userId ? notify({ userId: token.userId, tokenId: token.id, type, message }) : null;
 
+// Staff alerts: providers hear when a priority or referred person joins their queue;
+// the front desk hears about missed turns, since those customers are sent to the desk.
+const notifyStaff = async (where, token, type, message) => {
+  const staff = await prisma.user.findMany({ where: { ...where, isActive: true }, select: { id: true } });
+  await Promise.all(staff.map((u) => notify({ userId: u.id, tokenId: token.id, type, message })));
+};
+
 // ---------- Read models ----------
 
 const summarize = (service, tokens) => {
@@ -237,6 +244,9 @@ export const issueWalkIn = async (user, serviceId, { customerName, customerPhone
     customerPhone: customerPhone || null,
     priority: priority ? 1 : 0,
   });
+  if (priority) {
+    await notifyStaff({ serviceId: service.id, role: 'PROVIDER' }, token, 'PRIORITY_ARRIVED', `${token.displayCode} (${customerName}) joined your queue with priority.`);
+  }
   await emitQueueChange(service);
   return withQueueInfo(token);
 };
@@ -316,6 +326,14 @@ export const updateStatus = async (user, tokenId, { status, notes }) => {
     include: tokenInclude,
   });
   await notifyCustomer(token, `TOKEN_${status}`, STATUS_MESSAGES[status](token));
+  if (status === 'NO_SHOW') {
+    await notifyStaff(
+      { organizationId: current.service.organizationId, role: 'RECEPTIONIST' },
+      token,
+      'TOKEN_MISSED',
+      `${token.displayCode} (${token.customerName}) missed their turn at ${current.service.name}. They may come to the desk.`,
+    );
+  }
   await emitQueueChange(current.service);
   return token;
 };
@@ -346,6 +364,12 @@ export const transfer = async (user, tokenId, { serviceId, notes }) => {
     next,
     'TOKEN_TRANSFERRED',
     `You have been referred to ${target.name}. Your new token is ${next.displayCode} (priority).`,
+  );
+  await notifyStaff(
+    { serviceId: target.id, role: 'PROVIDER' },
+    next,
+    'REFERRAL_ARRIVED',
+    `${next.displayCode} (${next.customerName}) was referred from ${current.service.name} and joins your queue with priority.`,
   );
   await Promise.all([emitQueueChange(current.service), emitQueueChange(target)]);
   return withQueueInfo(next);

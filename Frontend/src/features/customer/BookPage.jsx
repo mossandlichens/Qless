@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, Col, Descriptions, Flex, Input, Modal, Row, Segmented, Skeleton, Tag, Typography, theme } from 'antd';
-import { ClockCircleOutlined, EnvironmentOutlined, PhoneOutlined, PlusCircleOutlined, SearchOutlined, TeamOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, EnvironmentOutlined, PhoneOutlined, PlusCircleOutlined, RightOutlined, SearchOutlined, TeamOutlined } from '@ant-design/icons';
 import { EmptyState, HowItWorks, INDUSTRIES, PageHeader, ToneTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { useBookToken, useMyTokens, useOrganizations } from './customerApi';
 
@@ -13,34 +13,38 @@ function waitTone(token, minutes) {
   return token.colorErrorText;
 }
 
+// One line per service: what it is, then the wait and the action, always in the same places.
 function ServiceRow({ service, org, held, onBook }) {
   const { token } = theme.useToken();
+  const wait = service.estimatedWaitMinutes;
   return (
-    <Flex align="center" gap={12} wrap style={{ padding: '14px 0', borderTop: `1px solid ${token.colorBorderSecondary}` }}>
-      <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-        <Typography.Text strong>{service.name}</Typography.Text>
-        {service.description && (
-          <Typography.Paragraph type="secondary" ellipsis style={{ margin: 0, fontSize: 12 }}>
-            {service.description}
-          </Typography.Paragraph>
-        )}
-      </div>
-      <Flex gap={12} align="center" wrap>
-        <Typography.Text type="secondary" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
-          <TeamOutlined /> {service.waitingCount} waiting
-        </Typography.Text>
-        <Typography.Text style={{ fontSize: 13, whiteSpace: 'nowrap', color: waitTone(token, service.estimatedWaitMinutes) }}>
-          <ClockCircleOutlined /> ~{formatMinutes(service.estimatedWaitMinutes)}
-        </Typography.Text>
+    <div style={{ padding: '14px 0', borderTop: `1px solid ${token.colorBorderSecondary}` }}>
+      <Typography.Text strong>{service.name}</Typography.Text>
+      {service.description && (
+        <Typography.Paragraph type="secondary" ellipsis style={{ margin: 0, fontSize: 12 }}>
+          {service.description}
+        </Typography.Paragraph>
+      )}
+      <Flex justify="space-between" align="center" gap={12} wrap style={{ marginTop: 10 }}>
+        <Flex gap={12} align="center" wrap>
+          <Typography.Text type="secondary" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
+            <TeamOutlined /> {service.waitingCount} waiting
+          </Typography.Text>
+          <Typography.Text style={{ fontSize: 13, whiteSpace: 'nowrap', color: waitTone(token, wait) }}>
+            <ClockCircleOutlined /> {wait < 1 ? 'No wait' : `about ${formatMinutes(wait)}`}
+          </Typography.Text>
+        </Flex>
         {held ? (
-          <ToneTag tone="blue">You hold {held.displayCode}</ToneTag>
+          <ToneTag tone="blue" style={{ marginInlineEnd: 0 }}>
+            You hold {held.displayCode}
+          </ToneTag>
         ) : (
           <Button icon={<PlusCircleOutlined />} onClick={() => onBook(service, org)}>
             Get token
           </Button>
         )}
       </Flex>
-    </Flex>
+    </div>
   );
 }
 
@@ -87,10 +91,12 @@ export default function BookPage() {
                 <Button
                   key={t.id}
                   size="small"
+                  icon={<RightOutlined />}
+                  iconPlacement="end"
                   style={{ height: 'auto', maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}
                   onClick={() => navigate(`/app/my-tokens/${t.id}`)}
                 >
-                  {t.displayCode} · {t.service.name} · {t.status === 'WAITING' ? `#${t.position}` : t.status.toLowerCase()}
+                  {t.displayCode} · {t.service.name} · {t.status === 'WAITING' ? `#${t.position} in line` : t.status.toLowerCase()}
                 </Button>
               ))}
             </Flex>
@@ -183,7 +189,7 @@ export default function BookPage() {
               <Descriptions.Item label="Place">{confirming.org.name}</Descriptions.Item>
               <Descriptions.Item label={termsFor(confirming.org.industry).service}>{confirming.service.name}</Descriptions.Item>
               <Descriptions.Item label="People ahead">{confirming.service.waitingCount}</Descriptions.Item>
-              <Descriptions.Item label="Estimated wait">~{formatMinutes(confirming.service.estimatedWaitMinutes)}</Descriptions.Item>
+              <Descriptions.Item label="Estimated wait">{confirming.service.estimatedWaitMinutes < 1 ? 'No wait' : `about ${formatMinutes(confirming.service.estimatedWaitMinutes)}`}</Descriptions.Item>
               <Descriptions.Item label="Your ticket">
                 <TokenCode code={`${confirming.service.prefix}-···`} size="sm" />
               </Descriptions.Item>

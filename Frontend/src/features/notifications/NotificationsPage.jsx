@@ -17,7 +17,7 @@ export default function NotificationsPage() {
       <PageHeader
         icon={BellOutlined}
         title="Notifications"
-        subtitle="Status updates about your tokens, delivered in real time."
+        subtitle="Updates about tokens and your queue, as they happen."
         extra={
           <Button icon={<CheckOutlined />} disabled={!data?.unread} loading={markAll.isPending} onClick={() => markAll.mutate()}>
             Mark all as read

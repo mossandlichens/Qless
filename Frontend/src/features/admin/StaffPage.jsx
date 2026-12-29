@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { App, Badge, Button, Card, Drawer, Dropdown, Flex, Form, Input, Radio, Segmented, Select, Table, Typography, theme } from 'antd';
+import { App, Button, Card, Drawer, Flex, Form, Input, Radio, Segmented, Select, Switch, Table, Tooltip, Typography, theme } from 'antd';
 import {
   EditOutlined,
-  MoreOutlined,
   PlusOutlined,
   SafetyOutlined,
   SearchOutlined,
-  StopOutlined,
   TeamOutlined,
   ThunderboltOutlined,
-  CheckCircleOutlined,
 } from '@ant-design/icons';
 import { EmptyState, PageHeader, PersonCell, RoleTag, SectionTabs, timeAgo, useTerms } from '../../design-system';
 import { selectUser } from '../auth/authSlice';
@@ -175,33 +172,25 @@ export default function StaffPage() {
       ),
     },
     { title: 'Phone', dataIndex: 'phone', responsive: ['xl'], render: (p) => p ?? '—' },
-    { title: 'Status', dataIndex: 'isActive', render: (a) => <Badge status={a ? 'success' : 'default'} text={a ? 'Active' : 'Disabled'} /> },
+    {
+      title: 'Active',
+      dataIndex: 'isActive',
+      // Same on/off switch as Departments. You can't switch yourself off.
+      render: (a, m) => (
+        <Tooltip title={m.id === me.id ? "You can't disable your own account" : undefined}>
+          <Switch checked={a} size="small" disabled={m.id === me.id} onChange={() => toggleActive(m)} aria-label={`Active: ${m.name}`} />
+        </Tooltip>
+      ),
+    },
     { title: 'Last sign-in', dataIndex: 'lastLoginAt', responsive: ['lg'], render: (d) => (d ? timeAgo(d) : <Typography.Text type="secondary">Never</Typography.Text>) },
     {
       title: '',
       key: 'actions',
       align: 'right',
       render: (_, m) => (
-        <Flex gap={4} justify="flex-end">
-          <Button type="text" icon={<EditOutlined />} onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`} />
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: [
-                {
-                  key: 'toggle',
-                  icon: m.isActive ? <StopOutlined /> : <CheckCircleOutlined />,
-                  label: m.isActive ? 'Disable account' : 'Enable account',
-                  danger: m.isActive,
-                  disabled: m.id === me.id,
-                  onClick: () => toggleActive(m),
-                },
-              ],
-            }}
-          >
-            <Button type="text" icon={<MoreOutlined />} aria-label="More actions" />
-          </Dropdown>
-        </Flex>
+        <Button type="text" icon={<EditOutlined />} onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`}>
+          Edit
+        </Button>
       ),
     },
   ];

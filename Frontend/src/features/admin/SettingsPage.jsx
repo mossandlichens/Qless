@@ -24,10 +24,10 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader icon={SettingOutlined} title="Organization" subtitle="Your public details and how Qless talks about your business." />
+      <PageHeader icon={SettingOutlined} title="Settings" subtitle="Your business details, the words Qless uses, and your waiting-room screen." />
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>
-          <Card title="Details">
+          <Card title="Business details">
             <Form form={form} layout="vertical" initialValues={data} onFinish={onFinish}>
               <Form.Item name="name" label="Organization name" rules={[{ required: true, min: 2 }]}>
                 <Input />

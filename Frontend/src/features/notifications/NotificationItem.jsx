@@ -4,6 +4,7 @@ import {
   CheckCircleOutlined,
   ClockCircleOutlined,
   ExclamationCircleOutlined,
+  FlagOutlined,
   ShareAltOutlined,
   SoundOutlined,
   StopOutlined,
@@ -21,6 +22,10 @@ const ICONS = {
   TOKEN_NO_SHOW: [ExclamationCircleOutlined, 'Error'],
   TOKEN_CANCELLED: [StopOutlined, 'Error'],
   TOKEN_TRANSFERRED: [ShareAltOutlined, 'Info'],
+  // Staff alerts
+  PRIORITY_ARRIVED: [FlagOutlined, 'Warning'],
+  REFERRAL_ARRIVED: [ShareAltOutlined, 'Info'],
+  TOKEN_MISSED: [ExclamationCircleOutlined, 'Error'],
 };
 
 export default function NotificationItem({ item, onClick, compact }) {

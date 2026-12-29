@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Col, Flex, Progress, Row, Skeleton, Table, Tabs, Typography } from 'antd';
+import { Button, Card, Col, Flex, Progress, Row, Skeleton, Table, Typography } from 'antd';
 import { ClockCircleOutlined, PlusCircleOutlined, RightOutlined, TagsOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { EmptyState, PageHeader, StatusTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
+import { EmptyState, PageHeader, SectionTabs, StatusTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { useMyTokens } from './customerApi';
 
 const ACTIVE = ['WAITING', 'CALLED', 'SERVING'];
@@ -84,7 +84,8 @@ export default function MyTokensPage() {
           </Button>
         }
       />
-      <Tabs
+      <SectionTabs
+        label="Which tokens"
         items={[
           {
             key: 'active',

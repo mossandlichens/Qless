@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { App, Alert, Button, Card, Col, Descriptions, Divider, Flex, Form, Input, Row, Switch, Tabs, Typography } from 'antd';
+import { App, Alert, Button, Card, Col, Descriptions, Divider, Flex, Form, Input, Row, Switch, Typography } from 'antd';
 import {
   BgColorsOutlined,
   EnvironmentOutlined,
@@ -12,7 +12,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { PageHeader, RoleTag, UserAvatar, termsFor, timeAgo } from '../../design-system';
+import { PageHeader, RoleTag, SectionTabs, UserAvatar, termsFor, timeAgo } from '../../design-system';
 import { errorMessage } from '../../lib/api';
 import { toggleTheme } from '../../app/uiSlice';
 import { isStaffRole, selectUser } from '../auth/authSlice';
@@ -157,11 +157,12 @@ export default function ProfilePage() {
         </Col>
         <Col xs={24} lg={16}>
           <Card>
-            <Tabs
+            <SectionTabs
+              label="Profile section"
               items={[
-                { key: 'details', label: <span><UserOutlined /> Personal details</span>, children: <DetailsForm user={user} /> },
-                { key: 'security', label: <span><LockOutlined /> Password & security</span>, children: <SecurityForm /> },
-                { key: 'prefs', label: <span><BgColorsOutlined /> Preferences</span>, children: <Preferences /> },
+                { key: 'details', label: 'Personal details', icon: <UserOutlined />, children: <DetailsForm user={user} /> },
+                { key: 'security', label: 'Password & security', icon: <LockOutlined />, children: <SecurityForm /> },
+                { key: 'prefs', label: 'Preferences', icon: <BgColorsOutlined />, children: <Preferences /> },
               ]}
             />
           </Card>

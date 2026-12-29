@@ -13,6 +13,8 @@ const CAPABILITIES = [
   { key: 'analytics', label: 'View analytics overview', roles: ['ADMIN', 'RECEPTIONIST'] },
   { key: 'services', label: 'Manage services', roles: ['ADMIN'] },
   { key: 'staff', label: 'Manage staff and access', roles: ['ADMIN'] },
+  { key: 'reset', label: "Reset a staff member's password", roles: ['ADMIN'] },
+  { key: 'ownpw', label: 'Change own password', roles: ['ADMIN', 'RECEPTIONIST', 'PROVIDER', 'CUSTOMER'] },
   { key: 'org', label: 'Edit organization settings', roles: ['ADMIN'] },
 ];
 const ROLES = ['ADMIN', 'RECEPTIONIST', 'PROVIDER', 'CUSTOMER'];

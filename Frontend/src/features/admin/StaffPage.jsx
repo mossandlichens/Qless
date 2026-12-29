@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { App, Badge, Button, Card, Drawer, Dropdown, Flex, Form, Input, Modal, Radio, Segmented, Select, Table, Tabs, Typography, theme } from 'antd';
+import { App, Badge, Button, Card, Drawer, Dropdown, Flex, Form, Input, Modal, Radio, Segmented, Select, Table, Typography, theme } from 'antd';
 import {
   EditOutlined,
   KeyOutlined,
@@ -13,7 +13,7 @@ import {
   ThunderboltOutlined,
   CheckCircleOutlined,
 } from '@ant-design/icons';
-import { EmptyState, PageHeader, PersonCell, RoleTag, timeAgo, useTerms } from '../../design-system';
+import { EmptyState, PageHeader, PersonCell, RoleTag, SectionTabs, timeAgo, useTerms } from '../../design-system';
 import { selectUser } from '../auth/authSlice';
 import { passwordRules } from '../auth/RegisterPage';
 import { useServices } from '../queues/queueApi';
@@ -244,15 +244,13 @@ export default function StaffPage() {
           </Button>
         }
       />
-      <Tabs
+      <SectionTabs
+        label="Staff view"
         items={[
           {
             key: 'people',
-            label: (
-              <span>
-                <TeamOutlined /> People
-              </span>
-            ),
+            label: 'People',
+            icon: <TeamOutlined />,
             children: (
               <Card styles={{ body: { padding: 0 } }}>
                 <Flex gap={12} wrap style={{ padding: 16 }} align="center">
@@ -282,11 +280,8 @@ export default function StaffPage() {
           },
           {
             key: 'roles',
-            label: (
-              <span>
-                <SafetyOutlined /> Roles & permissions
-              </span>
-            ),
+            label: 'Roles & permissions',
+            icon: <SafetyOutlined />,
             children: (
               <Card title="What each role can do" styles={{ body: { padding: 0 } }}>
                 <AccessMatrix />

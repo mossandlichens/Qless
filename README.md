@@ -9,6 +9,12 @@
 
 Queue management for any business where people wait: hospitals, salons, service centres, banks and public offices. Customers check live queues and book tokens online. Front desks register walk-ins. Providers call and serve people from their own workspace. Admins see at a glance which queues need attention. Everything updates in real time.
 
+**Project hub**
+
+| Try it | Understand it | Track it | See it |
+|---|---|---|---|
+| [Deploy your own demo](#live-demo-one-click-docker) and use **Try the demo** on the sign-in page | [Product spec](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8782019) · [Architecture & API](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8814593) (Confluence) | [Project plan](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8847362) · [Jira board QLES](https://mossandlichens.atlassian.net/jira/software/projects/QLES/boards) | [Screenshots](#screenshots) · [DESIGN.md](DESIGN.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+
 | Layer | Tech |
 |---|---|
 | Frontend | React 19 + Vite, **Ant Design v6** + `@ant-design/icons` (Outlined), Recharts, Tailwind CSS (layout utilities only), Redux Toolkit (auth, UI prefs), TanStack Query (server data) |

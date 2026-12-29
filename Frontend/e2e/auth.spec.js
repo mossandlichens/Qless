@@ -11,6 +11,18 @@ test.describe('Sign-in and access control', () => {
     expect(bg).toBe('rgb(244, 246, 251)');
   });
 
+  test('Try the demo signs in with one click and sign out returns to sign-in', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Front desk' }).click();
+    await expect(page).toHaveURL(/\/app\/front-desk/);
+    await expect(page.getByRole('heading', { name: 'Front desk' })).toBeVisible();
+
+    await page.getByRole('button', { name: /Chloe Martin/ }).click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByRole('button', { name: 'Front desk' })).toBeVisible();
+  });
+
   test('wrong password shows a clear error', async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('Email').fill(ACCOUNTS.admin);

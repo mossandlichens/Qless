@@ -1,4 +1,5 @@
-import { env, isProd } from '../../config/env.js';
+import { demoLoginEnabled, env, isProd } from '../../config/env.js';
+import { ApiError } from '../../utils/ApiError.js';
 import * as authService from './auth.service.js';
 
 const COOKIE_NAME = 'qless_rt';
@@ -17,6 +18,13 @@ const sendSession = (res, status, { user, accessToken, refreshToken }) => {
 export const register = async (req, res) => sendSession(res, 201, await authService.register(req.body));
 
 export const login = async (req, res) => sendSession(res, 200, await authService.login(req.body));
+
+export const demoStatus = (req, res) => res.json({ enabled: demoLoginEnabled });
+
+export const demoLogin = async (req, res) => {
+  if (!demoLoginEnabled) throw ApiError.notFound('Demo sign-in is turned off');
+  sendSession(res, 200, await authService.demoLogin(req.body));
+};
 
 export const refresh = async (req, res) => {
   try {

@@ -26,6 +26,9 @@ services:
         value: "true"
       - key: SIMULATE
         value: "true"
+      # One-click "Try the demo" buttons on the sign-in page (public demo only).
+      - key: DEMO_LOGIN
+        value: "true"
 
 databases:
   - name: qless-db

@@ -62,7 +62,7 @@ axe-core runs on every page in CI, in both themes. `e2e/accessibility-extra.spec
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mossandlichens/Qless)
 
-`render.yaml` deploys the root `Dockerfile` as one container. The API also serves the built app. It runs with a free Postgres database. On first start the demo data loads automatically (`SEED_DEMO_IF_EMPTY=true`), so the demo accounts below work straight away. The simulator keeps the queues moving. Render redeploys on every push to `main`.
+`render.yaml` deploys the root `Dockerfile` as one container. The API also serves the built app. It runs with a free Postgres database. On first start the demo data loads automatically (`SEED_DEMO_IF_EMPTY=true`), so the demo accounts below work straight away. The sign-in page also shows **Try the demo** buttons (Admin, Front desk, Stylist, Customer) that sign in with one click, no password (`DEMO_LOGIN=true`). The simulator keeps the queues moving. Render redeploys on every push to `main`.
 
 - **Sleeps when idle:** free instances sleep after 15 minutes without visitors, so the first visit after a pause takes about a minute.
 - **Database expires:** Render's free Postgres expires after 30 days. Upgrade the plan to keep it.

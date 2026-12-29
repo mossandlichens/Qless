@@ -19,6 +19,10 @@ export const registerSchema = z.object({
   password,
 });
 
+export const demoLoginSchema = z.object({
+  role: z.enum(['ADMIN', 'RECEPTIONIST', 'PROVIDER', 'CUSTOMER']),
+});
+
 export const loginSchema = z.object({
   email: z.email().toLowerCase(),
   password: z.string().min(1),

@@ -13,6 +13,8 @@ const schema = z.object({
   COOKIE_SECURE: z.stringbool().optional(),
   // Folder with the built frontend; set in the single-container image.
   STATIC_DIR: z.string().optional(),
+  // One-click "Try the demo" sign-in. On by default locally, off in production unless set to true.
+  DEMO_LOGIN: z.stringbool().optional(),
   SIMULATE: z.stringbool().default(false),
   SIMULATE_INTERVAL_MS: z.coerce.number().min(1000).default(4000),
 });
@@ -25,3 +27,4 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProd = env.NODE_ENV === 'production';
+export const demoLoginEnabled = env.DEMO_LOGIN ?? !isProd;

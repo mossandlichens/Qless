@@ -42,6 +42,22 @@ export const login = async ({ email, password }) => {
   return issueTokens(user);
 };
 
+// Demo sign-in: one seeded account per role (Luxe & Co. Hair Studio), no password needed.
+// Only reachable when demo sign-in is enabled (see `demoLoginEnabled`).
+const DEMO_ACCOUNTS = {
+  ADMIN: 'admin@luxeco.test',
+  RECEPTIONIST: 'frontdesk@luxeco.test',
+  PROVIDER: 'stylist@luxeco.test',
+  CUSTOMER: 'ava.collins@mail.test',
+};
+
+export const demoLogin = async ({ role }) => {
+  const user = await prisma.user.findUnique({ where: { email: DEMO_ACCOUNTS[role] }, include: userInclude });
+  if (!user || !user.isActive) throw ApiError.notFound('Demo data is not loaded. Run the seed first.');
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  return issueTokens(user);
+};
+
 // Rotation: each refresh revokes the presented token and issues a new pair.
 // Reuse of an already-revoked token revokes every session for that user.
 export const refresh = async (refreshToken) => {

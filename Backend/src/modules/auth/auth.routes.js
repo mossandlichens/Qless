@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { validate } from '../../middleware/validate.js';
 import { authenticate } from '../../middleware/auth.js';
-import { registerSchema, loginSchema, profileSchema, changePasswordSchema } from './auth.schema.js';
+import { registerSchema, loginSchema, demoLoginSchema, profileSchema, changePasswordSchema } from './auth.schema.js';
 import * as ctrl from './auth.controller.js';
 import { isProd } from '../../config/env.js';
 
@@ -12,6 +12,8 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: isProd ? 100 : 
 
 router.post('/register', authLimiter, validate(registerSchema), ctrl.register);
 router.post('/login', authLimiter, validate(loginSchema), ctrl.login);
+router.get('/demo', ctrl.demoStatus);
+router.post('/demo', authLimiter, validate(demoLoginSchema), ctrl.demoLogin);
 router.post('/refresh', ctrl.refresh);
 router.post('/logout', ctrl.logout);
 router.get('/me', authenticate, ctrl.me);

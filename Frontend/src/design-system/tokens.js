@@ -24,20 +24,32 @@ export const semanticText = {
 
 export const focusRing = { light: '#2F54EB', dark: '#85A5FF' };
 
-export const radius = { sm: 6, md: 10, lg: 14, xl: 20 };
+// Corners, from the shared system (shadcn): md for menu items and tooltips, lg for buttons
+// and fields, xl for cards and dialogs, pill for tags and badges.
+export const radius = { sm: 6, md: 8, lg: 10, xl: 14, pill: 26 };
+
+// Spacing: everything sits on a 4px step. 2 between controls, 3 inside and between cards,
+// 4 around the page and between columns.
+export const space = (step) => step * 4;
+
+// Shadows only for things that float; surfaces are separated by a hairline border.
+export const shadow = {
+  md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+  lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+};
 
 export const layout = {
   siderWidth: 248,
   siderCollapsedWidth: 72,
   headerHeight: 64,
   contentMaxWidth: 1440,
-  pagePadding: 24,
+  pagePadding: 24, // 16 on phones
 };
 
 export const font = {
-  family: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-  // Ticket codes use the UI face too, with tabular digits so codes line up (no dotted zero).
-  mono: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  family: "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  // Ticket codes use the UI face too, with tabular digits so codes line up.
+  mono: "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
 };
 
 // Tag tones: text / ground / border per theme. Text meets 4.5:1 on its ground.

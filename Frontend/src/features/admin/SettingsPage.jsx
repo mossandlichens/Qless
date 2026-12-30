@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { App, Button, Card, Col, Descriptions, Flex, Form, Input, Row, Select, Skeleton, Typography } from 'antd';
-import { CopyOutlined, DesktopOutlined, ExportOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons';
+import { CopyIcon, ExternalLinkIcon, MonitorIcon, SaveIcon, SettingsIcon } from '../../design-system/icons';
 import { INDUSTRIES, PageHeader, termsFor } from '../../design-system';
 import { api } from '../../lib/api';
 import { setUser } from '../auth/authSlice';
@@ -24,7 +24,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader icon={SettingOutlined} title="Settings" subtitle="Your business details, the words Qless uses, and your waiting-room screen." />
+      <PageHeader icon={SettingsIcon} title="Settings" subtitle="Your business details, the words Qless uses, and your waiting-room screen." />
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={14}>
           <Card title="Business details">
@@ -59,7 +59,7 @@ export default function SettingsPage() {
                   </Form.Item>
                 </Col>
               </Row>
-              <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={save.isPending}>
+              <Button type="primary" htmlType="submit" icon={<SaveIcon />} loading={save.isPending}>
                 Save changes
               </Button>
             </Form>
@@ -80,7 +80,7 @@ export default function SettingsPage() {
             <Card
               title={
                 <Flex gap={8} align="center">
-                  <DesktopOutlined /> Waiting-room display
+                  <MonitorIcon /> Waiting-room display
                 </Flex>
               }
             >
@@ -96,11 +96,11 @@ export default function SettingsPage() {
                     <Button
                       type="text"
                       size="small"
-                      icon={<CopyOutlined />}
+                      icon={<CopyIcon />}
                       aria-label="Copy link"
                       onClick={() => navigator.clipboard.writeText(displayUrl).then(() => message.success('Link copied'))}
                     />
-                    <Button type="text" size="small" icon={<ExportOutlined />} aria-label="Open display" onClick={() => window.open(displayUrl, '_blank', 'noopener')} />
+                    <Button type="text" size="small" icon={<ExternalLinkIcon />} aria-label="Open display" onClick={() => window.open(displayUrl, '_blank', 'noopener')} />
                   </Flex>
                 }
               />

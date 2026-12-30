@@ -1,5 +1,5 @@
 import { Table, Typography, theme } from 'antd';
-import { CheckCircleFilled, MinusOutlined } from '@ant-design/icons';
+import { CircleCheckBigIcon, MinusIcon } from '../../design-system/icons';
 import { RoleTag, useTerms } from '../../design-system';
 
 // Documents what each role can do – mirrors the backend's authorize() rules.
@@ -36,9 +36,9 @@ export default function AccessMatrix() {
           align: 'center',
           render: (_, c) =>
             c.roles.includes(role) ? (
-              <CheckCircleFilled role="img" style={{ color: token.colorSuccess }} aria-label="Allowed" />
+              <CircleCheckBigIcon role="img" style={{ color: token.colorSuccess }} aria-label="Allowed" />
             ) : (
-              <MinusOutlined style={{ color: token.colorTextQuaternary }} aria-label="Not allowed" />
+              <MinusIcon style={{ color: token.colorTextQuaternary }} aria-label="Not allowed" />
             ),
         })),
       ]}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Segmented, Skeleton } from 'antd';
-import { BellOutlined, CheckOutlined } from '@ant-design/icons';
+import { BellIcon, CheckIcon } from '../../design-system/icons';
 import { EmptyState, PageHeader } from '../../design-system';
 import { useMarkAllRead, useMarkRead, useNotifications } from './notificationsApi';
 import NotificationItem from './NotificationItem';
@@ -15,11 +15,11 @@ export default function NotificationsPage() {
   return (
     <>
       <PageHeader
-        icon={BellOutlined}
+        icon={BellIcon}
         title="Notifications"
         subtitle="Updates about tokens and your queue, as they happen."
         extra={
-          <Button icon={<CheckOutlined />} disabled={!data?.unread} loading={markAll.isPending} onClick={() => markAll.mutate()}>
+          <Button icon={<CheckIcon />} disabled={!data?.unread} loading={markAll.isPending} onClick={() => markAll.mutate()}>
             Mark all as read
           </Button>
         }

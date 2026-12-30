@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Col, Drawer, Flex, Form, Grid, Input, Row, Select, Skeleton, Switch, Typography } from 'antd';
-import { DesktopOutlined, IdcardOutlined, PhoneOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons';
+import { IdCardIcon, MonitorIcon, PhoneIcon, PlusIcon, UserIcon } from '../../design-system/icons';
 import { useSelector } from 'react-redux';
 import { EmptyState, HowItWorks, PageHeader, formatMinutes, useTerms } from '../../design-system';
 import { useOverview, useWalkIn } from '../queues/queueApi';
@@ -31,7 +31,7 @@ function WalkInDrawer({ open, onClose, services, onIssued }) {
       footer={
         <Flex justify="flex-end" gap={8}>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="primary" icon={<IdcardOutlined />} loading={walkIn.isPending} onClick={() => form.submit()}>
+          <Button type="primary" icon={<IdCardIcon />} loading={walkIn.isPending} onClick={() => form.submit()}>
             Issue token
           </Button>
         </Flex>
@@ -58,10 +58,10 @@ function WalkInDrawer({ open, onClose, services, onIssued }) {
           />
         </Form.Item>
         <Form.Item name="customerName" label={`${terms.customer} name`} rules={[{ required: true, min: 2, message: 'Enter a name' }]}>
-          <Input size="large" prefix={<UserOutlined />} placeholder="Full name" autoComplete="off" />
+          <Input size="large" prefix={<UserIcon />} placeholder="Full name" autoComplete="off" />
         </Form.Item>
         <Form.Item name="customerPhone" label="Phone number">
-          <Input size="large" prefix={<PhoneOutlined />} placeholder="+1 (555) 123-4567" autoComplete="off" />
+          <Input size="large" prefix={<PhoneIcon />} placeholder="+1 (555) 123-4567" autoComplete="off" />
         </Form.Item>
         <Form.Item style={{ marginBottom: 0 }}>
           <Flex align="center" gap={12}>
@@ -94,7 +94,7 @@ export default function FrontDeskPage() {
   return (
     <>
       <PageHeader
-        icon={IdcardOutlined}
+        icon={IdCardIcon}
         title="Front desk"
         subtitle={
           isLoading
@@ -103,10 +103,10 @@ export default function FrontDeskPage() {
         }
         extra={
           <Flex gap={8} wrap>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setWalkInOpen(true)}>
+            <Button type="primary" icon={<PlusIcon />} onClick={() => setWalkInOpen(true)}>
               Issue walk-in token
             </Button>
-            <Button icon={<DesktopOutlined />} onClick={() => window.open(`${import.meta.env.BASE_URL}display/${orgId}`, '_blank', 'noopener')}>
+            <Button icon={<MonitorIcon />} onClick={() => window.open(`${import.meta.env.BASE_URL}display/${orgId}`, '_blank', 'noopener')}>
               Open display screen
             </Button>
           </Flex>

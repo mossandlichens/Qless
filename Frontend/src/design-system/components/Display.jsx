@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Avatar, Badge, Empty, Flex, Typography, theme } from 'antd';
 import { brand, chartColors, font } from '../tokens';
 
-// Ticket code in bold IBM Plex Sans with tabular digits, the most important glyph in the product.
+// Ticket code in semibold Geist with tabular digits, the most important glyph in the product.
 export function TokenCode({ code, size = 'md', color }) {
   const { token } = theme.useToken();
   // Large sizes shrink on narrow screens so codes never overflow at 320px (400% zoom).
@@ -11,7 +11,7 @@ export function TokenCode({ code, size = 'md', color }) {
     <span
       style={{
         fontFamily: font.mono,
-        fontWeight: 700,
+        fontWeight: 600,
         fontVariantNumeric: 'tabular-nums',
         fontSize: sizes[size],
         letterSpacing: size === 'xl' ? '0.04em' : '0.02em',
@@ -51,7 +51,7 @@ const colorFor = (name = '') => chartColors[[...name].reduce((s, c) => s + c.cha
 export function UserAvatar({ name, size = 'default', online }) {
   const avatar = (
     // Decorative: the person's name is always shown next to the avatar.
-    <Avatar aria-hidden="true" size={size} style={{ background: colorFor(name), fontWeight: 600, flexShrink: 0 }}>
+    <Avatar aria-hidden="true" size={size} style={{ background: colorFor(name), fontWeight: 500, flexShrink: 0 }}>
       {initials(name)}
     </Avatar>
   );
@@ -60,7 +60,7 @@ export function UserAvatar({ name, size = 'default', online }) {
 
 export function PersonCell({ name, subtitle, size = 'default' }) {
   return (
-    <Flex align="center" gap={10} style={{ minWidth: 0 }}>
+    <Flex align="center" gap={8} style={{ minWidth: 0 }}>
       <UserAvatar name={name} size={size} />
       <div style={{ minWidth: 0 }}>
         <Typography.Text strong ellipsis style={{ display: 'block' }}>
@@ -99,7 +99,7 @@ export function BrandMark({ size = 32, showName = true, inverted = false }) {
   // On blue grounds (inverted) the tile turns white and the Q blue.
   const ink = inverted ? brand.primary : '#fff';
   return (
-    <Flex align="center" gap={10}>
+    <Flex align="center" gap={8}>
       {/* The Q's tail is a line of people leaving the queue. Same artwork as docs/brand/qless-mark.svg. */}
       <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
         <defs>
@@ -115,7 +115,7 @@ export function BrandMark({ size = 32, showName = true, inverted = false }) {
         <circle cx="26.3" cy="26.3" r="1.2" fill={ink} fillOpacity="0.55" />
       </svg>
       {showName && (
-        <span style={{ fontWeight: 700, fontSize: size * 0.6, letterSpacing: '-0.01em', color: inverted ? '#fff' : undefined }}>
+        <span style={{ fontWeight: 600, fontSize: size * 0.6, letterSpacing: '-0.01em', color: inverted ? '#fff' : undefined }}>
           Qless
         </span>
       )}

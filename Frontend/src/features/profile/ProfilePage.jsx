@@ -1,14 +1,6 @@
 import { useSelector } from 'react-redux';
 import { App, Alert, Button, Card, Col, Descriptions, Divider, Flex, Form, Input, Row, Typography } from 'antd';
-import {
-  EnvironmentOutlined,
-  LockOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  SafetyOutlined,
-  SaveOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { LockIcon, MailIcon, MapPinIcon, PhoneIcon, SaveIcon, ShieldCheckIcon, UserIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import { PageHeader, RoleTag, SectionTabs, UserAvatar, termsFor, timeAgo } from '../../design-system';
 import { errorMessage } from '../../lib/api';
@@ -28,13 +20,13 @@ function DetailsForm({ user }) {
       style={{ maxWidth: 520 }}
     >
       <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: 'Enter your name' }]}>
-        <Input prefix={<UserOutlined />} />
+        <Input prefix={<UserIcon />} />
       </Form.Item>
       <Form.Item label="Email" htmlFor="profile-email" extra="Contact your administrator to change your sign-in email.">
-        <Input id="profile-email" prefix={<MailOutlined />} value={user.email} disabled />
+        <Input id="profile-email" prefix={<MailIcon />} value={user.email} disabled />
       </Form.Item>
       <Form.Item name="phone" label="Phone" rules={[{ pattern: /^\+?[\d\s()-]{7,20}$/, message: 'Enter a valid phone number' }]}>
-        <Input prefix={<PhoneOutlined />} placeholder="+1 (555) 123-4567" />
+        <Input prefix={<PhoneIcon />} placeholder="+1 (555) 123-4567" />
       </Form.Item>
       {staff && (
         <Form.Item name="title" label="Job title">
@@ -42,7 +34,7 @@ function DetailsForm({ user }) {
         </Form.Item>
       )}
       {update.isError && <Alert type="error" showIcon title={errorMessage(update.error)} style={{ marginBottom: 16 }} />}
-      <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={update.isPending}>
+      <Button type="primary" htmlType="submit" icon={<SaveIcon />} loading={update.isPending}>
         Save changes
       </Button>
     </Form>
@@ -72,10 +64,10 @@ function SecurityForm() {
     >
       <Alert type="info" showIcon title="Changing your password signs you out on every other device." style={{ marginBottom: 20 }} />
       <Form.Item name="currentPassword" label="Current password" rules={[{ required: true, message: 'Enter your current password' }]}>
-        <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
+        <Input.Password prefix={<LockIcon />} autoComplete="current-password" />
       </Form.Item>
       <Form.Item name="newPassword" label="New password" rules={passwordRules} hasFeedback>
-        <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
+        <Input.Password prefix={<LockIcon />} autoComplete="new-password" />
       </Form.Item>
       <Form.Item
         name="confirm"
@@ -89,10 +81,10 @@ function SecurityForm() {
           }),
         ]}
       >
-        <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
+        <Input.Password prefix={<LockIcon />} autoComplete="new-password" />
       </Form.Item>
       {change.isError && <Alert type="error" showIcon title={errorMessage(change.error)} style={{ marginBottom: 16 }} />}
-      <Button type="primary" htmlType="submit" icon={<SafetyOutlined />} loading={change.isPending}>
+      <Button type="primary" htmlType="submit" icon={<ShieldCheckIcon />} loading={change.isPending}>
         Update password
       </Button>
     </Form>
@@ -105,7 +97,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader icon={UserOutlined} title="My profile" subtitle="Manage your personal details and password." />
+      <PageHeader icon={UserIcon} title="My profile" subtitle="Manage your personal details and password." />
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
           <Card>
@@ -125,7 +117,7 @@ export default function ProfilePage() {
               {user.service && <Descriptions.Item label={terms.service}>{user.service.name}</Descriptions.Item>}
               {user.room && (
                 <Descriptions.Item label={terms.room}>
-                  <EnvironmentOutlined /> {user.room}
+                  <MapPinIcon /> {user.room}
                 </Descriptions.Item>
               )}
               <Descriptions.Item label="Member since">{dayjs(user.createdAt).format('MMM D, YYYY')}</Descriptions.Item>
@@ -138,8 +130,8 @@ export default function ProfilePage() {
             <SectionTabs
               label="Profile section"
               items={[
-                { key: 'details', label: 'Personal details', icon: <UserOutlined />, children: <DetailsForm user={user} /> },
-                { key: 'security', label: 'Password & security', icon: <LockOutlined />, children: <SecurityForm /> },
+                { key: 'details', label: 'Personal details', icon: <UserIcon />, children: <DetailsForm user={user} /> },
+                { key: 'security', label: 'Password & security', icon: <LockIcon />, children: <SecurityForm /> },
               ]}
             />
           </Card>

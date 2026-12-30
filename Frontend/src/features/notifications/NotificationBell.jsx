@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Popover, Typography, theme } from 'antd';
-import { BellOutlined } from '@ant-design/icons';
+import { BellIcon } from '../../design-system/icons';
 import { EmptyState } from '../../design-system';
 import { useMarkAllRead, useMarkRead, useNotifications } from './notificationsApi';
 import NotificationItem from './NotificationItem';
@@ -55,7 +55,7 @@ export default function NotificationBell({ placement = 'bottomRight' }) {
       styles={{ container: { padding: 0 } }}
     >
       <Badge count={data?.unread} size="small" offset={[-4, 4]}>
-        <Button type="text" shape="circle" icon={<BellOutlined style={{ fontSize: 18 }} />} aria-label="Notifications" />
+        <Button type="text" shape="circle" icon={<BellIcon style={{ fontSize: 18 }} />} aria-label="Notifications" />
       </Badge>
     </Popover>
   );

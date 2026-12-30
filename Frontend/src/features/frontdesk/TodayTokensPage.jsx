@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, Card, Flex, Input, Select, Table, Typography } from 'antd';
-import { ProfileOutlined, SearchOutlined } from '@ant-design/icons';
+import { FileTextIcon, SearchIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import {
   EmptyState,
@@ -81,12 +81,12 @@ export default function TodayTokensPage() {
 
   return (
     <>
-      <PageHeader icon={ProfileOutlined} title="Find a token" subtitle="Search today's tokens by number, name or phone." />
+      <PageHeader icon={FileTextIcon} title="Find a token" subtitle="Search today's tokens by number, name or phone." />
       <Card styles={{ body: { padding: 0 } }}>
         <Flex gap={12} wrap style={{ padding: 16 }}>
           <Input
             allowClear
-            prefix={<SearchOutlined />}
+            prefix={<SearchIcon />}
             aria-label="Search tokens"
             placeholder="Search token, name or phone"
             value={q}

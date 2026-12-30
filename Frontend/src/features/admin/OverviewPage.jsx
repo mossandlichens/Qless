@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Badge, Button, Card, Col, Flex, Row, Skeleton, Typography, theme } from 'antd';
-import { HomeOutlined, RightOutlined } from '@ant-design/icons';
+import { ChevronRightIcon, HouseIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
@@ -49,7 +49,7 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
-        icon={HomeOutlined}
+        icon={HouseIcon}
         title={`${greeting()}, ${firstName}`}
         subtitle={`Here's what's happening at ${user.organization?.name ?? 'your organization'} right now.`}
       />
@@ -116,12 +116,12 @@ export default function OverviewPage() {
                     >
                       <div style={{ flex: '1 1 180px', minWidth: 0 }}>
                         <Flex align="center" gap={8}>
-                          <Link to={`/app/queues?service=${s.id}`} style={{ fontWeight: 600 }}>
+                          <Link to={`/app/queues?service=${s.id}`} style={{ fontWeight: 500 }}>
                             {s.name}
                           </Link>
                           <LoadTag load={load} />
                         </Flex>
-                        <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                           {s.nowServing.length ? (
                             <>
                               Now serving <TokenCode code={s.nowServing[0].displayCode} size="sm" color={token.colorText} />
@@ -141,7 +141,7 @@ export default function OverviewPage() {
                           about {formatMinutes(s.estimatedWaitMinutes)}
                         </Typography.Text>
                       </div>
-                      <RightOutlined style={{ color: token.colorTextQuaternary }} />
+                      <ChevronRightIcon style={{ color: token.colorTextQuaternary }} />
                     </Flex>
                   );
                 })}
@@ -161,7 +161,7 @@ export default function OverviewPage() {
                       <PersonCell name={p.name} subtitle={p.service} size="small" />
                     </div>
                     <Badge status={p.busy ? 'processing' : 'success'} text={p.busy ? 'Busy' : 'Free'} />
-                    <Typography.Text type="secondary" style={{ width: 70, textAlign: 'right', fontSize: 13 }}>
+                    <Typography.Text type="secondary" style={{ width: 70, textAlign: 'right', fontSize: 12 }}>
                       {p.served} seen
                     </Typography.Text>
                   </Flex>

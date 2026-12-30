@@ -1,5 +1,5 @@
 import { Button, Divider, Flex, Modal, Typography, theme } from 'antd';
-import { CheckCircleFilled, PrinterOutlined } from '@ant-design/icons';
+import { CircleCheckBigIcon, PrinterIcon } from '../../design-system/icons';
 import { useSelector } from 'react-redux';
 import { PriorityTag, TokenCode, formatMinutes, formatTime } from '../../design-system';
 
@@ -14,11 +14,11 @@ export default function TicketModal({ token, onClose }) {
       width={380}
       title={
         <Flex align="center" gap={8}>
-          <CheckCircleFilled style={{ color: t.colorSuccess }} /> Token issued
+          <CircleCheckBigIcon style={{ color: t.colorSuccess }} /> Token issued
         </Flex>
       }
       footer={[
-        <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
+        <Button key="print" icon={<PrinterIcon />} onClick={() => window.print()}>
           Print ticket
         </Button>,
         <Button key="done" type="primary" onClick={onClose}>
@@ -50,19 +50,19 @@ export default function TicketModal({ token, onClose }) {
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 Position
               </Typography.Text>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>#{token.position}</div>
+              <div style={{ fontWeight: 500, fontSize: 18 }}>#{token.position}</div>
             </div>
             <div>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 Est. wait
               </Typography.Text>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>{formatMinutes(token.estimatedWaitMinutes)}</div>
+              <div style={{ fontWeight: 500, fontSize: 18 }}>{formatMinutes(token.estimatedWaitMinutes)}</div>
             </div>
             <div>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 Issued
               </Typography.Text>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>{formatTime(token.createdAt)}</div>
+              <div style={{ fontWeight: 500, fontSize: 18 }}>{formatTime(token.createdAt)}</div>
             </div>
           </Flex>
           <Typography.Paragraph type="secondary" style={{ fontSize: 12, margin: '16px 0 0' }}>

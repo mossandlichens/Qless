@@ -1,36 +1,26 @@
 import { Badge, Flex, Typography, theme } from 'antd';
-import {
-  BellOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  ExclamationCircleOutlined,
-  FlagOutlined,
-  ShareAltOutlined,
-  SoundOutlined,
-  StopOutlined,
-  TagOutlined,
-} from '@ant-design/icons';
+import { BanIcon, BellIcon, CircleAlertIcon, CircleCheckIcon, ClockIcon, FlagIcon, MegaphoneIcon, Share2Icon, TagIcon } from '../../design-system/icons';
 import { timeAgo } from '../../design-system';
 
 const ICONS = {
-  TOKEN_BOOKED: [TagOutlined, 'Primary'],
-  ALMOST_TURN: [ClockCircleOutlined, 'Info'],
-  TOKEN_CALLED: [SoundOutlined, 'Warning'],
-  TOKEN_RECALLED: [SoundOutlined, 'Warning'],
-  TOKEN_SERVING: [BellOutlined, 'Primary'],
-  TOKEN_COMPLETED: [CheckCircleOutlined, 'Success'],
-  TOKEN_NO_SHOW: [ExclamationCircleOutlined, 'Error'],
-  TOKEN_CANCELLED: [StopOutlined, 'Error'],
-  TOKEN_TRANSFERRED: [ShareAltOutlined, 'Info'],
+  TOKEN_BOOKED: [TagIcon, 'Primary'],
+  ALMOST_TURN: [ClockIcon, 'Info'],
+  TOKEN_CALLED: [MegaphoneIcon, 'Warning'],
+  TOKEN_RECALLED: [MegaphoneIcon, 'Warning'],
+  TOKEN_SERVING: [BellIcon, 'Primary'],
+  TOKEN_COMPLETED: [CircleCheckIcon, 'Success'],
+  TOKEN_NO_SHOW: [CircleAlertIcon, 'Error'],
+  TOKEN_CANCELLED: [BanIcon, 'Error'],
+  TOKEN_TRANSFERRED: [Share2Icon, 'Info'],
   // Staff alerts
-  PRIORITY_ARRIVED: [FlagOutlined, 'Warning'],
-  REFERRAL_ARRIVED: [ShareAltOutlined, 'Info'],
-  TOKEN_MISSED: [ExclamationCircleOutlined, 'Error'],
+  PRIORITY_ARRIVED: [FlagIcon, 'Warning'],
+  REFERRAL_ARRIVED: [Share2Icon, 'Info'],
+  TOKEN_MISSED: [CircleAlertIcon, 'Error'],
 };
 
 export default function NotificationItem({ item, onClick, compact }) {
   const { token } = theme.useToken();
-  const [Icon, tone] = ICONS[item.type] ?? [BellOutlined, 'Primary'];
+  const [Icon, tone] = ICONS[item.type] ?? [BellIcon, 'Primary'];
   return (
     <Flex
       gap={12}
@@ -56,7 +46,7 @@ export default function NotificationItem({ item, onClick, compact }) {
           flexShrink: 0,
           background: token[`color${tone}Bg`],
           color: token[`color${tone}`],
-          fontSize: 15,
+          fontSize: 14,
         }}
       >
         <Icon />

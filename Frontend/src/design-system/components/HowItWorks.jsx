@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Col, Flex, Row, Typography, theme } from 'antd';
-import { BulbOutlined, CloseOutlined } from '@ant-design/icons';
+import { LightbulbIcon, XIcon } from '../icons';
 
 const isDismissed = (key) => {
   try {
@@ -34,10 +34,10 @@ export default function HowItWorks({ id, title = 'How it works', steps }) {
     >
       <Flex justify="space-between" align="center" style={{ marginBottom: 12 }}>
         <Flex gap={8} align="center">
-          <BulbOutlined style={{ color: token.colorPrimary }} />
+          <LightbulbIcon style={{ color: token.colorPrimary }} />
           <Typography.Text strong>{title}</Typography.Text>
         </Flex>
-        <Button type="text" size="small" icon={<CloseOutlined />} onClick={dismiss}>
+        <Button type="text" size="small" icon={<XIcon />} onClick={dismiss}>
           Got it
         </Button>
       </Flex>
@@ -54,8 +54,8 @@ export default function HowItWorks({ id, title = 'How it works', steps }) {
                   borderRadius: '50%',
                   background: token.colorPrimary,
                   color: '#fff',
-                  fontWeight: 600,
-                  fontSize: 13,
+                  fontWeight: 500,
+                  fontSize: 12,
                   flexShrink: 0,
                 }}
               >
@@ -65,7 +65,7 @@ export default function HowItWorks({ id, title = 'How it works', steps }) {
                 <Typography.Text strong style={{ display: 'block' }}>
                   {s.title}
                 </Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                   {s.text}
                 </Typography.Text>
               </div>

@@ -6,6 +6,24 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* Geist, the shared typeface (SIL Open Font License, see assets/fonts/OFL.txt). */
+@font-face {
+  font-family: "Geist";
+  src: url("./assets/fonts/Geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./assets/fonts/Geist-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 html,
 body,
 #root {
@@ -23,6 +41,25 @@ body {
   color: rgba(0, 0, 0, 0.88);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lucide icons (design-system/icons.jsx) line up with text like AntD's icons did. */
+.qless-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+/* Icons are 16px in buttons, menus and fields, whatever the text size. */
+.ant-btn .qless-icon,
+.ant-menu-item .qless-icon,
+.ant-dropdown-menu-item .qless-icon,
+.ant-input-prefix .qless-icon {
+  font-size: 16px;
+}
+
+/* Pressed buttons move down by 1px. */
+.ant-btn:not(:disabled):active {
+  transform: translateY(1px);
 }
 
 /* Live indicator */
@@ -75,9 +112,11 @@ body {
 
 :root {
   --qless-focus: #2f54eb;
+  --qless-focus-halo: rgba(47, 84, 235, 0.3);
 }
 :root[data-theme="dark"] {
   --qless-focus: #85a5ff;
+  --qless-focus-halo: rgba(133, 165, 255, 0.3);
   color-scheme: dark;
 }
 :root[data-theme="dark"] body {
@@ -85,10 +124,12 @@ body {
   color: rgba(255, 255, 255, 0.88);
 }
 
-/* 2.4.7 / 2.4.11 – a clearly visible keyboard focus indicator (≥3:1, 2px) everywhere. */
+/* 2.4.7 / 2.4.11 – a clearly visible keyboard focus indicator everywhere: the shared
+   system's ring (a solid 2px line, ≥3:1) with a soft 3px halo of the same colour around it. */
 :where(a, button, [role="button"], [role="menuitem"], [role="tab"], [role="switch"], [role="radio"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--qless-focus) !important;
-  outline-offset: 2px;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--qless-focus-halo) !important;
 }
 .ant-input-affix-wrapper:focus-within,
 .ant-input:focus-visible,
@@ -99,7 +140,8 @@ body {
 .ant-radio-wrapper:focus-within .ant-radio-inner,
 .ant-switch:focus-visible {
   outline: 2px solid var(--qless-focus) !important;
-  outline-offset: 2px;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--qless-focus-halo) !important;
 }
 .ant-input-affix-wrapper .ant-input:focus-visible {
   outline: none !important;
@@ -112,10 +154,10 @@ body {
   top: -100px;
   z-index: 1000;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #1d39c4;
   color: #fff !important;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 .qless-skip:focus {
@@ -171,7 +213,6 @@ body {
   }
 }
 
-/* 2.3.3 – respect reduced motion. */
 /* Sidebar account button: the whole row opens the account menu. */
 .qless-account {
   display: flex;
@@ -182,7 +223,7 @@ body {
   min-width: 0;
   padding: 6px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -233,7 +274,11 @@ body {
   background: rgba(255, 255, 255, 0.28);
 }
 
+/* 2.3.3 – respect reduced motion: nothing moves, not even a pressed button. */
 @media (prefers-reduced-motion: reduce) {
+  .ant-btn:not(:disabled):active {
+    transform: none;
+  }
   *,
   *::before,
   *::after {

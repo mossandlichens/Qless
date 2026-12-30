@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { App, Button, Card, Drawer, Flex, Form, Input, Radio, Segmented, Select, Switch, Table, Tooltip, Typography, theme } from 'antd';
-import {
-  EditOutlined,
-  PlusOutlined,
-  SafetyOutlined,
-  SearchOutlined,
-  TeamOutlined,
-  ThunderboltOutlined,
-} from '@ant-design/icons';
+import { PencilIcon, PlusIcon, SearchIcon, ShieldCheckIcon, UsersIcon, ZapIcon } from '../../design-system/icons';
 import { EmptyState, PageHeader, PersonCell, RoleTag, SectionTabs, timeAgo, useTerms } from '../../design-system';
 import { selectUser } from '../auth/authSlice';
 import { passwordRules } from '../auth/RegisterPage';
@@ -123,7 +116,7 @@ function StaffDrawer({ member, open, onClose }) {
           <Form.Item name="password" label="Temporary password" rules={passwordRules} extra="Share it securely. They can change it from their profile.">
             <Input
               suffix={
-                <Button type="text" size="small" icon={<ThunderboltOutlined />} onClick={() => form.setFieldValue('password', generatePassword())}>
+                <Button type="text" size="small" icon={<ZapIcon />} onClick={() => form.setFieldValue('password', generatePassword())}>
                   Generate
                 </Button>
               }
@@ -188,7 +181,7 @@ export default function StaffPage() {
       key: 'actions',
       align: 'right',
       render: (_, m) => (
-        <Button type="text" icon={<EditOutlined />} onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`}>
+        <Button type="text" icon={<PencilIcon />} onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`}>
           Edit
         </Button>
       ),
@@ -198,11 +191,11 @@ export default function StaffPage() {
   return (
     <>
       <PageHeader
-        icon={TeamOutlined}
+        icon={UsersIcon}
         title="Staff & access"
         subtitle="Invite your team and control what each person can see and do."
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>
+          <Button type="primary" icon={<PlusIcon />} onClick={() => setEditing({})}>
             Add staff member
           </Button>
         }
@@ -213,7 +206,7 @@ export default function StaffPage() {
           {
             key: 'people',
             label: 'People',
-            icon: <TeamOutlined />,
+            icon: <UsersIcon />,
             children: (
               <Card styles={{ body: { padding: 0 } }}>
                 <Flex gap={12} wrap style={{ padding: 16 }} align="center">
@@ -227,7 +220,7 @@ export default function StaffPage() {
                       { label: terms.providers, value: 'PROVIDER' },
                     ]}
                   />
-                  <Input allowClear prefix={<SearchOutlined />} aria-label="Search staff" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260, maxWidth: '100%' }} />
+                  <Input allowClear prefix={<SearchIcon />} aria-label="Search staff" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260, maxWidth: '100%' }} />
                 </Flex>
                 <Table
                   rowKey="id"
@@ -244,7 +237,7 @@ export default function StaffPage() {
           {
             key: 'roles',
             label: 'Roles & permissions',
-            icon: <SafetyOutlined />,
+            icon: <ShieldCheckIcon />,
             children: (
               <Card title="What each role can do" styles={{ body: { padding: 0 } }}>
                 <AccessMatrix />

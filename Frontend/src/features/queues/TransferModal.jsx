@@ -1,5 +1,5 @@
 import { Form, Input, Modal, Select, Typography } from 'antd';
-import { ShareAltOutlined } from '@ant-design/icons';
+import { Share2Icon } from '../../design-system/icons';
 import { useTerms } from '../../design-system';
 import { useServices, useTransfer } from './queueApi';
 
@@ -23,7 +23,7 @@ export default function TransferModal({ token, open, onClose }) {
       onOk={onOk}
       confirmLoading={transfer.isPending}
       okText="Refer"
-      okButtonProps={{ icon: <ShareAltOutlined /> }}
+      okButtonProps={{ icon: <Share2Icon /> }}
       title={`Refer ${token?.displayCode ?? ''} to another ${terms.service.toLowerCase()}`}
       destroyOnHidden
     >

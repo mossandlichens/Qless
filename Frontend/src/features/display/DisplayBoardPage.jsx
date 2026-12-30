@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Col, ConfigProvider, Flex, Result, Row, Spin, Typography } from 'antd';
-import { SoundOutlined } from '@ant-design/icons';
+import { MegaphoneIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import { BrandMark, TokenCode, brand, formatMinutes, getTheme, termsFor } from '../../design-system';
 import { usePublicBoard } from '../customer/customerApi';
@@ -72,18 +72,18 @@ export default function DisplayBoardPage() {
             </div>
           </Flex>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 44, fontWeight: 700, color: '#111827', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{now.format('h:mm')}<span style={{ fontSize: 20, color: '#5B6472', marginInlineStart: 6 }}>{now.format('A')}</span></div>
+            <div style={{ fontSize: 44, fontWeight: 600, color: '#111827', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{now.format('h:mm')}<span style={{ fontSize: 20, color: '#5B6472', marginInlineStart: 6 }}>{now.format('A')}</span></div>
             <Typography.Text style={{ color: '#5B6472' }}>{now.format('dddd, MMMM D')}</Typography.Text>
           </div>
         </Flex>
 
         {calling.length > 0 && (
           <Flex gap={16} wrap style={{ background: `linear-gradient(90deg, ${brand.warning}22, transparent)`, border: `1px solid ${brand.warning}55`, borderRadius: 16, padding: '16px 24px' }}>
-            <Flex align="center" gap={10} style={{ color: CALLED, fontSize: 18, fontWeight: 600 }}>
-              <SoundOutlined /> Now calling
+            <Flex align="center" gap={8} style={{ color: CALLED, fontSize: 18, fontWeight: 500 }}>
+              <MegaphoneIcon /> Now calling
             </Flex>
             {calling.map((t) => (
-              <Flex key={t.id} align="center" gap={10} className={flash.has(t.id) ? 'qless-flash' : undefined} style={{ background: PANEL, borderRadius: 12, padding: '8px 16px' }}>
+              <Flex key={t.id} align="center" gap={8} className={flash.has(t.id) ? 'qless-flash' : undefined} style={{ background: PANEL, borderRadius: 12, padding: '8px 16px' }}>
                 <TokenCode code={t.displayCode} size="lg" color={CALLED} />
                 <span style={{ fontSize: 18, color: '#374151' }}>→ {t.room ?? t.service}</span>
               </Flex>
@@ -102,7 +102,7 @@ export default function DisplayBoardPage() {
                   <Typography.Text style={{ color: '#5B6472', fontFamily: 'var(--ant-font-family-code)', fontSize: 16 }}>{s.prefix}</Typography.Text>
                 </Flex>
                 <div>
-                  <Typography.Text style={{ color: '#5B6472', fontSize: 13, letterSpacing: '0.08em' }}>NOW SERVING</Typography.Text>
+                  <Typography.Text style={{ color: '#5B6472', fontSize: 12, letterSpacing: '0.08em' }}>NOW SERVING</Typography.Text>
                   <Flex vertical gap={8} style={{ marginTop: 8 }}>
                     {s.nowServing.length ? (
                       s.nowServing.map((t) => (
@@ -117,10 +117,10 @@ export default function DisplayBoardPage() {
                   </Flex>
                 </div>
                 <div style={{ marginTop: 'auto' }}>
-                  <Typography.Text style={{ color: '#5B6472', fontSize: 13, letterSpacing: '0.08em' }}>NEXT</Typography.Text>
+                  <Typography.Text style={{ color: '#5B6472', fontSize: 12, letterSpacing: '0.08em' }}>NEXT</Typography.Text>
                   <Flex gap={8} wrap style={{ marginTop: 8 }}>
                     {s.upNext.slice(0, 4).map((t) => (
-                      <span key={t.id} style={{ fontFamily: 'var(--ant-font-family-code)', fontWeight: 700, fontSize: 18, color: '#1F2937', background: '#EEF2FF', borderRadius: 8, padding: '4px 10px' }}>
+                      <span key={t.id} style={{ fontFamily: 'var(--ant-font-family-code)', fontWeight: 600, fontSize: 18, color: '#1F2937', background: '#EEF2FF', borderRadius: 8, padding: '4px 10px' }}>
                         {t.displayCode}
                       </span>
                     ))}

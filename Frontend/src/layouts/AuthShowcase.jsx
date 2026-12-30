@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Flex } from 'antd';
-import {
-  BellOutlined,
-  CheckCircleFilled,
-  WarningFilled,
-  LeftOutlined,
-  RightOutlined,
-  SoundOutlined,
-} from '@ant-design/icons';
+import { BellIcon, ChevronLeftIcon, ChevronRightIcon, CircleCheckBigIcon, MegaphoneIcon, TriangleAlertIcon } from '../design-system/icons';
 import { brand } from '../design-system';
 
 // Small product mockups drawn with the app's own shapes. Decorative: the slide text carries the meaning.
@@ -17,9 +10,9 @@ const card = {
   borderRadius: 14,
   boxShadow: '0 18px 40px rgba(10, 20, 70, 0.28)',
 };
-const muted = { color: '#5B6472', fontSize: 11 };
+const muted = { color: '#5B6472', fontSize: 12 };
 const code = {
-  fontWeight: 700,
+  fontWeight: 600,
   fontVariantNumeric: 'tabular-nums',
   color: brand.primary,
 };
@@ -34,7 +27,7 @@ function Chip({ icon, children, style }) {
         position: 'absolute',
         padding: '8px 12px',
         fontSize: 12,
-        fontWeight: 600,
+        fontWeight: 500,
         borderRadius: 999,
         ...style,
       }}
@@ -50,7 +43,7 @@ function TicketMockup() {
     <div style={{ position: 'relative', width: 300 }}>
       <div style={{ ...card, padding: '18px 20px', textAlign: 'center' }}>
         <div style={muted}>Luxe &amp; Co. Hair Studio</div>
-        <div style={{ fontWeight: 600, fontSize: 14 }}>Beard Grooming</div>
+        <div style={{ fontWeight: 500, fontSize: 14 }}>Beard Grooming</div>
         <div
           style={{
             ...code,
@@ -76,7 +69,7 @@ function TicketMockup() {
               }}
             >
               <div style={muted}>{label}</div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>{value}</div>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>{value}</div>
             </div>
           ))}
         </Flex>
@@ -98,7 +91,7 @@ function TicketMockup() {
           />
         </div>
       </div>
-      <Chip icon={<BellOutlined style={{ color: brand.primary }} />} style={{ top: -16, right: -28 }}>
+      <Chip icon={<BellIcon style={{ color: brand.primary }} />} style={{ top: -16, right: -28 }}>
         You're almost up
       </Chip>
     </div>
@@ -112,12 +105,12 @@ function QueueMockup() {
   ];
   return (
     <div style={{ position: 'relative', width: 340 }}>
-      <Flex gap={10}>
+      <Flex gap={8}>
         {queues.map(([name, waiting, now, room]) => (
           <div key={name} style={{ ...card, flex: 1, padding: '14px 14px 12px' }}>
-            <div style={{ fontWeight: 600, fontSize: 12, color: brand.primary }}>{name}</div>
+            <div style={{ fontWeight: 500, fontSize: 12, color: brand.primary }}>{name}</div>
             <Flex align="baseline" gap={4} style={{ margin: '4px 0 8px' }}>
-              <span style={{ fontSize: 26, fontWeight: 700 }}>{waiting}</span>
+              <span style={{ fontSize: 26, fontWeight: 600 }}>{waiting}</span>
               <span style={muted}>waiting</span>
             </Flex>
             <div style={muted}>Now serving</div>
@@ -136,12 +129,12 @@ function QueueMockup() {
                 fontSize: 12,
               }}
             >
-              <SoundOutlined /> Call next
+              <MegaphoneIcon /> Call next
             </Flex>
           </div>
         ))}
       </Flex>
-      <Chip icon={<CheckCircleFilled style={{ color: '#389E0D' }} />} style={{ bottom: -18, right: -24 }}>
+      <Chip icon={<CircleCheckBigIcon style={{ color: '#389E0D' }} />} style={{ bottom: -18, right: -24 }}>
         Token GM-022 issued
       </Chip>
     </div>
@@ -181,12 +174,12 @@ function DashboardMockup() {
                   }}
                 />
               </Flex>
-              <div style={{ fontWeight: 700, fontSize: 20 }}>{value}</div>
+              <div style={{ fontWeight: 600, fontSize: 20 }}>{value}</div>
             </div>
           ))}
         </Flex>
         <div style={{ ...muted, margin: '12px 0 6px' }}>Arrivals today</div>
-        <Flex align="flex-end" gap={10} style={{ height: 70, borderBottom: '1px solid #EAEDF3' }}>
+        <Flex align="flex-end" gap={8} style={{ height: 70, borderBottom: '1px solid #EAEDF3' }}>
           {bars.map((h, i) => (
             <div
               key={i}
@@ -200,7 +193,7 @@ function DashboardMockup() {
           ))}
         </Flex>
       </div>
-      <Chip icon={<WarningFilled style={{ color: '#D48806' }} />} style={{ top: -16, right: -24 }}>
+      <Chip icon={<TriangleAlertIcon style={{ color: '#D48806' }} />} style={{ top: -16, right: -24 }}>
         Laboratory is very busy
       </Chip>
     </div>
@@ -284,7 +277,7 @@ export default function AuthShowcase() {
                 style={{
                   color: '#fff',
                   fontSize: 30,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   lineHeight: 1.2,
                   margin: '28px 0 10px',
                 }}
@@ -309,7 +302,7 @@ export default function AuthShowcase() {
 
       <Flex align="center" gap={12} style={{ marginTop: 28 }}>
         <button type="button" className="qless-showcase-arrow" aria-label="Previous slide" onClick={() => go(index - 1)}>
-          <LeftOutlined />
+          <ChevronLeftIcon />
         </button>
         <Flex gap={8}>
           {SLIDES.map(({ title }, i) => (
@@ -326,7 +319,7 @@ export default function AuthShowcase() {
           ))}
         </Flex>
         <button type="button" className="qless-showcase-arrow" aria-label="Next slide" onClick={() => go(index + 1)}>
-          <RightOutlined />
+          <ChevronRightIcon />
         </button>
       </Flex>
     </section>

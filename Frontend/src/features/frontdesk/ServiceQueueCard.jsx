@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card, Flex, Typography, theme } from 'antd';
-import { SoundOutlined } from '@ant-design/icons';
+import { MegaphoneIcon } from '../../design-system/icons';
 import { LoadTag, TokenCode, formatMinutes, queueLoad } from '../../design-system';
 import { useCallNext } from '../queues/queueApi';
 
@@ -21,18 +21,18 @@ export default function ServiceQueueCard({ service }) {
       styles={{ body: { display: 'flex', flexDirection: 'column', gap: 14, height: '100%' } }}
     >
       <Flex justify="space-between" align="center" gap={8}>
-        <Link to={`/app/queues?service=${service.id}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 600, fontSize: 15 }}>
+        <Link to={`/app/queues?service=${service.id}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 500, fontSize: 14 }}>
           {service.name}
         </Link>
         <LoadTag load={load} />
       </Flex>
 
       <Flex align="baseline" gap={6}>
-        <span style={{ fontSize: 34, fontWeight: 700, lineHeight: 1 }}>{service.waitingCount}</span>
+        <span style={{ fontSize: 34, fontWeight: 600, lineHeight: 1 }}>{service.waitingCount}</span>
         <Typography.Text type="secondary">waiting · about {formatMinutes(service.estimatedWaitMinutes)}</Typography.Text>
       </Flex>
 
-      <Flex vertical gap={6} style={{ fontSize: 13 }}>
+      <Flex vertical gap={6} style={{ fontSize: 12 }}>
         <Flex justify="space-between">
           <Typography.Text type="secondary">Now serving</Typography.Text>
           {now ? (
@@ -52,7 +52,7 @@ export default function ServiceQueueCard({ service }) {
 
       <Button
         block
-        icon={<SoundOutlined />}
+        icon={<MegaphoneIcon />}
         style={{ marginTop: 'auto' }}
         disabled={!service.waitingCount}
         loading={callNext.isPending}

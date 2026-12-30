@@ -1,17 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { App, Button, Card, Col, Descriptions, Divider, Flex, Input, Result, Row, Skeleton, Space, Statistic, Tag, Typography, theme } from 'antd';
-import {
-  CheckOutlined,
-  CloseCircleOutlined,
-  EnvironmentOutlined,
-  PhoneOutlined,
-  PlayCircleOutlined,
-  SaveOutlined,
-  ShareAltOutlined,
-  SolutionOutlined,
-  SoundOutlined,
-} from '@ant-design/icons';
+import { CheckIcon, CirclePlayIcon, CircleXIcon, ClipboardListIcon, MapPinIcon, MegaphoneIcon, PhoneIcon, SaveIcon, Share2Icon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import {
   EmptyState,
@@ -62,7 +52,7 @@ function CurrentToken({ token, service }) {
       style={{ borderColor: token.status === 'CALLED' ? t.colorWarningBorder : t.colorPrimaryBorder, borderWidth: 2 }}
       title={
         <Flex align="center" gap={8}>
-          {token.status === 'CALLED' ? <SoundOutlined aria-hidden style={{ color: t.colorWarningText }} /> : <SolutionOutlined aria-hidden style={{ color: t.colorPrimary }} />}
+          {token.status === 'CALLED' ? <MegaphoneIcon aria-hidden style={{ color: t.colorWarningText }} /> : <ClipboardListIcon aria-hidden style={{ color: t.colorPrimary }} />}
           {token.status === 'CALLED' ? `Waiting for ${terms.customer.toLowerCase()} to arrive` : `${terms.visit} in progress`}
         </Flex>
       }
@@ -76,7 +66,7 @@ function CurrentToken({ token, service }) {
           </div>
         </Col>
         <Col xs={24} md={14}>
-          <PersonCell name={token.customerName} subtitle={token.customerPhone ? <><PhoneOutlined /> {token.customerPhone}</> : 'No phone on file'} size={48} />
+          <PersonCell name={token.customerName} subtitle={token.customerPhone ? <><PhoneIcon /> {token.customerPhone}</> : 'No phone on file'} size={48} />
           <Space wrap style={{ marginTop: 12 }}>
             <SourceTag source={token.source} />
             <PriorityTag priority={token.priority} />
@@ -101,7 +91,7 @@ function CurrentToken({ token, service }) {
         style={{ marginTop: 8 }}
       />
       <Flex justify="flex-end" style={{ marginTop: 8 }}>
-        <Button size="small" icon={<SaveOutlined />} disabled={notes === (token.notes ?? '')} loading={saveNotes.isPending} onClick={() => saveNotes.mutate({ id: token.id, notes })}>
+        <Button size="small" icon={<SaveIcon />} disabled={notes === (token.notes ?? '')} loading={saveNotes.isPending} onClick={() => saveNotes.mutate({ id: token.id, notes })}>
           Save notes
         </Button>
       </Flex>
@@ -111,20 +101,20 @@ function CurrentToken({ token, service }) {
         <Space wrap>
           {token.status === 'CALLED' && (
             <>
-              <Button type="primary" size="large" icon={<PlayCircleOutlined />} loading={status.isPending} onClick={() => set('SERVING')}>
+              <Button type="primary" size="large" icon={<CirclePlayIcon />} loading={status.isPending} onClick={() => set('SERVING')}>
                 Start {terms.visit.toLowerCase()}
               </Button>
-              <Button size="large" icon={<SoundOutlined />} loading={recall.isPending} onClick={() => recall.mutate(token.id)}>
+              <Button size="large" icon={<MegaphoneIcon />} loading={recall.isPending} onClick={() => recall.mutate(token.id)}>
                 Call again
               </Button>
             </>
           )}
           {token.status === 'SERVING' && (
-            <Button type="primary" size="large" icon={<CheckOutlined />} loading={status.isPending} onClick={() => set('COMPLETED')}>
+            <Button type="primary" size="large" icon={<CheckIcon />} loading={status.isPending} onClick={() => set('COMPLETED')}>
               Complete
             </Button>
           )}
-          <Button size="large" icon={<ShareAltOutlined />} onClick={() => setTransferOpen(true)}>
+          <Button size="large" icon={<Share2Icon />} onClick={() => setTransferOpen(true)}>
             Refer
           </Button>
         </Space>
@@ -132,7 +122,7 @@ function CurrentToken({ token, service }) {
           <Button
             size="large"
             danger
-            icon={<CloseCircleOutlined />}
+            icon={<CircleXIcon />}
             onClick={() =>
               modal.confirm({
                 title: `Mark ${token.displayCode} as missed?`,
@@ -172,14 +162,14 @@ export default function ProviderQueuePage() {
   return (
     <>
       <PageHeader
-        icon={SolutionOutlined}
+        icon={ClipboardListIcon}
         title="My queue"
         subtitle={
           <Space split="·" wrap>
             <span>{data.service.name}</span>
             {user.room && (
               <span>
-                <EnvironmentOutlined /> {user.room}
+                <MapPinIcon /> {user.room}
               </span>
             )}
           </Space>
@@ -202,7 +192,7 @@ export default function ProviderQueuePage() {
             <Card style={{ textAlign: 'center' }} styles={{ body: { padding: '48px 24px' } }}>
               <Flex vertical align="center" gap={16}>
                 <Flex align="center" justify="center" style={{ width: 72, height: 72, borderRadius: '50%', background: t.colorPrimaryBg, color: t.colorPrimary, fontSize: 30 }}>
-                  <SoundOutlined />
+                  <MegaphoneIcon />
                 </Flex>
                 <div>
                   <Typography.Title level={4} style={{ margin: 0 }}>
@@ -212,7 +202,7 @@ export default function ProviderQueuePage() {
                     {waiting.length ? `${waiting.length} waiting · next is ${waiting[0].displayCode}` : 'Nobody is waiting right now.'}
                   </Typography.Text>
                 </div>
-                <Button type="primary" size="large" icon={<SoundOutlined />} disabled={!waiting.length} loading={callNext.isPending} onClick={() => callNext.mutate(user.serviceId)}>
+                <Button type="primary" size="large" icon={<MegaphoneIcon />} disabled={!waiting.length} loading={callNext.isPending} onClick={() => callNext.mutate(user.serviceId)}>
                   Call next {terms.customer.toLowerCase()}
                 </Button>
               </Flex>

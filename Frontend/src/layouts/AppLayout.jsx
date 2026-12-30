@@ -3,15 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Drawer, Dropdown, Flex, Grid, Layout, Menu, Segmented, Tooltip, Typography, theme } from 'antd';
-import {
-  BellOutlined,
-  DownOutlined,
-  LogoutOutlined,
-  MenuOutlined,
-  MoonOutlined,
-  SunOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { BellIcon, ChevronDownIcon, LogOutIcon, MenuIcon, MoonIcon, SunIcon, UserIcon } from '../design-system/icons';
 import { BrandMark, LiveBadge, UserAvatar, layout, useTerms } from '../design-system';
 import { logout, selectUser } from '../features/auth/authSlice';
 import NotificationBell from '../features/notifications/NotificationBell';
@@ -64,10 +56,10 @@ function useAccountMenu() {
     navigate('/login');
   };
   return [
-    { key: 'profile', icon: <UserOutlined />, label: 'My profile', onClick: () => navigate('/app/profile') },
-    { key: 'notifications', icon: <BellOutlined />, label: 'Notifications', onClick: () => navigate('/app/notifications') },
+    { key: 'profile', icon: <UserIcon />, label: 'My profile', onClick: () => navigate('/app/profile') },
+    { key: 'notifications', icon: <BellIcon />, label: 'Notifications', onClick: () => navigate('/app/notifications') },
     { type: 'divider' },
-    { key: 'logout', icon: <LogoutOutlined />, label: 'Sign out', danger: true, onClick: onLogout },
+    { key: 'logout', icon: <LogOutIcon />, label: 'Sign out', danger: true, onClick: onLogout },
   ];
 }
 
@@ -92,7 +84,7 @@ function SiderFooter() {
   const accountItems = useAccountMenu();
 
   return (
-    <Flex vertical gap={14} style={{ padding: '16px 16px 20px', borderTop: `1px solid ${token.colorBorderSecondary}` }}>
+    <Flex vertical gap={12} style={{ padding: 16, borderTop: `1px solid ${token.colorBorderSecondary}` }}>
       <div>
         <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }} id="theme-label">
           Theme
@@ -103,8 +95,8 @@ function SiderFooter() {
           value={themeMode}
           onChange={(v) => dispatch(setTheme(v))}
           options={[
-            { value: 'light', label: 'Light', icon: <SunOutlined /> },
-            { value: 'dark', label: 'Dark', icon: <MoonOutlined /> },
+            { value: 'light', label: 'Light', icon: <SunIcon /> },
+            { value: 'dark', label: 'Dark', icon: <MoonIcon /> },
           ]}
         />
       </div>
@@ -113,14 +105,14 @@ function SiderFooter() {
         <button type="button" className="qless-account" aria-haspopup="menu">
           <UserAvatar name={user.name} />
           <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-            <Typography.Text strong ellipsis style={{ display: 'block', fontSize: 13 }}>
+            <Typography.Text strong ellipsis style={{ display: 'block', fontSize: 12 }}>
               {user.name}
             </Typography.Text>
             <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12 }}>
               {user.organization?.name ?? user.email}
             </Typography.Text>
           </span>
-          <DownOutlined style={{ fontSize: 10, color: token.colorTextTertiary }} />
+          <ChevronDownIcon style={{ fontSize: 10, color: token.colorTextTertiary }} />
         </button>
       </Dropdown>
     </Flex>
@@ -130,7 +122,7 @@ function SiderFooter() {
 function SiderBody({ onNavigate }) {
   return (
     <Flex vertical style={{ height: '100%' }}>
-      <Flex align="center" style={{ height: layout.headerHeight, padding: '0 24px', flexShrink: 0 }}>
+      <Flex align="center" style={{ height: layout.headerHeight, padding: '0 16px 0 24px', flexShrink: 0 }}>
         <BrandMark size={30} />
       </Flex>
       <div style={{ flex: 1, overflowY: 'auto', paddingTop: 4 }} className="qless-sider-scroll">
@@ -188,7 +180,7 @@ export default function AppLayout() {
               alignItems: 'center',
               justifyContent: 'flex-end',
               gap: 16,
-              paddingInline: 40,
+              paddingInline: 24,
               background: token.colorBgLayout,
               borderBottom: `1px solid ${token.colorBorderSecondary}`,
             }}
@@ -211,7 +203,7 @@ export default function AppLayout() {
               paddingInline: 12,
             }}
           >
-            <Button type="text" aria-label="Toggle navigation" icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)} />
+            <Button type="text" aria-label="Toggle navigation" icon={<MenuIcon />} onClick={() => setDrawerOpen(true)} />
             <BrandMark size={26} showName={false} />
             <Flex align="center" gap={4} style={{ marginInlineStart: 'auto' }}>
               <NotificationBell />
@@ -229,7 +221,7 @@ export default function AppLayout() {
           </Header>
         )}
 
-        <Content id="main" tabIndex={-1} style={{ padding: isMobile ? 16 : '28px 40px 40px' }}>
+        <Content id="main" tabIndex={-1} style={{ padding: isMobile ? 16 : 24 }}>
           <div style={{ maxWidth: layout.contentMaxWidth, margin: '0 auto' }}>
             <Outlet />
           </div>

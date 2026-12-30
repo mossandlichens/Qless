@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, Collapse, Flex, Segmented, Skeleton, Table, Typography } from 'antd';
-import { OrderedListOutlined, SoundOutlined } from '@ant-design/icons';
+import { ListOrderedIcon, MegaphoneIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import {
   EmptyState,
@@ -91,7 +91,7 @@ export default function QueuesPage() {
   return (
     <>
       <PageHeader
-        icon={OrderedListOutlined}
+        icon={ListOrderedIcon}
         title="Queues"
         subtitle={`Pick a ${terms.service.toLowerCase()} to see who is waiting and call the next person.`}
       />
@@ -129,13 +129,13 @@ export default function QueuesPage() {
             title={
               <Flex vertical style={{ padding: '8px 0' }}>
                 <span>{data.service.name}</span>
-                <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: 13 }}>
+                <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
                   {data.waitingCount} waiting · about {formatMinutes(data.estimatedWaitMinutes)} · {data.completedCount} finished today
                 </Typography.Text>
               </Flex>
             }
             extra={
-              <Button type="primary" icon={<SoundOutlined />} disabled={!data.waitingCount} loading={callNext.isPending} onClick={() => callNext.mutate(serviceId)}>
+              <Button type="primary" icon={<MegaphoneIcon />} disabled={!data.waitingCount} loading={callNext.isPending} onClick={() => callNext.mutate(serviceId)}>
                 Call next
               </Button>
             }

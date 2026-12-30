@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { App, Avatar, Button, Card, Drawer, Flex, Form, Input, InputNumber, Switch, Table, Tag, Tooltip, Typography } from 'antd';
-import { AppstoreOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { LayoutGridIcon, PencilIcon, PlusIcon } from '../../design-system/icons';
 import { EmptyState, PageHeader, ToneTag, UserAvatar, useTerms } from '../../design-system';
 import { useServices } from '../queues/queueApi';
 import { useSaveService } from './adminApi';
@@ -83,11 +83,11 @@ export default function ServicesPage() {
   return (
     <>
       <PageHeader
-        icon={AppstoreOutlined}
+        icon={LayoutGridIcon}
         title={terms.services}
         subtitle={`Each ${terms.service.toLowerCase()} runs its own queue with its own token prefix.`}
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>
+          <Button type="primary" icon={<PlusIcon />} onClick={() => setEditing({})}>
             Add {terms.service.toLowerCase()}
           </Button>
         }
@@ -142,7 +142,7 @@ export default function ServicesPage() {
               key: 'edit',
               align: 'right',
               render: (_, s) => (
-                <Button type="text" icon={<EditOutlined />} onClick={() => setEditing(s)}>
+                <Button type="text" icon={<PencilIcon />} onClick={() => setEditing(s)}>
                   Edit
                 </Button>
               ),

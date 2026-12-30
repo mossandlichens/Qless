@@ -1,19 +1,12 @@
 import { useSelector } from 'react-redux';
-import {
-  BankOutlined,
-  ShopOutlined,
-  ToolOutlined,
-  MedicineBoxOutlined,
-  ScissorOutlined,
-  ApartmentOutlined,
-} from '@ant-design/icons';
+import { BriefcaseMedicalIcon, LandmarkIcon, NetworkIcon, ScissorsIcon, StoreIcon, WrenchIcon } from './icons';
 
 // Qless is industry-agnostic. Every label that differs between a hospital, a salon,
 // a repair shop or a bank goes through this map so the same screens work everywhere.
 export const INDUSTRIES = {
   HEALTHCARE: {
     label: 'Healthcare',
-    icon: MedicineBoxOutlined,
+    icon: BriefcaseMedicalIcon,
     customer: 'Patient',
     customers: 'Patients',
     provider: 'Doctor',
@@ -25,7 +18,7 @@ export const INDUSTRIES = {
   },
   SALON: {
     label: 'Salon & spa',
-    icon: ScissorOutlined,
+    icon: ScissorsIcon,
     customer: 'Client',
     customers: 'Clients',
     provider: 'Stylist',
@@ -37,7 +30,7 @@ export const INDUSTRIES = {
   },
   SERVICE_CENTER: {
     label: 'Service centre',
-    icon: ToolOutlined,
+    icon: WrenchIcon,
     customer: 'Customer',
     customers: 'Customers',
     provider: 'Technician',
@@ -49,7 +42,7 @@ export const INDUSTRIES = {
   },
   BANK: {
     label: 'Banking',
-    icon: BankOutlined,
+    icon: LandmarkIcon,
     customer: 'Customer',
     customers: 'Customers',
     provider: 'Officer',
@@ -61,7 +54,7 @@ export const INDUSTRIES = {
   },
   GOVERNMENT: {
     label: 'Public office',
-    icon: ApartmentOutlined,
+    icon: NetworkIcon,
     customer: 'Citizen',
     customers: 'Citizens',
     provider: 'Officer',
@@ -73,7 +66,7 @@ export const INDUSTRIES = {
   },
   OTHER: {
     label: 'Other',
-    icon: ShopOutlined,
+    icon: StoreIcon,
     customer: 'Customer',
     customers: 'Customers',
     provider: 'Agent',

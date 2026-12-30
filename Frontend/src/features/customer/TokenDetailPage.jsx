@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { Alert, Button, Card, Col, Descriptions, Flex, Popconfirm, Progress, Result, Row, Skeleton, Steps, Typography, theme } from 'antd';
-import { ArrowLeftOutlined, EnvironmentOutlined, StopOutlined } from '@ant-design/icons';
+import { ArrowLeftIcon, BanIcon, MapPinIcon } from '../../design-system/icons';
 import {
   LiveBadge,
   SourceTag,
@@ -33,7 +33,7 @@ export default function TokenDetailPage() {
 
   return (
     <>
-      <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/app/my-tokens')} style={{ marginBottom: 12, paddingInline: 4 }}>
+      <Button type="text" icon={<ArrowLeftIcon />} onClick={() => navigate('/app/my-tokens')} style={{ marginBottom: 12, paddingInline: 4 }}>
         My tokens
       </Button>
 
@@ -57,7 +57,7 @@ export default function TokenDetailPage() {
               <Alert
                 type="warning"
                 showIcon
-                icon={<EnvironmentOutlined />}
+                icon={<MapPinIcon />}
                 style={{ marginTop: 24, textAlign: 'left' }}
                 title="It's your turn"
                 description={`Please proceed to ${token.provider?.room ?? `the ${token.service.name} desk`}${token.provider ? ` — ${token.provider.name}` : ''}.`}
@@ -77,7 +77,7 @@ export default function TokenDetailPage() {
                         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                           {label}
                         </Typography.Text>
-                        <div style={{ fontSize: 20, fontWeight: 600, marginTop: 2 }}>{value}</div>
+                        <div style={{ fontSize: 20, fontWeight: 500, marginTop: 2 }}>{value}</div>
                       </div>
                     </Col>
                   ))}
@@ -148,7 +148,7 @@ export default function TokenDetailPage() {
                   cancelText="Keep it"
                   onConfirm={() => cancel.mutate(token.id)}
                 >
-                  <Button danger block icon={<StopOutlined />} loading={cancel.isPending} style={{ marginTop: 16 }}>
+                  <Button danger block icon={<BanIcon />} loading={cancel.isPending} style={{ marginTop: 16 }}>
                     Cancel token
                   </Button>
                 </Popconfirm>

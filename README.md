@@ -13,11 +13,11 @@ Queue management for any business where people wait: hospitals, salons, service 
 
 | Try it | Understand it | Track it | See it |
 |---|---|---|---|
-| **[Live demo](https://mossandlichens.github.io/Qless/)**: runs in your browser, pick a role under **Try the demo** | [Product spec](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8782019) · [Architecture & API](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8814593) (Confluence) | [Project plan](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8847362) · [Jira board QLES](https://mossandlichens.atlassian.net/jira/software/projects/QLES/boards) | [Screenshots](#screenshots) · [DESIGN.md](DESIGN.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| **[Live demo](https://mossandlichens.github.io/Qless/)**: runs in your browser, pick a role under **Try the demo** | [Product spec](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8782019) · [Architecture & API](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8814593) (Confluence) | [Project plan](https://mossandlichens.atlassian.net/wiki/spaces/QLESS/pages/8847362) · [Jira board QLES](https://mossandlichens.atlassian.net/jira/software/projects/QLES/boards) | [Screenshots](#screenshots) · [DESIGN.md](DESIGN.md) · [Shared design](shared-design/DESIGN.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 
 | Layer | Tech |
 |---|---|
-| Frontend | React 19 + Vite, **Ant Design v6** + `@ant-design/icons` (Outlined), Recharts, Tailwind CSS (layout utilities only), Redux Toolkit (auth, UI prefs), TanStack Query (server data) |
+| Frontend | React 19 + Vite, **Ant Design v6** + Lucide icons, Geist font ([Shared Design System](shared-design/DESIGN.md)), Recharts, Tailwind CSS (layout utilities only), Redux Toolkit (auth, UI prefs), TanStack Query (server data) |
 | Backend | Node.js + Express 5, Zod validation |
 | Database | PostgreSQL + Prisma ORM |
 | Auth | JWT access token (15 min, in memory) + rotating refresh token (httpOnly cookie, hashed in DB); role is re-checked against the DB on every request |
@@ -25,7 +25,7 @@ Queue management for any business where people wait: hospitals, salons, service 
 | Testing | Playwright end-to-end tests, axe-core accessibility scans, keyboard, reflow and text-spacing checks (`Frontend/e2e`) |
 | Accessibility | WCAG 2.2 AA: see [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | Delivery | GitHub Actions → Docker images on GHCR → Docker Compose on the server |
-| Design | [DESIGN.md](DESIGN.md): tokens, components, patterns and rules |
+| Design | [Shared Design System](shared-design/DESIGN.md) (common to TaskFlow, PaisaTrack and Qless) + [DESIGN.md](DESIGN.md) for Qless specifics |
 
 ## Screenshots
 

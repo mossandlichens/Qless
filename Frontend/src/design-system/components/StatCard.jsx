@@ -40,7 +40,7 @@ export default function StatCard({ title, value, suffix, icon: Icon, tone = 'pri
             <Flex align="baseline" gap={6} style={{ marginTop: 8 }}>
               <Typography.Text
                 ellipsis={{ tooltip: typeof value === 'string' ? value : undefined }}
-                style={{ fontSize: typeof value === 'string' ? 22 : 30, fontWeight: 700, lineHeight: 1.35, color: token.colorText }}
+                style={{ fontSize: typeof value === 'string' ? 22 : 30, fontWeight: 600, lineHeight: 1.35, color: token.colorText }}
               >
                 {value}
               </Typography.Text>
@@ -51,7 +51,7 @@ export default function StatCard({ title, value, suffix, icon: Icon, tone = 'pri
                 type={footerTone ? undefined : 'secondary'}
                 strong={!!footerTone}
                 style={{
-                  fontSize: 13,
+                  fontSize: 12,
                   display: 'block',
                   marginTop: 10,
                   color: footerTone ? token[`color${footerTone[0].toUpperCase()}${footerTone.slice(1)}Text`] : undefined,

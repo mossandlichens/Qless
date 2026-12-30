@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Col, Flex, Progress, Row, Skeleton, Table, Typography } from 'antd';
-import { ClockCircleOutlined, PlusCircleOutlined, RightOutlined, TagsOutlined } from '@ant-design/icons';
+import { ChevronRightIcon, CirclePlusIcon, ClockIcon, TagsIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import { EmptyState, PageHeader, SectionTabs, StatusTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { useMyTokens } from './customerApi';
@@ -31,13 +31,13 @@ function ActiveTokenCard({ token }) {
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 Position
               </Typography.Text>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>#{token.position}</div>
+              <div style={{ fontWeight: 500, fontSize: 18 }}>#{token.position}</div>
             </div>
             <div>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                <ClockCircleOutlined /> Est. wait
+                <ClockIcon /> Est. wait
               </Typography.Text>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>{formatMinutes(token.estimatedWaitMinutes)}</div>
+              <div style={{ fontWeight: 500, fontSize: 18 }}>{formatMinutes(token.estimatedWaitMinutes)}</div>
             </div>
           </Flex>
           <Progress
@@ -57,7 +57,7 @@ function ActiveTokenCard({ token }) {
       )}
       <Flex justify="flex-end" style={{ marginTop: 8 }}>
         <Button type="link" size="small" style={{ paddingInline: 0 }}>
-          Track live <RightOutlined />
+          Track live <ChevronRightIcon />
         </Button>
       </Flex>
     </Card>
@@ -75,11 +75,11 @@ export default function MyTokensPage() {
   return (
     <>
       <PageHeader
-        icon={TagsOutlined}
+        icon={TagsIcon}
         title="My tokens"
         subtitle="Track active tokens live and review your visit history."
         extra={
-          <Button type="primary" icon={<PlusCircleOutlined />} onClick={() => navigate('/app/book')}>
+          <Button type="primary" icon={<CirclePlusIcon />} onClick={() => navigate('/app/book')}>
             Book a token
           </Button>
         }
@@ -104,7 +104,7 @@ export default function MyTokensPage() {
                   title="No active tokens"
                   description="Book a token and track your place in line from anywhere."
                   action={
-                    <Button type="primary" icon={<PlusCircleOutlined />} onClick={() => navigate('/app/book')}>
+                    <Button type="primary" icon={<CirclePlusIcon />} onClick={() => navigate('/app/book')}>
                       Book a token
                     </Button>
                   }

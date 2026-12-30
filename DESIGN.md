@@ -8,7 +8,9 @@ Everything lives in `Frontend/src/design-system/` and is imported from one place
 import { PageHeader, StatCard, StatusTag, TokenCode, useTerms, brand } from '../../design-system';
 ```
 
-This file is the reference. The same system is also published as a Claude Design System for reuse in future work: https://claude.ai/artifact/DyDdgBLv8Z9ryY9n1LvCFB (private to the owner until shared).
+Qless follows the team's **[Shared Design System](shared-design/DESIGN.md)** (taken from TaskFlow): Geist, 32px controls, 10px corners on buttons and fields, 14px on cards, pill tags, hairlines instead of shadows, a 4px grid and Lucide icons. Qless keeps its own colours. This file covers what is specific to Qless.
+
+The same system is also published as a Claude Design System for reuse in future work: https://claude.ai/artifact/DyDdgBLv8Z9ryY9n1LvCFB (private to the owner until shared).
 
 ---
 
@@ -51,14 +53,14 @@ The mark is a **Q whose tail is a line of people leaving the queue**: three dots
 | Logo + wordmark | `docs/brand/qless-logo.png` (light) · `qless-logo-dark.png` (dark) | README, slides, documents |
 | Touch icon | `Frontend/public/apple-touch-icon.png` (180px, square) | iOS home screen |
 
-The wordmark is "Qless" in IBM Plex Sans 700. Keep the mark at least 16px, with clear space of a quarter of its size, and don't recolor or rotate it.
+The wordmark is "Qless" in Geist 600. Keep the mark at least 16px, with clear space of a quarter of its size, and don't recolor or rotate it.
 
 ### Stack rules
 | Concern | Use | Don't |
 |---|---|---|
 | Components | AntD (`Card`, `Table`, `Form`, `Drawer`, `Modal`…) | Hand-rolled buttons, inputs, modals |
 | Color | `theme.useToken()` (`token.colorPrimary`, `token.colorSuccessBg`…) or `tokens.js` | Hex values or Tailwind color classes in feature code |
-| Icons | `@ant-design/icons` **Outlined** (line) set only | Filled/TwoTone icons (except a filled check in status confirmations), emoji |
+| Icons | Lucide, through `design-system/icons.jsx` (`<ClockIcon />`): 1em, 2px stroke, 16px in buttons, menus and fields | `@ant-design/icons` or `lucide-react` imported directly, filled icons, emoji |
 | Layout | AntD `Row/Col/Flex`, or Tailwind layout utilities (`flex`, `gap-*`, `grid`) | Tailwind preflight (disabled) or Tailwind for color |
 | Server state | TanStack Query | Copying API data into Redux |
 | Client state | Redux Toolkit (`auth`, `ui`) | Component-local state for global prefs |
@@ -71,24 +73,27 @@ CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind u
 | `brand.primary` | `#2F54EB` | Primary actions, links, focus, selected nav |
 | `brand.accent` | `#006D75` | Live/streaming highlights, secondary chart series (6.1:1) |
 | `brand.success / warning / error / info` | `#237804` / `#AD6800` / `#CF1322` / `#0958D9` | Fills and icons; use `semanticText` for words |
-| `radius.sm / md / lg / xl` | 6 / 10 / 14 / 20 | Inputs / cards / panels / hero surfaces |
+| `radius.sm / md / lg / xl / pill` | 6 / 8 / 10 / 14 / 26 | Chips / menu items, tooltips / buttons, fields / cards, dialogs / tags |
+| `space(n)` | n × 4px | All spacing |
+| `shadow.md / lg` | shadcn scale | Menus / dialogs and drawers only |
 | `layout.siderWidth` | 248 | Sidebar |
 | `layout.headerHeight` | 64 | Top bar |
-| `layout.pagePadding` | 24 (16 on mobile) | Content padding |
+| `layout.pagePadding` | 24 (16 on phones) | Content padding |
 | `layout.contentMaxWidth` | 1440 | Max content width |
-| `font.family` | IBM Plex Sans | All UI text |
-| `font.mono` | IBM Plex Sans 700, tabular digits | Ticket codes (`TokenCode`) |
+| `font.family` | Geist (self-hosted, `src/assets/fonts`) | All UI text |
+| `font.mono` | Geist 600, tabular digits | Ticket codes (`TokenCode`) |
 
 `getTheme(mode)` returns the AntD `ConfigProvider` theme for `light` or `dark`. It sets the global tokens and the component tokens for Layout, Menu, Card, Table, Button, Tag and Segmented. Dark mode switches AntD's algorithm. Because components read colors via tokens, they need no changes.
 
 ### Typography
-- Page title: `Typography.Title level={3}` (inside `PageHeader`)
-- Card titles: AntD default (15px, 600)
-- Body: 14px; secondary text via `type="secondary"`
+- Page title: 24/32, weight 500 (inside `PageHeader`)
+- Card and dialog titles: 16, weight 500
+- Body and labels: 14 (labels and buttons 500); badges and hints 12
+- Weights are 400 and 500; 600 only for the app name, stat values and ticket codes
 - Ticket codes: always `<TokenCode>`, sizes `sm 15 / md 20 / lg 40 / xl 72`
 
 ### Spacing
-A 4px base: 4, 8, 12, 16, 24 and 32. Use 16px grid gutters (`<Row gutter={[16, 16]}>`), 24px between page sections, and 12px inside compact rows.
+A 4px base: 4, 8, 12, 16, 24 and 32. Use 8px between controls, 16px grid gutters (`<Row gutter={[16, 16]}>`) and card padding, 24px around the page and between sections, and 12px inside compact rows.
 
 ---
 
@@ -97,13 +102,13 @@ A 4px base: 4, 8, 12, 16, 24 and 32. Use 16px grid gutters (`<Row gutter={[16, 1
 ### Token status (one color + one icon, everywhere)
 | Status | Tag color | Icon | Meaning |
 |---|---|---|---|
-| `WAITING` | processing (blue) | ClockCircle | In the queue |
-| `CALLED` | warning (gold) | Sound | Asked to proceed |
-| `SERVING` | purple | Sync (spinning) | Being served now |
-| `COMPLETED` | success | CheckCircle | Visit finished |
-| `CANCELLED` | default | Stop | No longer needed |
-| `NO_SHOW` | error | ExclamationCircle | Didn't respond when called |
-| `TRANSFERRED` | cyan | Swap | Referred to another service |
+| `WAITING` | blue | Clock | In the queue |
+| `CALLED` | gold | Megaphone | Asked to proceed |
+| `SERVING` | purple | RefreshCw | Being served now |
+| `COMPLETED` | green | CircleCheck | Visit finished |
+| `CANCELLED` | neutral | Ban | No longer needed |
+| `NO_SHOW` | red | CircleAlert | Didn't respond when called |
+| `TRANSFERRED` | cyan | ArrowLeftRight | Referred to another service |
 
 Render with `<StatusTag status={token.status} />`. Never build a status tag by hand.
 
@@ -166,7 +171,7 @@ Feature-level building blocks you can reuse:
 
 **Navigation.** One flat sidebar list: daily screens, a divider, then setup (admins only). Keep it to the screens each role uses daily (customers 2, providers 1, front desk 3, admins ≤ 7). The sidebar footer holds the Light/Dark switch and the account button (profile, notifications, sign out). A slim top bar on desktop holds live status and the notification bell, top right where people look for them. Switching views inside a page uses `SectionTabs` (the same pill control as filters), and on/off settings in tables use a `Switch` column, never a one-item menu.
 
-**Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus a `MoreOutlined` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
+**Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus an `EllipsisVerticalIcon` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
 
 **Forms.** Use `layout="vertical"`. Required fields show the red asterisk (set globally in `ConfigProvider`); optional fields get no marker. Put a line-icon `prefix` on identity fields. Validate on the client with the same rules as the server (see `passwordRules`). Create and edit happen in a `Drawer` with Cancel/Save in the footer.
 

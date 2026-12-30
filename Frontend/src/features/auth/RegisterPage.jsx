@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
-import { LockOutlined, MailOutlined, PhoneOutlined, UserAddOutlined, UserOutlined } from '@ant-design/icons';
+import { LockIcon, MailIcon, PhoneIcon, UserIcon, UserPlusIcon } from '../../design-system/icons';
 import AuthLayout from '../../layouts/AuthLayout';
 import { errorMessage } from '../../lib/api';
 import { useRegister } from './authApi';
@@ -29,16 +29,16 @@ export default function RegisterPage() {
 
         <Form layout="vertical" onFinish={onFinish} style={{ marginTop: 24 }} size="large">
           <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: 'Enter your full name' }]}>
-            <Input prefix={<UserOutlined />} placeholder="Jordan Avery" autoComplete="name" />
+            <Input prefix={<UserIcon />} placeholder="Jordan Avery" autoComplete="name" />
           </Form.Item>
           <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
-            <Input prefix={<MailOutlined />} placeholder="you@example.com" autoComplete="email" />
+            <Input prefix={<MailIcon />} placeholder="you@example.com" autoComplete="email" />
           </Form.Item>
           <Form.Item name="phone" label="Mobile number" tooltip="Used by the front desk if they need to reach you.">
-            <Input prefix={<PhoneOutlined />} placeholder="+1 (555) 123-4567" autoComplete="tel" />
+            <Input prefix={<PhoneIcon />} placeholder="+1 (555) 123-4567" autoComplete="tel" />
           </Form.Item>
           <Form.Item name="password" label="Password" rules={passwordRules} hasFeedback>
-            <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
+            <Input.Password prefix={<LockIcon />} autoComplete="new-password" />
           </Form.Item>
           <Form.Item
             name="confirm"
@@ -52,10 +52,10 @@ export default function RegisterPage() {
               }),
             ]}
           >
-            <Input.Password prefix={<LockOutlined />} autoComplete="new-password" />
+            <Input.Password prefix={<LockIcon />} autoComplete="new-password" />
           </Form.Item>
           {register.isError && <Alert type="error" showIcon title={errorMessage(register.error)} style={{ marginBottom: 16 }} />}
-          <Button type="primary" htmlType="submit" block loading={register.isPending} icon={<UserAddOutlined />}>
+          <Button type="primary" htmlType="submit" block loading={register.isPending} icon={<UserPlusIcon />}>
             Create account
           </Button>
         </Form>

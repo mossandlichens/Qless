@@ -9,6 +9,8 @@ test.describe('In-browser demo', () => {
     await expect(page.getByText('Waiting now')).toBeVisible();
     await expect(page.getByText('Live updates on')).toBeVisible();
 
+    // The demo saves to IndexedDB shortly after each change; give it a moment, as a person would.
+    await page.waitForTimeout(500);
     await page.reload();
     await expect(page.getByText('Waiting now')).toBeVisible();
   });
@@ -21,7 +23,7 @@ test.describe('In-browser demo', () => {
     await page.getByRole('button', { name: 'Issue walk-in token' }).click();
     const drawer = page.getByRole('dialog', { name: 'Issue walk-in token' });
     await drawer.getByLabel('Service').click();
-    await page.keyboard.press('Enter');
+    await page.getByRole('option').first().click();
     await drawer.getByPlaceholder('Full name').fill('Morgan Reyes');
     await drawer.getByRole('button', { name: 'Issue token' }).click();
     const ticket = page.getByRole('dialog', { name: /Token issued/ });
@@ -44,7 +46,7 @@ test.describe('In-browser demo', () => {
     await expect(page.getByText('Your position')).toBeVisible();
 
     await page.getByRole('button', { name: 'Cancel token' }).click();
-    await page.getByRole('tooltip').getByRole('button', { name: 'Cancel token' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel token' }).click();
     await expect(page.getByText('Cancelled').first()).toBeVisible();
   });
 

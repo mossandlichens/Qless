@@ -1,65 +1,116 @@
-import { useNavigate } from 'react-router-dom';
-import { Button, Card, Col, Flex, Progress, Row, Skeleton, Table, Typography } from 'antd';
-import { ChevronRightIcon, CirclePlusIcon, ClockIcon, TagsIcon } from '../../design-system/icons';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { EmptyState, PageHeader, SectionTabs, StatusTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ChevronRightIcon, CirclePlusIcon, ClockIcon } from '../../design-system/icons';
+import { EmptyState, Loading, PageHeader, SectionTabs, StatusTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { useMyTokens } from './customerApi';
 
 const ACTIVE = ['WAITING', 'CALLED', 'SERVING'];
+const PAGE_SIZE = 10;
 
 function ActiveTokenCard({ token }) {
-  const navigate = useNavigate();
   const terms = termsFor(token.service.organization.industry);
   return (
-    <Card hoverable onClick={() => navigate(`/app/my-tokens/${token.id}`)} style={{ height: '100%' }}>
-      <Flex justify="space-between" align="flex-start" gap={12}>
-        <div>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {token.service.organization.name}
-          </Typography.Text>
-          <Typography.Title level={5} style={{ margin: '2px 0 12px' }}>
-            {token.service.name}
-          </Typography.Title>
-          <TokenCode code={token.displayCode} size="lg" />
+    <Card className="h-full">
+      <CardHeader>
+        <CardDescription className="text-xs">{token.service.organization.name}</CardDescription>
+        <CardTitle>
+          <h2 className="text-base font-medium">{token.service.name}</h2>
+        </CardTitle>
+        <CardAction>
+          <StatusTag status={token.status} />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <TokenCode code={token.displayCode} size="lg" />
+        {token.status === 'WAITING' ? (
+          <>
+            <div className="flex gap-6">
+              <div>
+                <div className="text-xs text-muted-foreground">Position</div>
+                <div className="text-lg font-medium">#{token.position}</div>
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <ClockIcon aria-hidden /> Est. wait
+                </div>
+                <div className="text-lg font-medium">{formatMinutes(token.estimatedWaitMinutes)}</div>
+              </div>
+            </div>
+            <Progress value={Math.round(100 / token.position)} aria-label={`${token.displayCode}: position ${token.position} in line`} />
+          </>
+        ) : (
+          <p className="font-medium">
+            {token.status === 'CALLED'
+              ? `Please proceed${token.provider?.room ? ` to ${token.provider.room}` : ''}`
+              : `Your ${terms.visit.toLowerCase()} is in progress`}
+          </p>
+        )}
+      </CardContent>
+      <CardFooter className="justify-end">
+        <Link to={`/app/my-tokens/${token.id}`} className={buttonVariants({ variant: 'ghost' })}>
+          Track live
+          <ChevronRightIcon aria-hidden data-icon="inline-end" />
+        </Link>
+      </CardFooter>
+    </Card>
+  );
+}
+
+function History({ tokens }) {
+  const navigate = useNavigate();
+  const [page, setPage] = useState(0);
+  if (!tokens.length) return <EmptyState title="No past visits yet" description="Finished, cancelled and missed tokens appear here." />;
+  const pages = Math.ceil(tokens.length / PAGE_SIZE);
+  const rows = tokens.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  return (
+    <Card className="py-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="pl-4">Token</TableHead>
+            <TableHead>Place</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead className="pr-4">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((t) => (
+            <TableRow key={t.id} className="cursor-pointer" onClick={() => navigate(`/app/my-tokens/${t.id}`)}>
+              <TableCell className="pl-4">
+                {/* The code is the row's link, so keyboard users can open it too. */}
+                <Link to={`/app/my-tokens/${t.id}`} onClick={(e) => e.stopPropagation()} className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                  <TokenCode code={t.displayCode} size="sm" />
+                </Link>
+              </TableCell>
+              <TableCell>{t.service.organization.name}</TableCell>
+              <TableCell>{t.service.name}</TableCell>
+              <TableCell>{dayjs(t.createdAt).format('MMM D, YYYY · h:mm A')}</TableCell>
+              <TableCell className="pr-4">
+                <StatusTag status={t.status} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {pages > 1 && (
+        <div className="flex items-center justify-end gap-2 border-t px-4 py-3">
+          <span className="mr-auto text-muted-foreground">
+            Page {page + 1} of {pages}
+          </span>
+          <Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+            Previous
+          </Button>
+          <Button variant="outline" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>
+            Next
+          </Button>
         </div>
-        <StatusTag status={token.status} />
-      </Flex>
-      {token.status === 'WAITING' ? (
-        <>
-          <Flex gap={24} style={{ marginTop: 16 }}>
-            <div>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                Position
-              </Typography.Text>
-              <div style={{ fontWeight: 500, fontSize: 18 }}>#{token.position}</div>
-            </div>
-            <div>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                <ClockIcon /> Est. wait
-              </Typography.Text>
-              <div style={{ fontWeight: 500, fontSize: 18 }}>{formatMinutes(token.estimatedWaitMinutes)}</div>
-            </div>
-          </Flex>
-          <Progress
-            percent={Math.round(100 / token.position)}
-            showInfo={false}
-            size="small"
-            style={{ marginTop: 8 }}
-            aria-label={`${token.displayCode}: position ${token.position} in line`}
-          />
-        </>
-      ) : (
-        <Typography.Paragraph strong style={{ marginTop: 16, marginBottom: 0 }}>
-          {token.status === 'CALLED'
-            ? `Please proceed${token.provider?.room ? ` to ${token.provider.room}` : ''}`
-            : `Your ${terms.visit.toLowerCase()} is in progress`}
-        </Typography.Paragraph>
       )}
-      <Flex justify="flex-end" style={{ marginTop: 8 }}>
-        <Button type="link" size="small" style={{ paddingInline: 0 }}>
-          Track live <ChevronRightIcon />
-        </Button>
-      </Flex>
     </Card>
   );
 }
@@ -70,20 +121,18 @@ export default function MyTokensPage() {
   const active = data.filter((t) => ACTIVE.includes(t.status));
   const past = data.filter((t) => !ACTIVE.includes(t.status));
 
-  if (isLoading) return <Skeleton active />;
+  if (isLoading) return <Loading />;
+
+  const bookButton = (
+    <Button onClick={() => navigate('/app/book')}>
+      <CirclePlusIcon aria-hidden data-icon="inline-start" />
+      Book a token
+    </Button>
+  );
 
   return (
     <>
-      <PageHeader
-        icon={TagsIcon}
-        title="My tokens"
-        subtitle="Track active tokens live and review your visit history."
-        extra={
-          <Button type="primary" icon={<CirclePlusIcon />} onClick={() => navigate('/app/book')}>
-            Book a token
-          </Button>
-        }
-      />
+      <PageHeader title="My tokens" subtitle="Track active tokens live and review your visit history." extra={bookButton} />
       <SectionTabs
         label="Which tokens"
         items={[
@@ -91,50 +140,16 @@ export default function MyTokensPage() {
             key: 'active',
             label: `Active (${active.length})`,
             children: active.length ? (
-              <Row gutter={[16, 16]}>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {active.map((t) => (
-                  <Col key={t.id} xs={24} md={12} xl={8}>
-                    <ActiveTokenCard token={t} />
-                  </Col>
+                  <ActiveTokenCard key={t.id} token={t} />
                 ))}
-              </Row>
+              </div>
             ) : (
-              <Card>
-                <EmptyState
-                  title="No active tokens"
-                  description="Book a token and track your place in line from anywhere."
-                  action={
-                    <Button type="primary" icon={<CirclePlusIcon />} onClick={() => navigate('/app/book')}>
-                      Book a token
-                    </Button>
-                  }
-                />
-              </Card>
+              <EmptyState title="No active tokens" description="Book a token and track your place in line from anywhere." action={bookButton} />
             ),
           },
-          {
-            key: 'history',
-            label: `History (${past.length})`,
-            children: (
-              <Card styles={{ body: { padding: 0 } }}>
-                <Table
-                  rowKey="id"
-                  dataSource={past}
-                  pagination={{ pageSize: 10, showSizeChanger: false }}
-                  scroll={{ x: 'max-content' }}
-                  onRow={(t) => ({ onClick: () => navigate(`/app/my-tokens/${t.id}`), style: { cursor: 'pointer' } })}
-                  locale={{ emptyText: <EmptyState title="No past visits yet" /> }}
-                  columns={[
-                    { title: 'Token', dataIndex: 'displayCode', render: (c) => <TokenCode code={c} size="sm" /> },
-                    { title: 'Place', key: 'place', render: (_, t) => t.service.organization.name },
-                    { title: 'Service', dataIndex: ['service', 'name'] },
-                    { title: 'Date', dataIndex: 'createdAt', render: (d) => dayjs(d).format('MMM D, YYYY · h:mm A') },
-                    { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag status={s} /> },
-                  ]}
-                />
-              </Card>
-            ),
-          },
+          { key: 'history', label: `History (${past.length})`, children: <History tokens={past} /> },
         ]}
       />
     </>

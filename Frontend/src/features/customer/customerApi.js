@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App } from 'antd';
+import { toast } from 'sonner';
 import { api, errorMessage } from '../../lib/api';
 
 export const useOrganizations = (filters) =>
@@ -25,15 +25,14 @@ export const usePublicBoard = (organizationId) =>
 
 const useTokenMutation = (fn, success) => {
   const qc = useQueryClient();
-  const { message } = App.useApp();
   return useMutation({
     mutationFn: (v) => fn(v).then((r) => r.data.token),
     onSuccess: (token) => {
       qc.invalidateQueries({ queryKey: ['tokens'] });
       qc.invalidateQueries({ queryKey: ['organizations'] });
-      message.success(success(token));
+      toast.success(success(token));
     },
-    onError: (err) => message.error(errorMessage(err)),
+    onError: (err) => toast.error(errorMessage(err)),
   });
 };
 

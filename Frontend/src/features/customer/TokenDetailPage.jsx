@@ -1,162 +1,194 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Card, Col, Descriptions, Flex, Popconfirm, Progress, Result, Row, Skeleton, Steps, Typography, theme } from 'antd';
-import { ArrowLeftIcon, BanIcon, MapPinIcon } from '../../design-system/icons';
-import {
-  LiveBadge,
-  SourceTag,
-  StatusTag,
-  TokenCode,
-  formatMinutes,
-  formatTime,
-  termsFor,
-} from '../../design-system';
+import { Link, useParams } from 'react-router-dom';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
+import { useConfirm } from '@/components/confirm';
+import { cn } from '@/lib/utils';
+import { ArrowLeftIcon, BanIcon, CircleCheckBigIcon, MapPinIcon, RefreshCwIcon } from '../../design-system/icons';
+import { EmptyState, LiveBadge, Loading, SourceTag, StatusTag, TokenCode, formatMinutes, formatTime, termsFor } from '../../design-system';
 import { errorMessage } from '../../lib/api';
 import { useCancelToken, usePublicBoard, useToken } from './customerApi';
 
 const STEP = { WAITING: 1, CALLED: 2, SERVING: 2, COMPLETED: 3 };
 
+// The visit's steps as a vertical list: done steps get a filled dot, the current one a ring.
+function Steps({ items, current, failed }) {
+  return (
+    <ol className="flex flex-col">
+      {items.map((title, i) => {
+        const done = i < current;
+        const now = i === current;
+        return (
+          <li key={i} className="relative flex gap-3 pb-4 last:pb-0" aria-current={now ? 'step' : undefined}>
+            {i < items.length - 1 && <span aria-hidden className={cn('absolute top-5 left-[7px] h-[calc(100%-16px)] w-px', done ? 'bg-primary' : 'bg-border')} />}
+            <span
+              aria-hidden
+              className={cn(
+                'relative mt-0.5 size-4 shrink-0 rounded-full border-2',
+                done && 'border-primary bg-primary',
+                now && (failed ? 'border-destructive bg-destructive' : 'border-primary bg-background'),
+                !done && !now && 'border-border bg-background',
+              )}
+            />
+            <span className={cn(now ? 'font-medium' : done ? 'text-foreground' : 'text-muted-foreground', now && failed && 'text-destructive')}>
+              {title}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Detail({ label, children }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right">{children}</dd>
+    </div>
+  );
+}
+
 export default function TokenDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { token: t } = theme.useToken();
+  const confirm = useConfirm();
   const { data: token, isLoading, isError, error } = useToken(id);
   const { data: board } = usePublicBoard(token?.service.organizationId);
   const cancel = useCancelToken();
 
-  if (isLoading) return <Skeleton active />;
-  if (isError) return <Result status="404" title="Token not found" subTitle={errorMessage(error)} />;
+  if (isLoading) return <Loading />;
+  if (isError) return <EmptyState className="mt-8" title="Token not found" description={errorMessage(error)} />;
 
   const terms = termsFor(token.service.organization.industry);
   const serviceBoard = board?.services.find((s) => s.id === token.serviceId);
   const ended = ['CANCELLED', 'NO_SHOW', 'TRANSFERRED'].includes(token.status);
   const waiting = token.status === 'WAITING';
+  const called = token.status === 'CALLED';
+
+  const onCancel = async () => {
+    if (await confirm({ title: 'Cancel this token?', description: "You'll lose your place in line.", confirmLabel: 'Cancel token', cancelLabel: 'Keep it', destructive: true })) {
+      cancel.mutate(token.id);
+    }
+  };
 
   return (
     <>
-      <Button type="text" icon={<ArrowLeftIcon />} onClick={() => navigate('/app/my-tokens')} style={{ marginBottom: 12, paddingInline: 4 }}>
+      <Link to="/app/my-tokens" className={cn(buttonVariants({ variant: 'ghost' }), 'mb-3 -ml-2')}>
+        <ArrowLeftIcon aria-hidden data-icon="inline-start" />
         My tokens
-      </Button>
+      </Link>
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={14}>
-          <Card
-            style={token.status === 'CALLED' ? { borderColor: t.colorWarning, borderWidth: 2 } : undefined}
-            styles={{ body: { padding: 32, textAlign: 'center' } }}
-          >
-            <Flex justify="space-between" align="center" style={{ marginBottom: 8 }}>
+      <div className="grid gap-4 lg:grid-cols-[7fr_5fr]">
+        <Card className={cn(called && 'ring-2 ring-primary')}>
+          <CardContent className="flex flex-col items-center gap-1 text-center">
+            <div className="mb-2 flex w-full items-center justify-between">
               <StatusTag status={token.status} />
               {!ended && token.status !== 'COMPLETED' && <LiveBadge />}
-            </Flex>
-            <Typography.Text type="secondary">{token.service.organization.name}</Typography.Text>
-            <Typography.Title level={4} style={{ margin: '4px 0 20px' }}>
-              {token.service.name}
-            </Typography.Title>
-            <TokenCode code={token.displayCode} size="xl" color={token.status === 'CALLED' ? t.colorWarningText : undefined} />
+            </div>
+            <span className="text-muted-foreground">{token.service.organization.name}</span>
+            <h1 className="mb-4 text-lg font-medium">{token.service.name}</h1>
+            <TokenCode code={token.displayCode} size="xl" />
 
-            {token.status === 'CALLED' && (
-              <Alert
-                type="warning"
-                showIcon
-                icon={<MapPinIcon />}
-                style={{ marginTop: 24, textAlign: 'left' }}
-                title="It's your turn"
-                description={`Please proceed to ${token.provider?.room ?? `the ${token.service.name} desk`}${token.provider ? ` — ${token.provider.name}` : ''}.`}
-              />
+            {called && (
+              <Alert className="mt-6 text-left">
+                <MapPinIcon aria-hidden />
+                <AlertTitle>It's your turn</AlertTitle>
+                <AlertDescription>
+                  {`Please proceed to ${token.provider?.room ?? `the ${token.service.name} desk`}${token.provider ? ` — ${token.provider.name}` : ''}.`}
+                </AlertDescription>
+              </Alert>
             )}
 
             {waiting && (
-              <>
-                <Row gutter={12} style={{ marginTop: 28 }}>
+              <div className="mt-6 flex w-full flex-col gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   {[
                     ['Your position', `#${token.position}`],
                     ['Estimated wait', formatMinutes(token.estimatedWaitMinutes)],
                     ['Now serving', serviceBoard?.nowServing.map((n) => n.displayCode).join(', ') || '—'],
                   ].map(([label, value]) => (
-                    <Col span={8} key={label}>
-                      <div style={{ background: t.colorFillQuaternary, borderRadius: t.borderRadiusLG, padding: '12px 8px' }}>
-                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                          {label}
-                        </Typography.Text>
-                        <div style={{ fontSize: 20, fontWeight: 500, marginTop: 2 }}>{value}</div>
-                      </div>
-                    </Col>
+                    <div key={label} className="min-w-0 rounded-lg bg-muted/50 px-2 py-3">
+                      <div className="text-xs text-muted-foreground">{label}</div>
+                      <div className="mt-0.5 truncate text-lg font-medium">{value}</div>
+                    </div>
                   ))}
-                </Row>
-                <Progress
-                  percent={Math.round(100 / token.position)}
-                  showInfo={false}
-                  style={{ marginTop: 20 }}
-                  aria-label={`Position ${token.position} in line`}
-                />
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  We'll notify you when you're #2 and again when you're called.
-                </Typography.Text>
-              </>
+                </div>
+                <Progress value={Math.round(100 / token.position)} aria-label={`Position ${token.position} in line`} />
+                <p className="text-xs text-muted-foreground">We'll notify you when you're #2 and again when you're called.</p>
+              </div>
             )}
 
             {token.status === 'SERVING' && (
-              <Alert
-                type="info"
-                showIcon
-                style={{ marginTop: 24, textAlign: 'left' }}
-                title={`Your ${terms.visit.toLowerCase()} is in progress`}
-                description={token.provider ? `With ${token.provider.name}${token.provider.room ? ` · ${token.provider.room}` : ''}.` : undefined}
-              />
+              <Alert className="mt-6 text-left">
+                <RefreshCwIcon aria-hidden />
+                <AlertTitle>{`Your ${terms.visit.toLowerCase()} is in progress`}</AlertTitle>
+                {token.provider && (
+                  <AlertDescription>{`With ${token.provider.name}${token.provider.room ? ` · ${token.provider.room}` : ''}.`}</AlertDescription>
+                )}
+              </Alert>
             )}
 
             {token.status === 'COMPLETED' && (
-              <Result status="success" title="All done" subTitle={`Thanks for visiting ${token.service.organization.name}.`} style={{ padding: '24px 0 0' }} />
+              <div className="mt-6 flex flex-col items-center gap-1">
+                <CircleCheckBigIcon aria-hidden className="size-8 text-primary" />
+                <div className="font-medium">All done</div>
+                <div className="text-muted-foreground">{`Thanks for visiting ${token.service.organization.name}.`}</div>
+              </div>
             )}
-          </Card>
-        </Col>
+          </CardContent>
+        </Card>
 
-        <Col xs={24} lg={10}>
-          <Flex vertical gap={16}>
-            <Card title="Progress">
+        <div className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2 className="text-base font-medium">Progress</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
               <Steps
-                orientation="vertical"
-                size="small"
-                status={ended ? 'error' : undefined}
+                failed={ended}
                 current={ended ? 1 : STEP[token.status]}
                 items={[
-                  { title: `Booked · ${formatTime(token.createdAt)}` },
-                  { title: ended ? { CANCELLED: 'Cancelled', NO_SHOW: 'Missed', TRANSFERRED: 'Referred elsewhere' }[token.status] : 'Waiting in line' },
-                  { title: token.calledAt ? `Called · ${formatTime(token.calledAt)}` : 'Your turn' },
-                  { title: token.completedAt && token.status === 'COMPLETED' ? `Completed · ${formatTime(token.completedAt)}` : 'Completed' },
+                  `Booked · ${formatTime(token.createdAt)}`,
+                  ended ? { CANCELLED: 'Cancelled', NO_SHOW: 'Missed', TRANSFERRED: 'Referred elsewhere' }[token.status] : 'Waiting in line',
+                  token.calledAt ? `Called · ${formatTime(token.calledAt)}` : 'Your turn',
+                  token.completedAt && token.status === 'COMPLETED' ? `Completed · ${formatTime(token.completedAt)}` : 'Completed',
                 ]}
               />
-            </Card>
-            <Card title="Details">
-              <Descriptions column={1} size="small">
-                <Descriptions.Item label="Address">{token.service.organization.address}</Descriptions.Item>
-                <Descriptions.Item label="Booked via">
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2 className="text-base font-medium">Details</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <dl className="divide-y">
+                <Detail label="Address">{token.service.organization.address}</Detail>
+                <Detail label="Booked via">
                   <SourceTag source={token.source} />
-                </Descriptions.Item>
+                </Detail>
                 {token.provider && (
-                  <Descriptions.Item label={terms.provider}>
+                  <Detail label={terms.provider}>
                     {token.provider.name}
                     {token.provider.room && ` · ${token.provider.room}`}
-                  </Descriptions.Item>
+                  </Detail>
                 )}
-              </Descriptions>
+              </dl>
               {waiting && (
-                <Popconfirm
-                  title="Cancel this token?"
-                  description="You'll lose your place in line."
-                  okText="Cancel token"
-                  okButtonProps={{ danger: true }}
-                  cancelText="Keep it"
-                  onConfirm={() => cancel.mutate(token.id)}
-                >
-                  <Button danger block icon={<BanIcon />} loading={cancel.isPending} style={{ marginTop: 16 }}>
-                    Cancel token
-                  </Button>
-                </Popconfirm>
+                <Button variant="destructive" className="w-full" onClick={onCancel} disabled={cancel.isPending}>
+                  {cancel.isPending ? <Spinner data-icon="inline-start" /> : <BanIcon aria-hidden data-icon="inline-start" />}
+                  Cancel token
+                </Button>
               )}
-            </Card>
-          </Flex>
-        </Col>
-      </Row>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </>
   );
 }

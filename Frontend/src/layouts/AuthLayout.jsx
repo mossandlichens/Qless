@@ -1,38 +1,30 @@
-import { Col, Flex, Row, theme } from 'antd';
-import { BrandMark, brand } from '../design-system';
+import { buttonVariants } from '@/components/ui/button';
+import { ThemeMenu } from '@/components/theme-menu';
+import { cn } from '@/lib/utils';
+import { BrandMark } from '../design-system';
 import AuthShowcase from './AuthShowcase';
 
-// Split screen: a three-slide product showcase on the left (hidden on small screens), form on the right.
-// Both sides are vertically centered so the showcase and the form line up.
+// Split screen: a three-slide product showcase on a blue panel (large screens only), the form
+// on the page ground on the right, and TaskFlow's theme menu at the top right.
 export default function AuthLayout({ children }) {
-  const { token } = theme.useToken();
   return (
-    <Row style={{ minHeight: '100vh', background: token.colorBgLayout }}>
-      <a href="#main" className="qless-skip">
+    <div className="grid min-h-svh bg-background lg:grid-cols-[5fr_7fr]">
+      <a href="#main" className={cn(buttonVariants(), 'qless-skip')}>
         Skip to main content
       </a>
-      <Col
-        xs={0}
-        lg={10}
-        style={{
-          background: `linear-gradient(155deg, ${brand.primaryDark} 0%, ${brand.primary} 100%)`,
-          color: '#fff',
-          padding: '48px 56px',
-        }}
-      >
-        {/* Flex lives on an inner wrapper so the Col's responsive hiding (xs=0) still applies.
-            The empty spacer mirrors the logo's height so the showcase sits at the true center. */}
-        <Flex vertical justify="space-between" gap={32} style={{ minHeight: '100%' }} className="qless-auth-panel">
-          <BrandMark size={34} inverted />
-          <AuthShowcase />
-          <div style={{ height: 34 }} aria-hidden="true" />
-        </Flex>
-      </Col>
-      <Col xs={24} lg={14} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 16px' }}>
-        <main id="main" tabIndex={-1} style={{ width: '100%', maxWidth: 420 }}>
+      <div className="hidden flex-col justify-between gap-8 bg-primary px-14 py-12 text-white lg:flex dark:bg-[#1D39C4]">
+        <BrandMark size={32} inverted />
+        <AuthShowcase />
+        <div className="h-8" aria-hidden="true" />
+      </div>
+      <div className="relative flex items-center justify-center px-4 py-16">
+        <div className="absolute top-3 right-4">
+          <ThemeMenu />
+        </div>
+        <main id="main" tabIndex={-1} className="w-full max-w-sm">
           {children}
         </main>
-      </Col>
-    </Row>
+      </div>
+    </div>
   );
 }

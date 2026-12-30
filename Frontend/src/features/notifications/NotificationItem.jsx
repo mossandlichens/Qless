@@ -1,68 +1,53 @@
-import { Badge, Flex, Typography, theme } from 'antd';
 import { BanIcon, BellIcon, CircleAlertIcon, CircleCheckIcon, ClockIcon, FlagIcon, MegaphoneIcon, Share2Icon, TagIcon } from '../../design-system/icons';
 import { timeAgo } from '../../design-system';
+import { cn } from '@/lib/utils';
 
 const ICONS = {
-  TOKEN_BOOKED: [TagIcon, 'Primary'],
-  ALMOST_TURN: [ClockIcon, 'Info'],
-  TOKEN_CALLED: [MegaphoneIcon, 'Warning'],
-  TOKEN_RECALLED: [MegaphoneIcon, 'Warning'],
-  TOKEN_SERVING: [BellIcon, 'Primary'],
-  TOKEN_COMPLETED: [CircleCheckIcon, 'Success'],
-  TOKEN_NO_SHOW: [CircleAlertIcon, 'Error'],
-  TOKEN_CANCELLED: [BanIcon, 'Error'],
-  TOKEN_TRANSFERRED: [Share2Icon, 'Info'],
+  TOKEN_BOOKED: TagIcon,
+  ALMOST_TURN: ClockIcon,
+  TOKEN_CALLED: MegaphoneIcon,
+  TOKEN_RECALLED: MegaphoneIcon,
+  TOKEN_SERVING: BellIcon,
+  TOKEN_COMPLETED: CircleCheckIcon,
+  TOKEN_NO_SHOW: CircleAlertIcon,
+  TOKEN_CANCELLED: BanIcon,
+  TOKEN_TRANSFERRED: Share2Icon,
   // Staff alerts
-  PRIORITY_ARRIVED: [FlagIcon, 'Warning'],
-  REFERRAL_ARRIVED: [Share2Icon, 'Info'],
-  TOKEN_MISSED: [CircleAlertIcon, 'Error'],
+  PRIORITY_ARRIVED: FlagIcon,
+  REFERRAL_ARRIVED: Share2Icon,
+  TOKEN_MISSED: CircleAlertIcon,
 };
 
+// One notification row. Unread rows sit on a muted fill with a primary dot and can be
+// pressed to mark them read.
 export default function NotificationItem({ item, onClick, compact }) {
-  const { token } = theme.useToken();
-  const [Icon, tone] = ICONS[item.type] ?? [BellIcon, 'Primary'];
+  const Icon = ICONS[item.type] ?? BellIcon;
+  const unread = !item.isRead;
+  const Tag = onClick && unread ? 'button' : 'div';
   return (
-    <Flex
-      gap={12}
-      align="flex-start"
+    <Tag
+      type={Tag === 'button' ? 'button' : undefined}
       onClick={onClick}
-      {...(onClick && !item.isRead
-        ? { role: 'button', tabIndex: 0, onKeyDown: (e) => (e.key === 'Enter' || e.key === ' ') && onClick() }
-        : {})}
-      style={{
-        padding: compact ? '12px 16px' : '16px 20px',
-        cursor: onClick ? 'pointer' : 'default',
-        background: item.isRead ? 'transparent' : token.colorPrimaryBg,
-        borderBottom: `1px solid ${token.colorBorderSecondary}`,
-      }}
+      className={cn(
+        'flex w-full items-start gap-3 border-b text-left outline-none last:border-b-0 focus-visible:ring-3 focus-visible:ring-ring/50',
+        compact ? 'px-3 py-2.5' : 'px-4 py-3',
+        unread && 'bg-muted/50',
+        Tag === 'button' && 'cursor-pointer hover:bg-muted',
+      )}
     >
-      <Flex
-        align="center"
-        justify="center"
-        style={{
-          width: 34,
-          height: 34,
-          borderRadius: '50%',
-          flexShrink: 0,
-          background: token[`color${tone}Bg`],
-          color: token[`color${tone}`],
-          fontSize: 14,
-        }}
-      >
-        <Icon />
-      </Flex>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Typography.Text style={{ display: 'block' }}>{item.message}</Typography.Text>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {timeAgo(item.createdAt)}
-        </Typography.Text>
-      </div>
-      {!item.isRead && (
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Icon aria-hidden className="size-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block">{item.message}</span>
+        <span className="text-xs text-muted-foreground">{timeAgo(item.createdAt)}</span>
+      </span>
+      {unread && (
         <>
-          <Badge status="processing" />
+          <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
           <span className="qless-sr-only">Unread. Press to mark as read.</span>
         </>
       )}
-    </Flex>
+    </Tag>
   );
 }

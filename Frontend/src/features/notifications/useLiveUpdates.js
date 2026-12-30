@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
-import { App } from 'antd';
+import { toast } from 'sonner';
 import { refreshSession } from '../../lib/api';
 import { setLiveStatus } from '../../app/uiSlice';
 
@@ -63,7 +63,6 @@ export function useLiveUpdates() {
   const accessToken = useSelector((s) => s.auth.accessToken);
   const dispatch = useDispatch();
   const qc = useQueryClient();
-  const { notification } = App.useApp();
 
   useEffect(() => {
     if (!accessToken) return;
@@ -86,11 +85,11 @@ export function useLiveUpdates() {
             dispatch(setLiveStatus('connected'));
             attempt = 0;
           } else if (event === 'notification') {
-            notification[TYPE_STYLE[data.type] ?? 'info']({
-              title: TITLES[data.type] ?? 'Update',
+            // A toast (Sonner, as in TaskFlow). "It's your turn" stays until dismissed.
+            toast[TYPE_STYLE[data.type] ?? 'info'](TITLES[data.type] ?? 'Update', {
               description: data.message,
-              placement: 'topRight',
-              duration: data.type === 'TOKEN_CALLED' ? 0 : 6,
+              duration: data.type === 'TOKEN_CALLED' ? Infinity : 6000,
+              closeButton: data.type === 'TOKEN_CALLED',
             });
             qc.invalidateQueries({ queryKey: ['notifications'] });
             qc.invalidateQueries({ queryKey: ['tokens'] });
@@ -115,5 +114,5 @@ export function useLiveUpdates() {
       clearTimeout(retryTimer);
       dispatch(setLiveStatus('offline'));
     };
-  }, [accessToken, dispatch, qc, notification]);
+  }, [accessToken, dispatch, qc]);
 }

@@ -8,8 +8,8 @@ The one design system for every project on the team: **TaskFlow**, **PaisaTrack*
 |---|---|
 | Source | [TaskFlow prototype](https://claude.ai/artifact/JHAfMfGzh38TPwbUxT88Uq) (Claude Design), design system by Shakthi |
 | Readable version | [Shared Design System artifact](https://claude.ai/artifact/4zUvciXm9VzMEwfAUf1rQ3) |
-| Files | `shared-design/` in the Qless repository (see section 11) |
-| Version | 2.0, 30 December 2026 |
+| Files | `shared-design/` in the Qless repository: the component kit (section 11) |
+| Version | 3.0, 30 December 2026 |
 
 **For designers:** read sections 1 to 9. **For developers:** also read 10 to 12.
 
@@ -29,7 +29,7 @@ There are two themes, light and dark, with the same token names in both. Compone
 
 - In designs, set `data-theme="light"` or `data-theme="dark"` on the root element.
 - In shadcn apps, add the class `dark` to `<html>`.
-- People choose Light, Dark or System (TaskFlow) or Light and Dark (Qless).
+- People choose Light, Dark or System from an outline icon button at the top right of the header. System is the default.
 
 ---
 
@@ -62,7 +62,7 @@ Values are `oklch`. These are TaskFlow's, and any project that sets no colours o
 | Project | What it changes |
 |---|---|
 | TaskFlow | Nothing: neutral, as above |
-| Qless | `primary` and `ring` → blue `#2F54EB` (text in dark `#85A5FF`); page ground `#F4F6FB`; status colours for token states (green, gold, purple, red, cyan) on tinted badges; selected nav item on a light blue fill |
+| Qless | `primary` only: blue `#2F54EB` in light, `#85A5FF` with dark text in dark |
 | PaisaTrack | Set by the PaisaTrack team. Add a row here |
 
 When you change a colour, keep the pairing (`primary` with `primary-foreground`) and the contrast: text ≥ 4.5:1, field borders and focus rings ≥ 3:1.
@@ -182,38 +182,41 @@ Icons come from **Lucide** (`lucide-react`). They are 16px with a 2px stroke, an
 
 ---
 
-## 10. Patterns TaskFlow doesn't have yet
+## 10. Components TaskFlow doesn't use yet
 
-TaskFlow is a single board, so a few things other projects need are not in it. Build them from shadcn's own components with the tokens above, and add them here when you do:
+TaskFlow is a single board, so some screens need shadcn components it doesn't use. They come from the same shadcn registry and style (base-nova), unchanged, and are in the kit below: **Table, Tabs, Switch, Sheet, Avatar, Skeleton, Radio Group, Popover, Alert, Collapsible, Progress, Empty, Spinner.** Use them as they are.
 
-| Need | Use | Look |
+| Need | Use | Notes |
 |---|---|---|
-| Side navigation | shadcn Sidebar | Items 32 high, `radius-md`, 8px padding, 16px icon, 8px gap; the active item medium weight on a fill |
-| Page title | — | 24/32, weight 500, with a 14px `muted-foreground` line under it |
-| Switching views | shadcn Tabs | A `muted` track with 3px padding; the active item on `background` with `shadow-sm` |
-| Data tables | shadcn Table | Plain 40px header row in 14/500, `border` lines between rows, `muted` hover, 8px cell padding |
-| On/off settings | shadcn Switch | 32 × 18 track, `primary` when on, `input` when off |
-| Big numbers | — | 28px or larger, weight 600 is allowed here, tabular digits |
+| Side navigation | Links styled as shadcn sidebar buttons | 32px high, `rounded-md`, 8px padding, 16px icon, `bg-muted font-medium` when active. Below 1024px it moves into a Sheet opened from an outline menu button in the header |
+| Page title | `h1` | 18/500 (`text-lg font-medium`) with a muted line under it |
+| Big numbers | — | `text-3xl font-semibold tabular-nums` is allowed for dashboard figures |
 
-## 11. Files
+## 11. The shared component kit
 
-| File | For |
-|---|---|
-| `DESIGN.md` | This reference |
-| `tokens.json` | TaskFlow's tokens, unchanged. Each `name` is the CSS variable `--name` |
-| `tokens.css` | The same tokens as CSS variables, plus the Geist `@font-face` rules |
-| `components.css` | TaskFlow's components as plain CSS (class `tf` on the page) |
-| `fonts/` | Geist (latin, latin-ext) and its licence |
-| `antd-theme.js` | The components as an Ant Design theme: `sharedAntdTheme({ dark, algorithm, colors })` |
-| `antd-overrides.css` | The parts AntD tokens can't reach: destructive tint, headerless cards, dialog footer band, hairline menus, toasts, focus ring |
+`shared-design/` is the kit every project copies from. TaskFlow is the source: its files are copied unchanged.
 
-## 12. Using it in code
+| Path | What | Source |
+|---|---|---|
+| `components/ui/*.tsx` | 27 shadcn/ui components | 14 from taskflow-spa `src/components/ui`, unchanged; 13 added from the shadcn registry (base-nova) |
+| `lib/utils.ts` | `cn()` | taskflow-spa |
+| `index.css` | Tailwind setup, tokens for light and dark, base layer | taskflow-spa `src/styles/index.css`, unchanged |
+| `components.json` | shadcn CLI settings (base-nova, neutral, lucide) | taskflow-spa |
+| `components/theme-menu.jsx` | The Light / Dark / System menu, top right | Port of TaskFlow's `theme-menu.tsx` |
+| `components/confirm.jsx` | `useConfirm()`: an AlertDialog that returns true or false | Qless |
+| `components/form-field.jsx`, `lib/form.js` | A labelled Field with error and red required mark; a small zod form hook | Qless |
+| `tokens.json`, `tokens.css`, `components.css`, `fonts/` | The design-canvas version from the TaskFlow Claude Design prototype | TaskFlow prototype |
 
-**shadcn/ui apps (TaskFlow, new projects).** Add components with the shadcn CLI (style `base-nova`, base colour `neutral`). Put `tokens.css` in the app stylesheet; leave out the numbered `spacing-` tokens, because Tailwind makes those from `spacing`. Change only colour variables.
+**Dependencies:** `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, `sonner`, `tw-animate-css`, `shadcn`, `@fontsource-variable/geist`, Tailwind CSS 4 with `@tailwindcss/vite`, and a `@` alias to `src`.
 
-**Ant Design apps (Qless).** Use `sharedAntdTheme` in `ConfigProvider` with your colours, load `antd-overrides.css` unlayered after AntD, add the Geist `@font-face` rules, and use Lucide icons through a wrapper that sizes them at 1em with a 2px stroke. Give AntD's own controls Lucide icons through `ConfigProvider` (select chevron and check, dialog and drawer close). Qless does all of this in `Frontend/src/design-system/` and `Frontend/src/index.css`.
+## 12. Using it in a project
 
-**Designs and prototypes.** Load `tokens.css` and `components.css`, and wrap the page in `class="tf"`.
+1. Install the dependencies above and add the `@` alias in Vite (`resolve.alias`) and `tsconfig`/`jsconfig` (`paths`).
+2. Copy `components.json`, `components/ui/`, `lib/utils.ts` and `index.css` into the project. Import `index.css` once.
+3. Change only colour variables in `index.css` (`--primary` and friends, both themes). Qless changes `--primary` to `#2f54eb` (light) and `#85a5ff` (dark).
+4. Put `<TooltipProvider>` and `<Toaster />` around the app, the theme script from TaskFlow's `index.html` in `<head>`, and the `ThemeMenu` at the top right of the header.
+5. Add more components with `npx shadcn@4.24.1 add <name>`; they arrive in the same style.
+6. When TaskFlow changes a component, copy the new file into `shared-design/components/ui/` and into each project.
 
 ### Checklist for a new screen
 1. Every colour, size, corner and shadow comes from a token.
@@ -226,5 +229,6 @@ TaskFlow is a single board, so a few things other projects need are not in it. B
 ### Change log
 | Version | Date | Change |
 |---|---|---|
+| 3.0 | 30 Dec 2026 | The kit is now real components: TaskFlow's shadcn/ui files plus 13 more from the same registry. Qless rebuilt on it (Ant Design removed). The Ant Design theme files were dropped |
 | 2.0 | 30 Dec 2026 | TaskFlow is now the source, unchanged: its tokens, component CSS and rules. Projects change colours only. Added exact component specs, the Ant Design overrides and section 10 |
 | 1.0 | 30 Dec 2026 | First shared version |

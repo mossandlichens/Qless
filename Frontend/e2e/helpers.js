@@ -28,6 +28,6 @@ export async function dismissGuides(page) {
 // Wait for the page to finish loading its data instead.
 export async function waitForPage(page) {
   await page.locator('#main').waitFor();
-  await page.waitForFunction(() => !document.querySelector('.ant-skeleton, .ant-spin-spinning, .ant-table-placeholder .ant-spin'), null, { timeout: 15_000 });
+  await page.waitForFunction(() => !document.querySelector('[data-slot="skeleton"], [data-slot="spinner"]'), null, { timeout: 15_000 });
   await page.waitForTimeout(400);
 }

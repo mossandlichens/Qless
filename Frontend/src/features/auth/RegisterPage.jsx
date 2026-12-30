@@ -1,10 +1,27 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Form, Input, Typography } from 'antd';
-import { LockIcon, MailIcon, PhoneIcon, UserIcon, UserPlusIcon } from '../../design-system/icons';
+import { z } from 'zod';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import { FormField } from '@/components/form-field';
+import { useForm } from '@/lib/form';
+import { InfoIcon } from 'lucide-react';
+import { UserPlusIcon } from '../../design-system/icons';
 import AuthLayout from '../../layouts/AuthLayout';
-import { errorMessage } from '../../lib/api';
 import { useRegister } from './authApi';
+import { ErrorAlert, emailSchema } from './LoginPage';
 
+// The password rules, shared with the profile page (and the server's own).
+export const passwordSchema = z
+  .string()
+  .min(1, 'Choose a password')
+  .min(8, 'At least 8 characters')
+  .regex(/[A-Za-z]/, 'Include at least one letter')
+  .regex(/\d/, 'Include at least one number');
+
+// Kept for older callers: the same rules as plain checks.
 export const passwordRules = [
   { required: true, message: 'Choose a password' },
   { min: 8, message: 'At least 8 characters' },
@@ -12,63 +29,75 @@ export const passwordRules = [
   { pattern: /\d/, message: 'Include at least one number' },
 ];
 
+const schema = z
+  .object({
+    name: z.string().trim().min(2, 'Enter your full name'),
+    email: emailSchema,
+    phone: z.string().trim(),
+    password: passwordSchema,
+    confirm: z.string().min(1, 'Confirm your password'),
+  })
+  .refine((v) => !v.confirm || v.password === v.confirm, { path: ['confirm'], message: 'Passwords do not match' });
+
 export default function RegisterPage() {
   const register = useRegister();
   const navigate = useNavigate();
+  const form = useForm({ initial: { name: '', email: '', phone: '', password: '', confirm: '' }, schema });
 
-  const onFinish = ({ confirm, phone, ...values }) =>
-    register.mutate({ ...values, ...(phone && { phone }) }, { onSuccess: () => navigate('/app/book', { replace: true }) });
+  const onSubmit = form.handleSubmit(({ confirm, phone, ...values }) =>
+    register.mutate({ ...values, ...(phone && { phone }) }, { onSuccess: () => navigate('/app/book', { replace: true }) }),
+  );
 
   return (
     <AuthLayout>
-      <Card variant="borderless" styles={{ body: { padding: 32 } }}>
-        <Typography.Title level={3} style={{ marginTop: 0, marginBottom: 4 }}>
-          Create your account
-        </Typography.Title>
-        <Typography.Text type="secondary">Book tokens online and track your place in line from anywhere.</Typography.Text>
-
-        <Form layout="vertical" onFinish={onFinish} style={{ marginTop: 24 }} size="large">
-          <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: 'Enter your full name' }]}>
-            <Input prefix={<UserIcon />} placeholder="Jordan Avery" autoComplete="name" />
-          </Form.Item>
-          <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
-            <Input prefix={<MailIcon />} placeholder="you@example.com" autoComplete="email" />
-          </Form.Item>
-          <Form.Item name="phone" label="Mobile number" tooltip="Used by the front desk if they need to reach you.">
-            <Input prefix={<PhoneIcon />} placeholder="+1 (555) 123-4567" autoComplete="tel" />
-          </Form.Item>
-          <Form.Item name="password" label="Password" rules={passwordRules} hasFeedback>
-            <Input.Password prefix={<LockIcon />} autoComplete="new-password" />
-          </Form.Item>
-          <Form.Item
-            name="confirm"
-            label="Confirm password"
-            dependencies={['password']}
-            hasFeedback
-            rules={[
-              { required: true, message: 'Confirm your password' },
-              ({ getFieldValue }) => ({
-                validator: (_, v) => (!v || getFieldValue('password') === v ? Promise.resolve() : Promise.reject(new Error('Passwords do not match'))),
-              }),
-            ]}
-          >
-            <Input.Password prefix={<LockIcon />} autoComplete="new-password" />
-          </Form.Item>
-          {register.isError && <Alert type="error" showIcon title={errorMessage(register.error)} style={{ marginBottom: 16 }} />}
-          <Button type="primary" htmlType="submit" block loading={register.isPending} icon={<UserPlusIcon />}>
-            Create account
-          </Button>
-        </Form>
-        <Typography.Paragraph type="secondary" style={{ textAlign: 'center', marginTop: 16, marginBottom: 0 }}>
-          Already have an account? <Link to="/login">Sign in</Link>
-        </Typography.Paragraph>
-        <Alert
-          style={{ marginTop: 20 }}
-          type="info"
-          showIcon
-          title="Work at a hospital, salon or service centre?"
-          description="Staff accounts are created by your organization's administrator."
-        />
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h1 className="text-lg font-medium">Create your account</h1>
+          </CardTitle>
+          <CardDescription>Book tokens online and track your place in line from anywhere.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-6">
+          <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
+            <FormField label="Full name" required name="name" error={form.errors.name}>
+              <Input placeholder="Jordan Avery" autoComplete="name" {...form.bind('name')} />
+            </FormField>
+            <FormField label="Email" required name="email" error={form.errors.email}>
+              <Input type="email" placeholder="you@example.com" autoComplete="email" {...form.bind('email')} />
+            </FormField>
+            <FormField label="Mobile number" name="phone" description="Used by the front desk if they need to reach you.">
+              <Input type="tel" placeholder="+1 (555) 123-4567" autoComplete="tel" {...form.bind('phone')} />
+            </FormField>
+            <FormField
+              label="Password"
+              required
+              name="password"
+              error={form.errors.password}
+              description="At least 8 characters, with a letter and a number."
+            >
+              <Input type="password" autoComplete="new-password" {...form.bind('password')} />
+            </FormField>
+            <FormField label="Confirm password" required name="confirm" error={form.errors.confirm}>
+              <Input type="password" autoComplete="new-password" {...form.bind('confirm')} />
+            </FormField>
+            <ErrorAlert error={register.isError && register.error} />
+            <Button type="submit" className="w-full" disabled={register.isPending}>
+              {register.isPending ? <Spinner data-icon="inline-start" /> : <UserPlusIcon aria-hidden data-icon="inline-start" />}
+              Create account
+            </Button>
+          </form>
+          <p className="text-center text-muted-foreground">
+            Already have an account?{' '}
+            <Link to="/login" className="text-foreground">
+              Sign in
+            </Link>
+          </p>
+          <Alert>
+            <InfoIcon aria-hidden />
+            <AlertTitle>Work at a hospital, salon or service centre?</AlertTitle>
+            <AlertDescription>Staff accounts are created by your organization's administrator.</AlertDescription>
+          </Alert>
+        </CardContent>
       </Card>
     </AuthLayout>
   );

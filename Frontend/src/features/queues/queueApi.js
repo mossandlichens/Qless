@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App } from 'antd';
+import { toast } from 'sonner';
 import { api, errorMessage } from '../../lib/api';
 
 // Live data arrives via SSE (which invalidates ['queue']); polling is only a safety net.
@@ -31,15 +31,14 @@ export const useServices = () =>
 // and a refresh of anything queue-related.
 const useQueueCommand = (fn, success) => {
   const qc = useQueryClient();
-  const { message } = App.useApp();
   return useMutation({
     mutationFn: (vars) => fn(vars).then((r) => r.data.token),
     onSuccess: (token, vars) => {
       qc.invalidateQueries({ queryKey: ['queue'] });
       qc.invalidateQueries({ queryKey: ['analytics'] });
-      if (success) message.success(typeof success === 'function' ? success(token, vars) : success);
+      if (success) toast.success(typeof success === 'function' ? success(token, vars) : success);
     },
-    onError: (err) => message.error(errorMessage(err)),
+    onError: (err) => toast.error(errorMessage(err)),
   });
 };
 

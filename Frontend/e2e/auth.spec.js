@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test';
 import { ACCOUNTS, PASSWORD, login } from './helpers';
 
 test.describe('Sign-in and access control', () => {
-  test('login page is clean, light and shows no demo credentials @smoke', async ({ page }) => {
+  test('login page is clean, white like TaskFlow and shows no demo credentials @smoke', async ({ page }) => {
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await expect(page.getByText(PASSWORD)).toHaveCount(0);
     await expect(page.getByText(/demo accounts/i)).toHaveCount(0);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(244, 246, 251)');
+    expect(bg).toMatch(/^(rgb\(255, 255, 255\)|oklch\(1 0 0\))$/);
   });
 
   test('Try the demo signs in with one click and sign out returns to sign-in', async ({ page }) => {
@@ -36,21 +36,23 @@ test.describe('Sign-in and access control', () => {
     await expect(page).toHaveURL(/\/app\/overview/);
     await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening), Olivia/ })).toBeVisible();
     await expect(page.getByText('Waiting now')).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Main' });
     for (const item of ['Dashboard', 'Front desk', 'Queues', 'Find a token', 'Departments', 'Staff', 'Settings']) {
-      await expect(page.getByRole('menuitem', { name: item })).toBeVisible();
+      await expect(nav.getByRole('link', { name: item })).toBeVisible();
     }
   });
 
   test('each role sees only its own menu', async ({ page }) => {
     await login(page, ACCOUNTS.doctor);
     await expect(page).toHaveURL(/\/app\/my-queue/);
-    await expect(page.getByRole('menuitem')).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(1);
 
     await page.context().clearCookies();
     await login(page, ACCOUNTS.customer);
     await expect(page).toHaveURL(/\/app\/book/);
-    await expect(page.getByRole('menuitem', { name: 'Book a token' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Staff' })).toHaveCount(0);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Book a token' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Staff' })).toHaveCount(0);
   });
 
   test('customers are blocked from admin pages', async ({ page }) => {

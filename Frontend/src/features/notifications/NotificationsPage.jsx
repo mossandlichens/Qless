@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { Button, Card, Segmented, Skeleton } from 'antd';
-import { BellIcon, CheckIcon } from '../../design-system/icons';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CheckIcon } from '../../design-system/icons';
 import { EmptyState, PageHeader } from '../../design-system';
 import { useMarkAllRead, useMarkRead, useNotifications } from './notificationsApi';
 import NotificationItem from './NotificationItem';
@@ -15,36 +19,32 @@ export default function NotificationsPage() {
   return (
     <>
       <PageHeader
-        icon={BellIcon}
         title="Notifications"
         subtitle="Updates about tokens and your queue, as they happen."
         extra={
-          <Button icon={<CheckIcon />} disabled={!data?.unread} loading={markAll.isPending} onClick={() => markAll.mutate()}>
+          <Button variant="outline" disabled={!data?.unread || markAll.isPending} onClick={() => markAll.mutate()}>
+            {markAll.isPending ? <Spinner data-icon="inline-start" /> : <CheckIcon aria-hidden data-icon="inline-start" />}
             Mark all as read
           </Button>
         }
       />
-      <Card
-        title={
-          <Segmented
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { label: 'All', value: 'all' },
-              { label: `Unread${data?.unread ? ` (${data.unread})` : ''}`, value: 'unread' },
-            ]}
-          />
-        }
-        styles={{ body: { padding: 0 } }}
-      >
-        {isLoading ? (
-          <Skeleton active style={{ padding: 24 }} />
-        ) : items.length ? (
-          items.map((n) => <NotificationItem key={n.id} item={n} onClick={() => !n.isRead && markRead.mutate(n.id)} />)
-        ) : (
-          <EmptyState title={filter === 'unread' ? 'No unread notifications' : 'No notifications yet'} />
-        )}
-      </Card>
+      <Tabs value={filter} onValueChange={setFilter} className="mb-4">
+        <TabsList aria-label="Which notifications">
+          <TabsTrigger value="all">All</TabsTrigger>
+          <TabsTrigger value="unread">{`Unread${data?.unread ? ` (${data.unread})` : ''}`}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {isLoading ? (
+        <Skeleton className="h-48 rounded-xl" />
+      ) : items.length ? (
+        <Card className="gap-0 py-0">
+          {items.map((n) => (
+            <NotificationItem key={n.id} item={n} onClick={() => !n.isRead && markRead.mutate(n.id)} />
+          ))}
+        </Card>
+      ) : (
+        <EmptyState title={filter === 'unread' ? 'No unread notifications' : 'No notifications yet'} />
+      )}
     </>
   );
 }

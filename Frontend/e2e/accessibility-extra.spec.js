@@ -30,7 +30,7 @@ test.describe('Keyboard only', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('#main')).toBeFocused();
 
-    await tabUntil(page, () => document.activeElement?.id?.endsWith('email'));
+    await tabUntil(page, () => document.activeElement?.dataset.field === 'email');
     await page.keyboard.type(ACCOUNTS.frontDesk);
     await page.keyboard.press('Tab');
     await page.keyboard.type(PASSWORD);
@@ -47,9 +47,12 @@ test.describe('Keyboard only', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Issue walk-in token' })).toBeVisible();
     await tabUntil(page, () => document.activeElement?.getAttribute('role') === 'combobox');
+    // The service select opens with Enter; typing jumps to the matching option.
+    await page.keyboard.press('Enter');
+    await page.getByRole('option', { name: 'Pediatrics' }).waitFor();
     await page.keyboard.type('Pediatrics');
     await page.keyboard.press('Enter');
-    await tabUntil(page, () => document.activeElement?.id?.endsWith('customerName'));
+    await tabUntil(page, () => document.activeElement?.dataset.field === 'customerName');
     await page.keyboard.type('Keyboard Visitor');
     await tabUntil(page, () => document.activeElement?.textContent?.trim() === 'Issue token');
     await page.keyboard.press('Enter');
@@ -57,9 +60,8 @@ test.describe('Keyboard only', () => {
     // The ticket dialog opens with focus inside it, and Escape closes it.
     const dialog = page.getByRole('dialog', { name: /Token issued/ });
     await expect(dialog.getByText('Keyboard Visitor')).toBeVisible();
-    expect(await page.evaluate(() => !!document.activeElement?.closest('.ant-modal'))).toBe(true);
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
     // Let the opening animation finish before closing (slower machines in CI).
-    await expect(page.locator('.ant-modal.ant-zoom-appear')).toHaveCount(0);
     await page.waitForTimeout(300);
     // Retry Escape if it lands before the modal is listening (seen on slow CI runners).
     await expect(async () => {
@@ -75,15 +77,11 @@ test.describe('Keyboard only', () => {
       await page.keyboard.press('Tab');
       const ring = await page.evaluate(() => {
         const el = document.activeElement;
-        const target = el.closest('.ant-input-affix-wrapper') ?? el;
-        const cs = getComputedStyle(target);
-        // The shared design system draws focus as a ring (box shadow) in the focus colour,
-        // backed by a transparent outline that shows in Windows high-contrast mode.
-        return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), shadow: cs.boxShadow, tag: el.tagName };
+        const cs = getComputedStyle(el);
+        // TaskFlow's focus: a ring-coloured border with a 3px ring (a box shadow) around it.
+        return { shadow: cs.boxShadow, outline: cs.outlineStyle, tag: el.tagName, name: el.textContent.trim() || el.getAttribute('aria-label') };
       });
-      expect(ring.style, `focus outline on ${ring.tag}`).not.toBe('none');
-      expect(ring.width).toBeGreaterThanOrEqual(2);
-      expect(ring.shadow, `focus ring on ${ring.tag}`).not.toBe('none');
+      expect(ring.shadow !== 'none' || ring.outline !== 'none', `focus ring on ${ring.tag} ${ring.name}`).toBe(true);
     }
   });
 });
@@ -129,7 +127,7 @@ test.describe('Text spacing (WCAG 1.4.12)', () => {
 
   const clipped = (page) =>
     page.evaluate(() =>
-      [...document.querySelectorAll('button, .ant-tag, .ant-menu-title-content, label, h1, h2, h3, h4, h5, .ant-card-head-title, .ant-btn > span')]
+      [...document.querySelectorAll('button, [data-slot="badge"], nav a, label, h1, h2, h3, h4, h5, [data-slot="card-title"]')]
         .filter((el) => el.offsetParent !== null && el.textContent.trim())
         .filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
         .filter((el) => ['hidden', 'clip'].includes(getComputedStyle(el).overflowX) || ['hidden', 'clip'].includes(getComputedStyle(el).overflowY))

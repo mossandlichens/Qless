@@ -1,85 +1,42 @@
-import { Card, Flex, Skeleton, Typography, theme } from 'antd';
-import { useSelector } from 'react-redux';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
-// Icon tile colors: [icon, ground]. Clear, recognisable hues (green = done) that still
-// keep 3:1 against their ground for non-text contrast (WCAG 1.4.11).
-const TILE = {
-  light: {
-    primary: ['#2F54EB', '#F0F5FF'],
-    success: ['#389E0D', '#F6FFED'],
-    warning: ['#AD6800', '#FFF7E6'],
-    error: ['#CF1322', '#FFF1F0'],
-    info: ['#0958D9', '#E6F4FF'],
-  },
-  dark: {
-    primary: ['#85A5FF', '#131629'],
-    success: ['#73D13D', '#162312'],
-    warning: ['#FFC53D', '#2B2111'],
-    error: ['#FF7875', '#2A1215'],
-    info: ['#69B1FF', '#111D2C'],
-  },
-};
+const FOOTER_TONE = { success: 'text-foreground', warning: 'text-foreground', error: 'text-destructive' };
 
-// KPI tile: label, big number, optional line icon in a tinted square, optional one-line footnote.
-// `footerTone` colors the footnote (success / warning / error) so the card reads as good or bad at a glance.
-export default function StatCard({ title, value, suffix, icon: Icon, tone = 'primary', footer, footerTone, loading }) {
-  const { token } = theme.useToken();
-  const mode = useSelector((s) => s.ui.themeMode) === 'dark' ? 'dark' : 'light';
-  const [iconColor, ground] = TILE[mode][tone] ?? TILE[mode].primary;
+// KPI tile: a label, one big number (or a short word) and at most one footnote.
+export default function StatCard({ title, value, suffix, icon: Icon, footer, footerTone, loading }) {
   return (
-    <Card variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: 16 } }}>
-      {loading ? (
-        <Skeleton active paragraph={{ rows: 1 }} />
-      ) : (
-        <Flex justify="space-between" align="flex-start" gap={12}>
-          <div style={{ minWidth: 0 }}>
-            <Typography.Text type="secondary" style={{ fontSize: 14 }}>
-              {title}
-            </Typography.Text>
-            {/* Words (e.g. a service name) are longer than numbers, so they get a smaller size. */}
-            <Flex align="baseline" gap={6} style={{ marginTop: 8 }}>
-              <Typography.Text
-                ellipsis={{ tooltip: typeof value === 'string' ? value : undefined }}
-                style={{ fontSize: typeof value === 'string' ? 22 : 30, fontWeight: 600, lineHeight: 1.35, color: token.colorText }}
+    <Card size="sm" className="h-full">
+      <CardContent className="flex flex-col gap-1">
+        {loading ? (
+          <Skeleton className="h-16 w-full" />
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+              <span>{title}</span>
+              {Icon && <Icon aria-hidden className="size-4" />}
+            </div>
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              <span
+                className={cn(
+                  'truncate font-semibold tabular-nums',
+                  typeof value === 'string' ? 'text-lg' : 'text-3xl leading-9',
+                )}
+                title={typeof value === 'string' ? value : undefined}
               >
                 {value}
-              </Typography.Text>
-              {suffix && <Typography.Text type="secondary">{suffix}</Typography.Text>}
-            </Flex>
+              </span>
+              {suffix && <span className="text-muted-foreground">{suffix}</span>}
+            </div>
             {footer && (
-              <Typography.Text
-                type={footerTone ? undefined : 'secondary'}
-                strong={!!footerTone}
-                style={{
-                  fontSize: 12,
-                  display: 'block',
-                  marginTop: 10,
-                  color: footerTone ? token[`color${footerTone[0].toUpperCase()}${footerTone.slice(1)}Text`] : undefined,
-                }}
-              >
+              <span className={cn('text-xs', footerTone ? cn('font-medium', FOOTER_TONE[footerTone]) : 'text-muted-foreground')}>
                 {footer}
-              </Typography.Text>
+              </span>
             )}
-          </div>
-          {Icon && (
-            <Flex
-              align="center"
-              justify="center"
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: token.borderRadius,
-                background: ground,
-                color: iconColor,
-                fontSize: 16,
-                flexShrink: 0,
-              }}
-            >
-              <Icon />
-            </Flex>
-          )}
-        </Flex>
-      )}
+          </>
+        )}
+      </CardContent>
     </Card>
   );
 }

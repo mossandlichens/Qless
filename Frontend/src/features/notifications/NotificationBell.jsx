@@ -1,62 +1,73 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Flex, Popover, Typography, theme } from 'antd';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { BellIcon } from '../../design-system/icons';
 import { EmptyState } from '../../design-system';
 import { useMarkAllRead, useMarkRead, useNotifications } from './notificationsApi';
 import NotificationItem from './NotificationItem';
 
-export default function NotificationBell({ placement = 'bottomRight' }) {
+// The bell in the header: an outline icon button, like the theme menu beside it.
+export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { token } = theme.useToken();
   const { data } = useNotifications();
   const markAll = useMarkAllRead();
   const markRead = useMarkRead();
   const items = data?.items.slice(0, 6) ?? [];
-
-  const content = (
-    <div style={{ width: 360, maxWidth: 'calc(100vw - 32px)' }}>
-      <Flex justify="space-between" align="center" style={{ padding: '12px 16px', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
-        <Typography.Text strong>Notifications</Typography.Text>
-        <Button type="link" size="small" disabled={!data?.unread} onClick={() => markAll.mutate()}>
-          Mark all as read
-        </Button>
-      </Flex>
-      <div style={{ maxHeight: 380, overflowY: 'auto' }}>
-        {items.length ? (
-          items.map((n) => <NotificationItem key={n.id} item={n} compact onClick={() => !n.isRead && markRead.mutate(n.id)} />)
-        ) : (
-          <EmptyState title="You're all caught up" description="Updates about tokens appear here." />
-        )}
-      </div>
-      <Button
-        type="text"
-        block
-        style={{ borderRadius: 0, height: 44 }}
-        onClick={() => {
-          setOpen(false);
-          navigate('/app/notifications');
-        }}
-      >
-        View all notifications
-      </Button>
-    </div>
-  );
+  const unread = data?.unread ?? 0;
 
   return (
-    <Popover
-      content={content}
-      trigger="click"
-      open={open}
-      onOpenChange={setOpen}
-      placement={placement}
-      arrow={false}
-      styles={{ container: { padding: 0 } }}
-    >
-      <Badge count={data?.unread} size="small" offset={[-4, 4]}>
-        <Button type="text" shape="circle" icon={<BellIcon style={{ fontSize: 18 }} />} aria-label="Notifications" />
-      </Badge>
+    <Popover open={open} onOpenChange={setOpen}>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={<Button variant="outline" size="icon" className="relative" />}
+              aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+            />
+          }
+        >
+          <BellIcon aria-hidden />
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-medium text-primary-foreground"
+            >
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Notifications</TooltipContent>
+      </Tooltip>
+      <PopoverContent align="end" className="w-90 max-w-[calc(100vw-32px)] gap-0 p-0">
+        <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+          <span className="font-medium">Notifications</span>
+          <Button variant="ghost" size="sm" disabled={!unread} onClick={() => markAll.mutate()}>
+            Mark all as read
+          </Button>
+        </div>
+        <div className="max-h-96 overflow-y-auto">
+          {items.length ? (
+            items.map((n) => <NotificationItem key={n.id} item={n} compact onClick={() => !n.isRead && markRead.mutate(n.id)} />)
+          ) : (
+            <EmptyState className="m-3" title="You're all caught up" description="Updates about tokens appear here." />
+          )}
+        </div>
+        <div className="border-t p-1">
+          <Button
+            variant="ghost"
+            className="w-full"
+            onClick={() => {
+              setOpen(false);
+              navigate('/app/notifications');
+            }}
+          >
+            View all notifications
+          </Button>
+        </div>
+      </PopoverContent>
     </Popover>
   );
 }

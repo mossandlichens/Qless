@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Col, ConfigProvider, Flex, Result, Row, Spin, Typography } from 'antd';
-import { MegaphoneIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
-import { BrandMark, TokenCode, brand, formatMinutes, getTheme, termsFor } from '../../design-system';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { MegaphoneIcon } from '../../design-system/icons';
+import { BrandMark, EmptyState, Loading, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { usePublicBoard } from '../customer/customerApi';
-
-const BG = '#F4F6FB';
-const PANEL = '#FFFFFF';
-const BORDER = '#E5E8EF';
-// Called tickets: gold dark enough for 4.5:1 on white (brand.warning is for borders only).
-const CALLED = '#874D00';
 
 const useClock = () => {
   const [now, setNow] = useState(dayjs());
@@ -22,7 +17,10 @@ const useClock = () => {
   return now;
 };
 
+const Label = ({ children }) => <div className="text-xs font-medium tracking-widest text-muted-foreground">{children}</div>;
+
 // Public TV screen for waiting rooms. No sign-in; shows ticket codes and rooms only.
+// Built from the same cards and tokens as the app, at TV sizes.
 export default function DisplayBoardPage() {
   const { organizationId } = useParams();
   const qc = useQueryClient();
@@ -52,92 +50,99 @@ export default function DisplayBoardPage() {
     seen.current = current;
   }, [data]);
 
-  if (isError) return <Result status="404" title="Display not found" subTitle="Check the link from your organization settings." />;
-  if (isLoading) return <Flex justify="center" align="center" style={{ minHeight: '100vh', background: BG }}><Spin size="large" /></Flex>;
+  if (isError)
+    return (
+      <main id="main" className="flex min-h-svh items-center justify-center bg-background p-4">
+        <EmptyState title="Display not found" description="Check the link from your organization settings." />
+      </main>
+    );
+  if (isLoading) return <Loading className="min-h-svh bg-background" />;
 
   const terms = termsFor(data.organization.industry);
   const calling = data.services.flatMap((s) => s.nowServing.filter((t) => t.status === 'CALLED').map((t) => ({ ...t, service: s.name })));
+  const cols = data.services.length > 3 ? '2xl:grid-cols-4' : '2xl:grid-cols-3';
 
   return (
-    <ConfigProvider theme={getTheme('light')}>
-      <main id="main" style={{ minHeight: '100vh', background: BG, color: '#1F2937', padding: '24px max(16px, 2vw)', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <Flex justify="space-between" align="center" wrap gap={16}>
-          <Flex align="center" gap={16}>
-            <BrandMark size={40} showName={false} />
-            <div>
-              <Typography.Title level={2} style={{ margin: 0, color: '#111827' }}>
-                {data.organization.name}
-              </Typography.Title>
-              <Typography.Text style={{ color: '#5B6472', fontSize: 16 }}>Please wait for your number to be called</Typography.Text>
-            </div>
-          </Flex>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 44, fontWeight: 600, color: '#111827', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{now.format('h:mm')}<span style={{ fontSize: 20, color: '#5B6472', marginInlineStart: 6 }}>{now.format('A')}</span></div>
-            <Typography.Text style={{ color: '#5B6472' }}>{now.format('dddd, MMMM D')}</Typography.Text>
+    <main id="main" className="flex min-h-svh flex-col gap-6 bg-background px-4 py-6 text-foreground sm:px-[max(16px,2vw)]">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <BrandMark size={40} showName={false} />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{data.organization.name}</h1>
+            <p className="text-base text-muted-foreground">Please wait for your number to be called</p>
           </div>
-        </Flex>
+        </div>
+        <div className="text-right">
+          <div className="text-4xl leading-none font-semibold tabular-nums sm:text-5xl">
+            {now.format('h:mm')}
+            <span className="ml-1.5 text-xl text-muted-foreground">{now.format('A')}</span>
+          </div>
+          <div className="text-muted-foreground">{now.format('dddd, MMMM D')}</div>
+        </div>
+      </header>
 
-        {calling.length > 0 && (
-          <Flex gap={16} wrap style={{ background: `linear-gradient(90deg, ${brand.warning}22, transparent)`, border: `1px solid ${brand.warning}55`, borderRadius: 16, padding: '16px 24px' }}>
-            <Flex align="center" gap={8} style={{ color: CALLED, fontSize: 18, fontWeight: 500 }}>
-              <MegaphoneIcon /> Now calling
-            </Flex>
-            {calling.map((t) => (
-              <Flex key={t.id} align="center" gap={8} className={flash.has(t.id) ? 'qless-flash' : undefined} style={{ background: PANEL, borderRadius: 12, padding: '8px 16px' }}>
-                <TokenCode code={t.displayCode} size="lg" color={CALLED} />
-                <span style={{ fontSize: 18, color: '#374151' }}>→ {t.room ?? t.service}</span>
-              </Flex>
-            ))}
-          </Flex>
-        )}
+      {calling.length > 0 && (
+        <section aria-label="Now calling" className="flex flex-wrap items-center gap-4 rounded-xl bg-primary/10 px-6 py-4 ring-1 ring-primary/30">
+          <span className="flex items-center gap-2 text-lg font-medium text-primary">
+            <MegaphoneIcon aria-hidden /> Now calling
+          </span>
+          {calling.map((t) => (
+            <span key={t.id} className={cn('flex items-center gap-2 rounded-lg bg-card px-4 py-2 ring-1 ring-foreground/10', flash.has(t.id) && 'qless-flash')}>
+              <TokenCode code={t.displayCode} size="lg" />
+              <span className="text-lg">→ {t.room ?? t.service}</span>
+            </span>
+          ))}
+        </section>
+      )}
 
-        <Row gutter={[20, 20]} align="stretch">
-          {data.services.map((s) => (
-            <Col key={s.id} xs={24} md={12} xl={data.services.length > 4 ? 8 : 12} xxl={data.services.length > 3 ? 6 : 8}>
-              <div style={{ background: PANEL, border: `1px solid ${BORDER}`, borderRadius: 20, padding: 24, height: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <Flex justify="space-between" align="baseline">
-                  <Typography.Title level={3} style={{ margin: 0, color: '#111827' }}>
-                    {s.name}
-                  </Typography.Title>
-                  <Typography.Text style={{ color: '#5B6472', fontFamily: 'var(--ant-font-family-code)', fontSize: 16 }}>{s.prefix}</Typography.Text>
-                </Flex>
-                <div>
-                  <Typography.Text style={{ color: '#5B6472', fontSize: 12, letterSpacing: '0.08em' }}>NOW SERVING</Typography.Text>
-                  <Flex vertical gap={8} style={{ marginTop: 8 }}>
-                    {s.nowServing.length ? (
-                      s.nowServing.map((t) => (
-                        <Flex key={t.id} justify="space-between" align="center" className={flash.has(t.id) ? 'qless-flash' : undefined} style={{ background: '#F4F6FB', borderRadius: 12, padding: '10px 16px' }}>
-                          <TokenCode code={t.displayCode} size="lg" color={t.status === 'CALLED' ? CALLED : brand.primary} />
-                          <span style={{ color: '#374151', fontSize: 18 }}>{t.room ?? '—'}</span>
-                        </Flex>
-                      ))
-                    ) : (
-                      <Typography.Text style={{ color: '#5B6472', fontSize: 18 }}>—</Typography.Text>
-                    )}
-                  </Flex>
-                </div>
-                <div style={{ marginTop: 'auto' }}>
-                  <Typography.Text style={{ color: '#5B6472', fontSize: 12, letterSpacing: '0.08em' }}>NEXT</Typography.Text>
-                  <Flex gap={8} wrap style={{ marginTop: 8 }}>
-                    {s.upNext.slice(0, 4).map((t) => (
-                      <span key={t.id} style={{ fontFamily: 'var(--ant-font-family-code)', fontWeight: 600, fontSize: 18, color: '#1F2937', background: '#EEF2FF', borderRadius: 8, padding: '4px 10px' }}>
-                        {t.displayCode}
-                      </span>
-                    ))}
-                    {!s.upNext.length && <Typography.Text style={{ color: '#5B6472' }}>No one waiting</Typography.Text>}
-                  </Flex>
-                  <Typography.Text style={{ color: '#5B6472', display: 'block', marginTop: 12 }}>
-                    {s.waitingCount} waiting · approx. {formatMinutes(s.estimatedWaitMinutes)}
-                  </Typography.Text>
+      <div className={cn('grid gap-5 md:grid-cols-2', data.services.length > 4 ? 'xl:grid-cols-3' : 'xl:grid-cols-2', cols)}>
+        {data.services.map((s) => (
+          <Card key={s.id} className="h-full">
+            <CardHeader>
+              <CardTitle className="text-xl">
+                <h2>{s.name}</h2>
+              </CardTitle>
+              <CardAction>
+                <span className="text-base text-muted-foreground tabular-nums">{s.prefix}</span>
+              </CardAction>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-4">
+              <div>
+                <Label>NOW SERVING</Label>
+                <div className="mt-2 flex flex-col gap-2">
+                  {s.nowServing.length ? (
+                    s.nowServing.map((t) => (
+                      <div key={t.id} className={cn('flex items-center justify-between rounded-lg bg-muted px-4 py-2.5', flash.has(t.id) && 'qless-flash')}>
+                        <TokenCode code={t.displayCode} size="lg" />
+                        <span className="text-lg">{t.room ?? '—'}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <span className="text-lg text-muted-foreground">—</span>
+                  )}
                 </div>
               </div>
-            </Col>
-          ))}
-        </Row>
-        <Typography.Text style={{ color: '#5B6472', textAlign: 'center' }}>
-          Book online and track your place at qless · Ask the front desk if you need help, {terms.customers.toLowerCase()} with priority needs are served first.
-        </Typography.Text>
-      </main>
-    </ConfigProvider>
+              <div className="mt-auto">
+                <Label>NEXT</Label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {s.upNext.slice(0, 4).map((t) => (
+                    <span key={t.id} className="rounded-md bg-secondary px-2.5 py-1 text-lg font-semibold tabular-nums">
+                      {t.displayCode}
+                    </span>
+                  ))}
+                  {!s.upNext.length && <span className="text-muted-foreground">No one waiting</span>}
+                </div>
+                <p className="mt-3 text-muted-foreground">
+                  {s.waitingCount} waiting · approx. {formatMinutes(s.estimatedWaitMinutes)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <p className="text-center text-muted-foreground">
+        Book online and track your place at qless · Ask the front desk if you need help, {terms.customers.toLowerCase()} with priority needs are served first.
+      </p>
+    </main>
   );
 }

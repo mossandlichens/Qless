@@ -78,6 +78,8 @@ for (const theme of ['light', 'dark']) {
       // Submitting empty shows the errors inside the flyout.
       await flyout.getByRole('button', { name: 'Issue token' }).click();
       await expect(flyout.getByText('Enter a name')).toBeVisible();
+      // Check the resting state, not whatever the pointer is hovering.
+      await page.mouse.move(0, 0);
       await expectNoViolations(page, 'walk-in flyout with errors');
     });
 

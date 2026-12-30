@@ -4,11 +4,11 @@ Qless targets **WCAG 2.2 level AA**.
 
 | Requirement | How Qless meets it | Checked by |
 |---|---|---|
-| Text contrast ≥ 4.5:1 (1.4.3) | Theme text tokens are raised above AntD's defaults (descriptions 62% instead of 45%). Semantic colors have text-safe variants (`colorWarningText` …), and tags use an accessible `tones` palette. Dark mode has its own readable primary, link, tab and error colors. | axe `color-contrast` on every page, light and dark |
-| Non-text contrast ≥ 3:1 (1.4.11) | Input borders `#8C8C8C`, a 2px focus ring, and chart colors ≥ 4.5:1 on white (≥ 3:1 on dark cards) | Token values in `design-system/tokens.js` |
-| Visible focus (2.4.7, 2.4.11) | A 2px outline with a 2px offset on every interactive element, unlayered so AntD can't remove it | `accessibility-extra.spec.js` (focus ring) |
+| Text contrast ≥ 4.5:1 (1.4.3) | TaskFlow's tokens already darken `destructive`, `input` and `ring` for AA. Qless blue is `#2f54eb` with white text (5.9:1) in light and `#85a5ff` with dark text in dark; the primary button darkens on hover, and a select placeholder is a step lighter in dark. Badges use shadcn's variants. | axe `color-contrast` on every page, light and dark |
+| Non-text contrast ≥ 3:1 (1.4.11) | Field borders use TaskFlow's `input` token (`oklch(0.64 0 0)`), focus uses the `ring` token, chart bars use the primary blue | Token values in `Frontend/src/index.css` |
+| Visible focus (2.4.7, 2.4.11) | TaskFlow's focus on every control: a `ring`-coloured border with a 3px ring at 50% | `accessibility-extra.spec.js` (focus ring) |
 | Skip link (2.4.1) | "Skip to main content" is the first Tab stop and moves focus to `#main`. Pages have `header`, `nav`, `main` and `aside` landmarks. | `accessibility-extra.spec.js` (keyboard flow) |
-| Labels and errors (1.3.1, 3.3.1, 3.3.2, 4.1.3) | Every field has a visible label or an `aria-label`. AntD sets `aria-invalid` and `aria-describedby`. A failed submit focuses the first invalid field, and server errors use `role="alert"`. | axe `label`, and the "form errors are announced" test |
+| Labels and errors (1.3.1, 3.3.1, 3.3.2, 4.1.3) | Every field has a visible label or an `aria-label`. `FormField` sets `aria-invalid`, `aria-required` and `aria-describedby`. A failed submit focuses the first invalid field, and server errors use `role="alert"`. | axe `label`, and the "form errors are announced" test |
 | Target size (2.5.8, plus 44px on touch) | At least 24px everywhere. On touch screens (`pointer: coarse`), buttons, inputs, menu items, tabs and pagination are ≥ 44px. | axe `target-size`, and the 44px test on a phone viewport |
 | Text alternatives (1.1.1) | The chart has a caption plus a screen-reader-only data table with the same numbers. Decorative icons and avatars are hidden from assistive tech. | axe; code review |
 | Keyboard (2.1.1) | Clickable rows and cards expose a real link or button (the ticket code opens the details; the service name opens the queue). Dialogs trap focus and close with Escape. | Keyboard-only flow test |

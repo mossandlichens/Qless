@@ -1,143 +1,111 @@
 # Qless Design System
 
-The Qless UI is built on **Ant Design v6** with a thin layer of product tokens, shared components and conventions. The goal is that any new screen looks like it was always part of the product, for any industry, in light or dark mode.
+Qless is built on the team's **[Shared Design System](shared-design/DESIGN.md)**, and its source is **TaskFlow** ([mossandlichens/taskflow-spa](https://github.com/mossandlichens/taskflow-spa), live at https://mossandlichens.github.io/taskflow-spa/). Every component is TaskFlow's own shadcn/ui component (style base-nova) on Base UI, styled with Tailwind CSS and TaskFlow's tokens. **The one difference is colour: Qless's primary is blue.**
 
-Everything lives in `Frontend/src/design-system/` and is imported from one place:
+This file covers what is specific to Qless: the product components, words and patterns built on top of the shared kit. Readable version of the shared system: https://claude.ai/artifact/4zUvciXm9VzMEwfAUf1rQ3 (private until shared).
 
 ```js
-import { PageHeader, StatCard, StatusTag, TokenCode, useTerms, brand } from '../../design-system';
+import { Button } from '@/components/ui/button';                 // shared kit (TaskFlow)
+import { PageHeader, StatusTag, TokenCode, useTerms } from '../../design-system'; // Qless
 ```
-
-Qless follows the team's **[Shared Design System](shared-design/DESIGN.md)**, whose source is the **TaskFlow design system** (shadcn/ui base-nova). Every component looks and behaves as it does in TaskFlow; Qless changes only colours (blue primary and focus ring, the `#F4F6FB` page ground, status tones). AntD is themed to match shadcn in `design-system/theme.js`, and `index.css` finishes what tokens can't reach.
-
-| Component | Shared (TaskFlow) look in Qless |
-|---|---|
-| Button | `type="primary"` = shadcn default (one per view); default AntD button = shadcn outline (light border, grey hover, text keeps its colour); `type="text"` = ghost; `danger` = destructive red tint, never solid red |
-| Field | 32px, `radius-lg`, grey `input` border, no hover change; focus = blue border + 3px blue ring at 50% |
-| Card | Hairline ring, no header bar or divider, title 16/500 in the card padding (16px) |
-| Dialog / Drawer | Hairline ring, blurred 10% overlay, footer on a muted band with a top line; confirm dialogs have no icon; close button top right |
-| Menu / Select list | 4px padding, hairline + shadow-md, items `radius-md`, grey on hover, check on the chosen option |
-| Badge / Tag | Pill, 20px, 12/500, no outline; Qless tones keep their tinted colours |
-| Tooltip / Toast | Near-black tooltip 12px; toasts are white cards with a hairline, 13px medium text |
-| Alert | White card with a hairline; the coloured icon carries the tone |
-| Empty state | Dashed box with muted text |
-
-This file covers what is specific to Qless.
-
-The same system is also published as a Claude Design System for reuse in future work: https://claude.ai/artifact/DyDdgBLv8Z9ryY9n1LvCFB (private to the owner until shared).
 
 ---
 
 ## 0. Principles
 
 1. **Understandable at a glance.** A first-time user should know what to do within 5 seconds. Lead with one sentence or number, not a wall of widgets.
-2. **Calm under pressure.** Queues are stressful. Use generous spacing, one primary action per area, and plain words ("Waiting now", not "Queue depth").
-3. **Status at a glance.** Every token state has one color and one line icon, used the same way everywhere.
-4. **Live by default.** Data updates in real time. Show the Live indicator once (in the header) and never ask users to refresh.
+2. **Calm under pressure.** Queues are stressful. Use one primary action per area and plain words ("Waiting now", not "Queue depth").
+3. **Grey, with one colour.** Like TaskFlow, screens are neutral. Blue marks the main action, token codes and the "Called" state; red only means missed, priority, very busy or delete.
+4. **Live by default.** Data updates in real time. The header shows "Live updates on" once; nobody ever needs to refresh.
 5. **Industry-neutral.** Never hard-code "patient" or "doctor". Use `useTerms()` so the same screen fits any business.
-6. **Light first.** The app always starts in light mode. Dark mode is an opt-in preference.
-
----
 
 ## Accessibility (WCAG 2.2 AA)
 
 Every rule below is enforced in code and covered by tests. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
-- **Contrast:** text ≥ 4.5:1; controls, focus rings and chart colors ≥ 3:1, in both themes. Use `semanticText` (or AntD `color*Text` tokens) for words, and fills only for icons and borders. Tags always go through `ToneTag` (`tones` palette), never AntD preset colors, which fall below 4.5:1.
-- **Focus:** a 2px `focusRing` outline with a 2px offset. Never set `outline: none`.
-- **Landmarks:** a skip link to `#main` comes first. Use `header`, `nav aria-label="Main"`, `main`, `aside`.
-- **Fields:** every input has a visible label or an `aria-label`. Errors are linked through `aria-describedby`, and a failed submit focuses the first error.
-- **Targets:** ≥ 24px always, and ≥ 44px under `pointer: coarse`.
+- **Contrast:** text ≥ 4.5:1; controls, focus rings and chart colours ≥ 3:1, in both themes. Two colour-only adjustments keep Qless blue at AA: the primary button darkens on hover (TaskFlow lightens its near-black one), and a select's placeholder is a step lighter in dark.
+- **Focus:** TaskFlow's ring: a ring-coloured border with a 3px ring at 50%. Never remove it.
+- **Landmarks:** a skip link to `#main` comes first. `header`, `nav aria-label="Main"`, `main`.
+- **Fields:** use `FormField` (label, red required mark, help, error, all wired with `aria-describedby`); a failed submit focuses the first error (`useForm`).
+- **Targets:** ≥ 24px always, and ≥ 44px under `pointer: coarse` (desktop sizes stay TaskFlow's).
 - **Charts:** wrap in `figure` with a caption, mark the drawing `aria-hidden`, and add a `.qless-sr-only` data table.
-- **Keyboard:** anything clickable must be a real `button` or `Link`. For clickable rows and cards, expose a link or button inside them.
-- **Layout:** no sideways scroll at 320px; text survives 1.4.12 spacing.
-- **Motion:** honor `prefers-reduced-motion`.
+- **Keyboard:** anything clickable is a real `button` or link. For clickable rows and cards, put the link on the title.
+- **Layout:** no sideways scroll at 320px; text survives 1.4.12 spacing. Honour `prefers-reduced-motion`.
+
+---
 
 ## 1. Foundations
 
-### Logo
-<img src="docs/brand/qless-mark.svg" alt="Qless mark" width="48">
-
-The mark is a **Q whose tail is a line of people leaving the queue**: three dots that shrink and fade. It sits on a rounded square (radius 9 on 32) with a blue gradient from `#3D63F5` to `brand.primaryDark` (`#1D39C4`).
-
-| Asset | File | Use |
-|---|---|---|
-| Mark (SVG) | `docs/brand/qless-mark.svg` · `Frontend/public/favicon.svg` | Favicon, app icon, anywhere square |
-| In-app | `BrandMark` component (`size`, `showName`, `inverted`: white tile + blue Q for blue grounds) | Sidebar, header, sign-in, display board |
-| Logo + wordmark | `docs/brand/qless-logo.png` (light) · `qless-logo-dark.png` (dark) | README, slides, documents |
-| Touch icon | `Frontend/public/apple-touch-icon.png` (180px, square) | iOS home screen |
-
-The wordmark is "Qless" in Geist 600. Keep the mark at least 16px, with clear space of a quarter of its size, and don't recolor or rotate it.
+### Where things live
+| Path | What |
+|---|---|
+| `Frontend/src/components/ui/` | The shared kit: TaskFlow's shadcn components plus 13 from the same registry. Don't edit; copy updates from `shared-design/` |
+| `Frontend/src/components/` | `theme-menu.jsx` (TaskFlow's), `confirm.jsx` (`useConfirm`), `form-field.jsx` (`FormField`) |
+| `Frontend/src/lib/` | `utils.ts` (`cn`), `form.js` (`useForm` with zod) |
+| `Frontend/src/index.css` | TaskFlow's `index.css` (Tailwind, tokens, base), primary changed to blue, plus a few Qless helpers |
+| `Frontend/src/design-system/` | Qless product components, tokens, icons and words |
 
 ### Stack rules
 | Concern | Use | Don't |
 |---|---|---|
-| Components | AntD (`Card`, `Table`, `Form`, `Drawer`, `Modal`…) | Hand-rolled buttons, inputs, modals |
-| Color | `theme.useToken()` (`token.colorPrimary`, `token.colorSuccessBg`…) or `tokens.js` | Hex values or Tailwind color classes in feature code |
-| Icons | Lucide, through `design-system/icons.jsx` (`<ClockIcon />`): 1em, 2px stroke, 16px in buttons, menus and fields | `@ant-design/icons` or `lucide-react` imported directly, filled icons, emoji |
-| Layout | AntD `Row/Col/Flex`, or Tailwind layout utilities (`flex`, `gap-*`, `grid`) | Tailwind preflight (disabled) or Tailwind for color |
+| Components | `@/components/ui/*` | Hand-rolled buttons, inputs, dialogs, or another UI library |
+| Colour | Token classes: `bg-primary`, `text-muted-foreground`, `bg-muted`, `border`, `text-destructive` | Hex values or Tailwind palette colours (`text-blue-600`) in feature code |
+| Icons | Lucide via `design-system/icons.jsx` (`<ClockIcon aria-hidden />`), 16px in controls | Filled icons, emoji |
+| Layout | Tailwind `flex`, `grid`, `gap-2/3/4`, `p-4` | Inline styles for spacing or colour |
+| Feedback | `toast` from `sonner`; `useConfirm()` for anything destructive | `alert()`, custom popups |
 | Server state | TanStack Query | Copying API data into Redux |
-| Client state | Redux Toolkit (`auth`, `ui`) | Component-local state for global prefs |
+| Client state | Redux Toolkit (`auth`, `ui`: theme and live status) | Component state for global prefs |
 
-CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind utilities can adjust layout without fighting AntD.
-
-### Tokens (`tokens.js` → `theme.js`)
-| Token | Value | Use |
+### Colour
+| Token | Light | Dark |
 |---|---|---|
-| `brand.primary` | `#2F54EB` | Primary actions, links, focus, selected nav |
-| `brand.accent` | `#006D75` | Live/streaming highlights, secondary chart series (6.1:1) |
-| `brand.success / warning / error / info` | `#237804` / `#AD6800` / `#CF1322` / `#0958D9` | Fills and icons; use `semanticText` for words |
-| `radius.sm / md / lg / xl / pill` | 6 / 8 / 10 / 14 / 26 | Keyboard hints / menu items, tooltips / buttons, fields / cards, dialogs / badges |
-| `space(n)` | n × 4px | All spacing |
-| `shadow.md / lg` | shadcn scale | Menus / dialogs and drawers only |
-| `layout.siderWidth` | 248 | Sidebar |
-| `layout.headerHeight` | 64 | Top bar |
-| `layout.pagePadding` | 24 (16 on phones) | Content padding |
-| `layout.contentMaxWidth` | 1440 | Max content width |
-| `font.family` | Geist (self-hosted, `src/assets/fonts`) | All UI text |
-| `font.mono` | Geist 600, tabular digits | Ticket codes (`TokenCode`) |
+| `--primary` | `#2f54eb` with white text (5.9:1) | `#85a5ff` with dark text (7.6:1), like TaskFlow's light primary in dark |
+| Everything else | TaskFlow's neutral tokens, unchanged | TaskFlow's |
 
-`getTheme(mode)` returns the AntD `ConfigProvider` theme for `light` or `dark`. It sets the global tokens and the component tokens for Layout, Menu, Card, Table, Button, Tag and Segmented. Dark mode switches AntD's algorithm. Because components read colors via tokens, they need no changes.
+The theme is Light, Dark or System (the default), chosen from TaskFlow's outline sun/moon button at the top right. The choice is saved in this browser; `?theme=dark` sets it from a link.
 
-### Typography
-- Page title: 24/32, weight 500 (inside `PageHeader`)
-- Card and dialog titles: 16, weight 500
-- Body and labels: 14 (labels and buttons 500); badges and hints 12
-- Weights are 400 and 500; 600 only for the app name, stat values and ticket codes
-- Ticket codes: always `<TokenCode>`, sizes `sm 15 / md 20 / lg 40 / xl 72`
+### Logo
+<img src="docs/brand/qless-mark.svg" alt="Qless mark" width="48">
 
-### Spacing
-A 4px base: 4, 8, 12, 16, 24 and 32. Use 8px between controls, 16px grid gutters (`<Row gutter={[16, 16]}>`) and card padding, 24px around the page and between sections, and 12px inside compact rows.
+The mark is a **Q whose tail is a line of people leaving the queue**: three dots that shrink and fade, on a rounded square with a blue gradient from `#3D63F5` to `#1D39C4`. In the app, `BrandMark` shows it beside "Qless" written as TaskFlow writes its name (18px, weight 600, tight tracking).
+
+| Asset | File | Use |
+|---|---|---|
+| Mark (SVG) | `docs/brand/qless-mark.svg` · `Frontend/public/favicon.svg` | Favicon, app icon |
+| In-app | `BrandMark` (`size`, `showName`, `inverted` for blue grounds) | Header, sign-in, display board |
+| Logo + wordmark | `docs/brand/qless-logo.png` · `qless-logo-dark.png` | README, slides, documents |
+| Touch icon | `Frontend/public/apple-touch-icon.png` | iOS home screen |
+
+### Type and space
+TaskFlow's: Geist, 14px body, 500 for titles, labels and buttons. Page titles are 18/500 (`PageHeader`), card titles 16/500 (14/500 in small cards), big dashboard numbers `text-3xl font-semibold tabular-nums`. Page padding `p-4`, `gap-4` between cards, `gap-2` between controls.
 
 ---
 
 ## 2. Semantic mappings
 
-### Token status (one color + one icon, everywhere)
-| Status | Tag color | Icon | Meaning |
+### Token status (one badge and one icon, everywhere)
+| Status | Badge | Icon | Meaning |
 |---|---|---|---|
-| `WAITING` | blue | Clock | In the queue |
-| `CALLED` | gold | Megaphone | Asked to proceed |
-| `SERVING` | purple | RefreshCw | Being served now |
-| `COMPLETED` | green | CircleCheck | Visit finished |
-| `CANCELLED` | neutral | Ban | No longer needed |
-| `NO_SHOW` | red | CircleAlert | Didn't respond when called |
-| `TRANSFERRED` | cyan | ArrowLeftRight | Referred to another service |
+| `WAITING` | secondary | Clock | In the queue |
+| `CALLED` | default (blue) | Megaphone | Asked to proceed |
+| `SERVING` | outline | RefreshCw | Being served now |
+| `COMPLETED` | secondary | CircleCheck | Visit finished |
+| `CANCELLED` | outline | Ban | No longer needed |
+| `NO_SHOW` | destructive | CircleAlert | Didn't respond when called |
+| `TRANSFERRED` | outline | ArrowLeftRight | Referred to another service |
 
-Render with `<StatusTag status={token.status} />`. Never build a status tag by hand.
-
-Other tags: `<SourceTag source>` (Online / Walk-in / Referral), `<PriorityTag priority>`, and `<RoleTag role title?>`.
+Render with `<StatusTag status={token.status} />`; never build a status badge by hand. Others: `<SourceTag>` (outline), `<PriorityTag>` (destructive with a flag), `<RoleTag>` (Administrator is default, others secondary), `<LoadTag>` (Calm secondary, Busy outline, Very busy destructive).
 
 ### Roles
-| Role | Label | Color | Home |
-|---|---|---|---|
-| `ADMIN` | Administrator | magenta | `/app/overview` |
-| `RECEPTIONIST` | Front desk | blue | `/app/front-desk` |
-| `PROVIDER` | industry term or job title | green | `/app/my-queue` |
-| `CUSTOMER` | Customer | default | `/app/book` |
+| Role | Label | Home |
+|---|---|---|
+| `ADMIN` | Administrator | `/app/overview` |
+| `RECEPTIONIST` | Front desk | `/app/front-desk` |
+| `PROVIDER` | industry term or job title | `/app/my-queue` |
+| `CUSTOMER` | Customer | `/app/book` |
 
 ### Industry terminology (`terminology.js`)
-Qless serves any queue-based business, so **never hard-code “patient”, “doctor” or “department”**. Use `const terms = useTerms()` (staff) or `termsFor(industry)` (anywhere else):
+Qless serves any queue-based business, so **never hard-code "patient", "doctor" or "department"**. Use `const terms = useTerms()` (staff) or `termsFor(industry)` (anywhere else):
 
 | key | Healthcare | Salon | Service centre | Bank | Public office |
 |---|---|---|---|---|---|
@@ -147,61 +115,52 @@ Qless serves any queue-based business, so **never hard-code “patient”, “do
 | `room` | Room | Chair | Bench | Window | Counter |
 | `visit` | Consultation | Appointment | Job | Transaction | Request |
 
-Each key also has a plural (`customers`, `providers`, `services`). To add an industry, add an entry to `INDUSTRIES` (and the Prisma `Industry` enum). Every screen picks it up.
+Each key also has a plural. To add an industry, add an entry to `INDUSTRIES` (and the Prisma `Industry` enum).
 
 ---
 
 ## 3. Components
 
-| Component | Purpose | Key props |
+| Component | Built from | Purpose |
 |---|---|---|
-| `PageHeader` | Every page's title block | `icon`, `title`, `subtitle`, `extra` (actions) |
-| `StatCard` | KPI tile | `title`, `value`, `suffix`, `icon`, `tone` (primary/success/warning/error/info), `footer`, `loading` |
-| `StatusTag`, `SourceTag`, `PriorityTag`, `RoleTag` | Semantic tags | see above |
-| `TokenCode` | Ticket number | `code`, `size`, `color` |
-| `LiveBadge` | Pulsing “Live” indicator | `text` |
-| `UserAvatar` | Initials avatar with a stable color | `name`, `size` |
-| `PersonCell` | Avatar + name + subtitle | `name`, `subtitle`, `size` |
-| `EmptyState` | Empty data with a next step | `title`, `description`, `action` |
-| `HowItWorks` | Dismissible 3-step guide at the top of a page for first-time users | `id` (remembers dismissal), `steps: [{ title, text }]` |
-| `queueLoad(minutes)` | Turns an estimated wait into Calm / Busy / Very busy with a tag color | returns `{ level, label, color }` |
-| `BrandMark` | Logo | `size`, `showName`, `inverted` |
-| `formatMinutes`, `timeAgo`, `formatTime` | Consistent formatting | — |
+| `PageHeader` | — | Page title, subtitle, actions on the right |
+| `StatCard` | Card (sm) | KPI tile: label, number, one footnote (`footerTone="error"` turns it red) |
+| `SectionTabs` | Tabs | Switch views inside a page |
+| `HowItWorks` | Card (sm) | Dismissible 3-step guide for first-time users |
+| `StatusTag`, `SourceTag`, `PriorityTag`, `RoleTag`, `LoadTag`, `ToneTag` | Badge (+ Tooltip) | Semantic badges |
+| `TokenCode` | — | Ticket number, semibold tabular digits in primary (`muted` for black) |
+| `LiveBadge` | — | Pulsing "Live updates on" |
+| `UserAvatar`, `PersonCell` | Avatar | Initials on a stable colour; avatar + name + subtitle |
+| `EmptyState` | Empty | Dashed box saying what will appear and what to do |
+| `Loading` | Spinner | Full-area loading |
+| `BrandMark` | — | Logo |
+| `FormField` + `useForm` | Field | Labelled field with required mark, help and error; zod validation |
+| `useConfirm()` | AlertDialog | `await confirm({ title, description, confirmLabel, destructive })` |
+| `ThemeMenu` | DropdownMenu + Tooltip | TaskFlow's Light / Dark / System button |
 
-Feature-level building blocks you can reuse:
-- `features/queues/TokenActions`: the correct actions for a token, given its status and the viewer's role
-- `features/queues/TokenDrawer`: full token details with a timeline
-- `features/queues/TransferModal`: refer a customer to another service
-- `features/frontdesk/ServiceQueueCard`: compact live queue card
-- `features/frontdesk/TicketModal`: printable ticket
+Feature building blocks: `features/queues/TokenActions` (the right actions for a token and role), `TokenDrawer` (details in a Sheet), `TransferModal` (Dialog), `features/frontdesk/ServiceQueueCard`, `TicketModal` (printable ticket Dialog).
 
 ---
 
 ## 4. Patterns
 
-**Page anatomy.** `PageHeader` (big title + one-line plain subtitle, actions on the right, no icon tile), then an optional `HowItWorks` guide, then a row of up to **four** `StatCard`s, then content cards. A stat card is a label, one number (or a short word) and at most one footnote; color the footnote with `footerTone` when it says good or bad. Use one primary button per section. If a page needs more than three numbers, it is two pages.
+**Layout.** TaskFlow's header (`border-b px-4 py-3`): the app name on the left; live status, the bell, the theme button and the account menu on the right, all outline or ghost icon buttons. A side navigation sits under it on desktop (items 32px, `rounded-md`, `bg-muted font-medium` when active); below 1024px it opens as a Sheet from an outline menu button. Content has `p-4`.
 
-**Dashboards.** Open with a single status `Alert` that answers "is anything wrong?" (success when all is calm). Follow it with three numbers, then lists sorted by what needs attention first (e.g. busiest queue first, with `queueLoad` tags). Use one simple chart at most, below the fold, titled in plain words.
+**Page anatomy.** `PageHeader`, an optional `HowItWorks`, up to four `StatCard`s, then cards. One primary button per section.
 
-**Navigation.** One flat sidebar list: daily screens, a divider, then setup (admins only). Keep it to the screens each role uses daily (customers 2, providers 1, front desk 3, admins ≤ 7). The sidebar footer holds the Light/Dark switch and the account button (profile, notifications, sign out). A slim top bar on desktop holds live status and the notification bell, top right where people look for them. Switching views inside a page uses `SectionTabs` (the same pill control as filters), and on/off settings in tables use a `Switch` column, never a one-item menu.
+**Tables.** A shadcn Table inside a Card, filters above (Tabs or Select plus a search Input with a search icon). Low-priority columns get `hidden md:table-cell`. Row actions on the right: one outline button plus a ghost "More actions" dropdown.
 
-**Tables.** Wrap them in `Card styles={{ body: { padding: 0 } }}`, with a filter bar on top (`Input` search + `Select`/`Segmented`). Clicking a row opens a `Drawer` with details. Put row actions right-aligned: one visible button plus an `EllipsisVerticalIcon` dropdown. Always set `scroll={{ x: 'max-content' }}` and `responsive` breakpoints on lower-priority columns.
+**Forms.** `FormField` for every field; required fields show the red asterisk, optional ones nothing. Create and edit happen in a right-side Sheet with Cancel (outline) and Save (default) in the footer.
 
-**Forms.** Use `layout="vertical"`. Required fields show the red asterisk (set globally in `ConfigProvider`); optional fields get no marker. Put a line-icon `prefix` on identity fields. Validate on the client with the same rules as the server (see `passwordRules`). Create and edit happen in a `Drawer` with Cancel/Save in the footer.
+**Destructive actions.** `useConfirm()` with `destructive: true`. The title names the item, the description says what happens, and the button repeats the verb ("Cancel token", "Disable"). Prefer deactivating over deleting.
 
-**Destructive actions.** Confirm with `modal.confirm` (or `Popconfirm` for inline actions). The dialog names the item and the consequence (no icon), Cancel is an outline button, and the confirm button is `danger` (a red tint) and repeats the verb. Prefer deactivating over deleting.
+**Feedback.** `toast.success/error` (Sonner) for command results. Live events arrive as toasts too; "It's your turn" stays until dismissed. Skeletons while loading; `EmptyState` when there's nothing.
 
-**Feedback.** Use `message.success/error` for command results, and `notification` for real-time events (`TOKEN_CALLED` stays until dismissed). Use skeletons while loading. `EmptyState` always says what will appear or what to do next.
+**Notifications.** Customers hear about their own tokens. Staff get alerts that need action: providers when a priority or referred person joins their queue, the front desk when someone misses their turn.
 
-**Notifications.** Customers hear about their own tokens. Staff get a few alerts that need action: providers when a priority or referred person joins their queue, the front desk when someone misses their turn.
+**Real time.** SSE events invalidate TanStack Query keys (`queue`, `tokens`, `analytics`, `notifications`). Polling is only a slow safety net.
 
-**Real time.** The top bar shows one `<LiveBadge />`; don't repeat it on every page. SSE events invalidate TanStack Query keys (`queue`, `tokens`, `analytics`, `notifications`). Polling is only a slow safety net, and users never need to refresh.
-
-**Navigation & access.** `app/navigation.jsx` is the single source for sidebar items, route guards and role home pages. Add a page there, then add a `PAGES` entry in `App.jsx`. Backend routes enforce the same roles with `authorize()`.
-
-**Responsive.** At `lg` and up, the sidebar is always shown. Below `lg`, a slim top bar (menu, logo, bell, avatar) opens it as a drawer. Grids collapse via `Col` breakpoints, and the page has no horizontal scroll at 375px.
-
-**Accessibility.** Icon-only buttons need an `aria-label` or a `Tooltip`. Interactive non-buttons get `role="button"`, `tabIndex` and Enter handling. Status is never conveyed by color alone: every tag pairs an icon with a label.
+**Navigation & access.** `app/navigation.jsx` is the single source for nav items, route guards and role home pages. Backend routes enforce the same roles with `authorize()`.
 
 ---
 
@@ -209,19 +168,19 @@ Feature-level building blocks you can reuse:
 
 | Do | Don't |
 |---|---|
-| Use one primary button per card or section | Put two primary buttons side by side |
-| Confirm destructive actions with a modal that names the item | Cancel or disable on a single click |
-| Use AntD components and theme tokens for color | Use Tailwind color classes or raw hex in feature code |
-| Show skeletons while loading, and an `EmptyState` with a next step | Leave a blank area or a bare "No data" |
-| Write labels a newcomer understands ("Find a token", "Waiting now") | Use internal jargon ("Overview KPIs", "Queue depth", "SLA") |
-| Pair every icon-only button with a tooltip or `aria-label` | Rely on color alone to convey status |
+| Use the shared components as they are | Restyle them per page or add another UI library |
+| Change only colour tokens | Change sizes, corners, shadows or type |
+| One primary button per section | Two primary buttons side by side |
+| Confirm destructive actions with `useConfirm` | Cancel or disable on a single click |
+| Write labels a newcomer understands | Use jargon ("Overview KPIs", "SLA") |
+| Pair icon-only buttons with a tooltip or `aria-label` | Rely on colour alone |
 
-## 6. Adding a new screen (checklist)
-1. Add a nav entry (key, path, label fn, line icon, roles) in `app/navigation.jsx`.
-2. Add the page to `PAGES` in `App.jsx` (it's lazy-loaded automatically).
-3. Start with `<PageHeader icon title subtitle extra />`.
-4. Read labels with `useTerms()`; read colors with `theme.useToken()`.
-5. Fetch with TanStack Query under a key that the live updates already invalidate.
-6. Handle loading (Skeleton), empty (`EmptyState`) and error (`message.error`) states.
-7. Check it at 375px wide. Could a first-time user act within 5 seconds?
-8. Add a Playwright test for the main action (`Frontend/e2e`).
+## 6. Adding a new screen
+
+1. Add a nav entry in `app/navigation.jsx` and the page to `PAGES` in `App.jsx`.
+2. Start with `<PageHeader title subtitle extra />`; build the rest from `@/components/ui`.
+3. Read labels with `useTerms()`; use token classes for colour.
+4. Fetch with TanStack Query under a key the live updates already invalidate.
+5. Handle loading (Skeleton), empty (`EmptyState`) and error (`toast.error`).
+6. Check it next to TaskFlow, in light and dark, at 320px wide, and with the keyboard only.
+7. Add a Playwright test for the main action (`Frontend/e2e`).

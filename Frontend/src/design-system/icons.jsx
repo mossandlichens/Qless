@@ -28,6 +28,7 @@ import {
   Globe,
   House,
   IdCard,
+  Info,
   Landmark,
   LayoutGrid,
   Lightbulb,
@@ -108,6 +109,7 @@ export const FlagIcon = icon(Flag);
 export const GlobeIcon = icon(Globe);
 export const HouseIcon = icon(House);
 export const IdCardIcon = icon(IdCard);
+export const InfoIcon = icon(Info);
 export const LandmarkIcon = icon(Landmark);
 export const LayoutGridIcon = icon(LayoutGrid);
 export const LightbulbIcon = icon(Lightbulb);

@@ -1,97 +1,46 @@
 import { useEffect, useState } from 'react';
-import { Flex } from 'antd';
+import { cn } from '@/lib/utils';
 import { BellIcon, ChevronLeftIcon, ChevronRightIcon, CircleCheckBigIcon, MegaphoneIcon, TriangleAlertIcon } from '../design-system/icons';
-import { brand } from '../design-system';
 
-// Small product mockups drawn with the app's own shapes. Decorative: the slide text carries the meaning.
-const card = {
-  background: '#fff',
-  color: '#141A26',
-  borderRadius: 14,
-  boxShadow: '0 18px 40px rgba(10, 20, 70, 0.28)',
-};
-const muted = { color: '#5B6472', fontSize: 12 };
-const code = {
-  fontWeight: 600,
-  fontVariantNumeric: 'tabular-nums',
-  color: brand.primary,
-};
+// Small product mockups drawn with the app's own shapes (shadcn card, badge, button).
+// They sit on the blue panel in both themes, so they use fixed light colours.
+// Decorative: the slide text carries the meaning.
+const card = 'rounded-xl bg-white text-neutral-950 shadow-lg ring-1 ring-black/10';
+const muted = 'text-xs text-neutral-600';
+const code = 'font-semibold tabular-nums text-[#2f54eb]'; // the showcase cards are always white
 
-function Chip({ icon, children, style }) {
+function Chip({ icon, children, className }) {
   return (
-    <Flex
-      align="center"
-      gap={6}
-      style={{
-        ...card,
-        position: 'absolute',
-        padding: '8px 12px',
-        fontSize: 12,
-        fontWeight: 500,
-        borderRadius: 999,
-        ...style,
-      }}
-    >
+    <div className={cn(card, 'absolute flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium', className)}>
       {icon}
       {children}
-    </Flex>
+    </div>
   );
 }
 
 function TicketMockup() {
   return (
-    <div style={{ position: 'relative', width: 300 }}>
-      <div style={{ ...card, padding: '18px 20px', textAlign: 'center' }}>
-        <div style={muted}>Luxe &amp; Co. Hair Studio</div>
-        <div style={{ fontWeight: 500, fontSize: 14 }}>Beard Grooming</div>
-        <div
-          style={{
-            ...code,
-            fontSize: 40,
-            lineHeight: 1.2,
-            margin: '6px 0 12px',
-          }}
-        >
-          BG-021
-        </div>
-        <Flex gap={8}>
+    <div className="relative w-72">
+      <div className={cn(card, 'px-5 py-4 text-center')}>
+        <div className={muted}>Luxe &amp; Co. Hair Studio</div>
+        <div className="font-medium">Beard Grooming</div>
+        <div className={cn(code, 'my-2 text-4xl')}>BG-021</div>
+        <div className="flex gap-2">
           {[
             ['Your position', '#3'],
             ['Est. wait', '12 min'],
           ].map(([label, value]) => (
-            <div
-              key={label}
-              style={{
-                flex: 1,
-                background: '#F4F6FB',
-                borderRadius: 10,
-                padding: '8px 0',
-              }}
-            >
-              <div style={muted}>{label}</div>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>{value}</div>
+            <div key={label} className="flex-1 rounded-lg bg-neutral-100 py-2">
+              <div className={muted}>{label}</div>
+              <div className="font-semibold">{value}</div>
             </div>
           ))}
-        </Flex>
-        <div
-          style={{
-            height: 6,
-            background: '#EAEDF3',
-            borderRadius: 3,
-            marginTop: 14,
-          }}
-        >
-          <div
-            style={{
-              width: '66%',
-              height: '100%',
-              background: brand.primary,
-              borderRadius: 3,
-            }}
-          />
+        </div>
+        <div className="mt-3 h-1.5 rounded-full bg-neutral-200">
+          <div className="h-full w-2/3 rounded-full bg-[#2f54eb]" />
         </div>
       </div>
-      <Chip icon={<BellIcon style={{ color: brand.primary }} />} style={{ top: -16, right: -28 }}>
+      <Chip icon={<BellIcon className="text-[#2f54eb]" />} className="-top-4 -right-7">
         You're almost up
       </Chip>
     </div>
@@ -104,37 +53,26 @@ function QueueMockup() {
     ['Laboratory', 2, 'LB-031', 'Lab 1'],
   ];
   return (
-    <div style={{ position: 'relative', width: 340 }}>
-      <Flex gap={8}>
+    <div className="relative w-80">
+      <div className="flex gap-2">
         {queues.map(([name, waiting, now, room]) => (
-          <div key={name} style={{ ...card, flex: 1, padding: '14px 14px 12px' }}>
-            <div style={{ fontWeight: 500, fontSize: 12, color: brand.primary }}>{name}</div>
-            <Flex align="baseline" gap={4} style={{ margin: '4px 0 8px' }}>
-              <span style={{ fontSize: 26, fontWeight: 600 }}>{waiting}</span>
-              <span style={muted}>waiting</span>
-            </Flex>
-            <div style={muted}>Now serving</div>
-            <div style={{ fontSize: 12 }}>
-              <span style={code}>{now}</span> · {room}
+          <div key={name} className={cn(card, 'flex-1 p-3')}>
+            <div className="text-xs font-medium">{name}</div>
+            <div className="my-1 flex items-baseline gap-1">
+              <span className="text-2xl font-semibold">{waiting}</span>
+              <span className={muted}>waiting</span>
             </div>
-            <Flex
-              align="center"
-              justify="center"
-              gap={6}
-              style={{
-                marginTop: 10,
-                border: '1px solid #8C8C8C',
-                borderRadius: 8,
-                padding: '5px 0',
-                fontSize: 12,
-              }}
-            >
+            <div className={muted}>Now serving</div>
+            <div className="text-xs">
+              <span className={code}>{now}</span> · {room}
+            </div>
+            <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 py-1 text-xs font-medium">
               <MegaphoneIcon /> Call next
-            </Flex>
+            </div>
           </div>
         ))}
-      </Flex>
-      <Chip icon={<CircleCheckBigIcon style={{ color: '#389E0D' }} />} style={{ bottom: -18, right: -24 }}>
+      </div>
+      <Chip icon={<CircleCheckBigIcon className="text-green-700" />} className="-right-6 -bottom-5">
         Token GM-022 issued
       </Chip>
     </div>
@@ -143,57 +81,30 @@ function QueueMockup() {
 
 function DashboardMockup() {
   const stats = [
-    ['Waiting', 8, '#0958D9', '#E6F4FF'],
-    ['Serving', 3, '#AD6800', '#FFF7E6'],
-    ['Finished', 23, '#389E0D', '#F6FFED'],
+    ['Waiting', 8],
+    ['Serving', 3],
+    ['Finished', 23],
   ];
   const bars = [40, 70, 55, 90, 62, 35];
   return (
-    <div style={{ position: 'relative', width: 330 }}>
-      <div style={{ ...card, padding: 16 }}>
-        <Flex gap={8}>
-          {stats.map(([label, value, color, bg]) => (
-            <div
-              key={label}
-              style={{
-                flex: 1,
-                border: '1px solid #EAEDF3',
-                borderRadius: 10,
-                padding: '8px 10px',
-              }}
-            >
-              <Flex justify="space-between" align="center">
-                <span style={muted}>{label}</span>
-                <span
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: 4,
-                    background: bg,
-                    boxShadow: `inset 0 0 0 2px ${color}`,
-                  }}
-                />
-              </Flex>
-              <div style={{ fontWeight: 600, fontSize: 20 }}>{value}</div>
+    <div className="relative w-80">
+      <div className={cn(card, 'p-4')}>
+        <div className="flex gap-2">
+          {stats.map(([label, value]) => (
+            <div key={label} className="flex-1 rounded-lg px-2.5 py-2 ring-1 ring-black/10">
+              <div className={muted}>{label}</div>
+              <div className="text-xl font-semibold">{value}</div>
             </div>
           ))}
-        </Flex>
-        <div style={{ ...muted, margin: '12px 0 6px' }}>Arrivals today</div>
-        <Flex align="flex-end" gap={8} style={{ height: 70, borderBottom: '1px solid #EAEDF3' }}>
+        </div>
+        <div className={cn(muted, 'mt-3 mb-1.5')}>Arrivals today</div>
+        <div className="flex h-16 items-end gap-2 border-b border-neutral-200">
           {bars.map((h, i) => (
-            <div
-              key={i}
-              style={{
-                flex: 1,
-                height: `${h}%`,
-                background: brand.primary,
-                borderRadius: '4px 4px 0 0',
-              }}
-            />
+            <div key={i} className="flex-1 rounded-t bg-[#2f54eb]" style={{ height: `${h}%` }} />
           ))}
-        </Flex>
+        </div>
       </div>
-      <Chip icon={<TriangleAlertIcon style={{ color: '#D48806' }} />} style={{ top: -16, right: -24 }}>
+      <Chip icon={<TriangleAlertIcon className="text-amber-600" />} className="-top-4 -right-6">
         Laboratory is very busy
       </Chip>
     </div>
@@ -201,24 +112,14 @@ function DashboardMockup() {
 }
 
 const SLIDES = [
-  {
-    title: 'Wait from anywhere',
-    text: 'Book a token and watch your place in line update live.',
-    Mockup: TicketMockup,
-  },
-  {
-    title: 'Walk-ins in seconds',
-    text: 'Issue a token, hand over the ticket and keep every queue moving.',
-    Mockup: QueueMockup,
-  },
-  {
-    title: 'Every queue at a glance',
-    text: "Spot busy services early and move staff to where they're needed.",
-    Mockup: DashboardMockup,
-  },
+  { title: 'Wait from anywhere', text: 'Book a token and watch your place in line update live.', Mockup: TicketMockup },
+  { title: 'Walk-ins in seconds', text: 'Issue a token, hand over the ticket and keep every queue moving.', Mockup: QueueMockup },
+  { title: 'Every queue at a glance', text: "Spot busy services early and move staff to where they're needed.", Mockup: DashboardMockup },
 ];
 
 const INTERVAL = 6000;
+const navButton =
+  'inline-flex items-center justify-center text-white outline-none focus-visible:ring-3 focus-visible:ring-white/60';
 
 // Three-slide product showcase for the sign-in panel. Auto-advances, but pauses on hover or
 // focus, stops for good once someone uses Previous/Next or a dot (WCAG 2.2.2), and stays
@@ -248,9 +149,8 @@ export default function AuthShowcase() {
       onMouseLeave={() => setHovering(false)}
       onFocus={() => setHovering(true)}
       onBlur={() => setHovering(false)}
-      className="qless-showcase"
     >
-      <div style={{ display: 'grid' }}>
+      <div className="grid">
         {SLIDES.map(({ title, text, Mockup }, i) => {
           const active = i === index;
           return (
@@ -260,68 +160,53 @@ export default function AuthShowcase() {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${SLIDES.length}`}
               aria-hidden={!active}
-              style={{
-                gridArea: '1 / 1',
-                opacity: active ? 1 : 0,
-                visibility: active ? 'visible' : 'hidden',
-                transform: active ? 'none' : 'translateY(8px)',
-                transition: 'opacity 0.5s ease, transform 0.5s ease, visibility 0.5s',
-              }}
+              className={cn(
+                'col-start-1 row-start-1 transition-all duration-500',
+                active ? 'visible opacity-100' : 'invisible translate-y-2 opacity-0',
+              )}
             >
-              <div aria-hidden="true" style={{ height: 250, display: 'flex', alignItems: 'center' }}>
-                <div style={{ width: '100%' }}>
-                  <Mockup />
-                </div>
+              <div aria-hidden="true" className="flex h-64 items-center">
+                <Mockup />
               </div>
-              <h2
-                style={{
-                  color: '#fff',
-                  fontSize: 30,
-                  fontWeight: 600,
-                  lineHeight: 1.2,
-                  margin: '28px 0 10px',
-                }}
-              >
-                {title}
-              </h2>
-              <p
-                style={{
-                  color: 'rgba(255,255,255,0.92)',
-                  fontSize: 16,
-                  lineHeight: 1.6,
-                  margin: 0,
-                  maxWidth: 420,
-                }}
-              >
-                {text}
-              </p>
+              <h2 className="mt-7 mb-2.5 text-3xl leading-tight font-semibold text-white">{title}</h2>
+              <p className="m-0 max-w-md text-base leading-relaxed text-white/90">{text}</p>
             </div>
           );
         })}
       </div>
 
-      <Flex align="center" gap={12} style={{ marginTop: 28 }}>
-        <button type="button" className="qless-showcase-arrow" aria-label="Previous slide" onClick={() => go(index - 1)}>
+      <div className="mt-7 flex items-center gap-3">
+        <button
+          type="button"
+          className={cn(navButton, 'size-8 rounded-full bg-white/15 hover:bg-white/30')}
+          aria-label="Previous slide"
+          onClick={() => go(index - 1)}
+        >
           <ChevronLeftIcon />
         </button>
-        <Flex gap={8}>
+        <div className="flex gap-2">
           {SLIDES.map(({ title }, i) => (
             <button
               key={title}
               type="button"
-              className="qless-showcase-dot"
+              className={cn(navButton, 'h-6 min-w-6 rounded-full')}
               aria-label={`Show slide ${i + 1}: ${title}`}
               aria-current={i === index ? 'true' : undefined}
               onClick={() => go(i)}
             >
-              <span style={{ width: i === index ? 24 : 8, opacity: i === index ? 1 : 0.55 }} />
+              <span className={cn('block h-2 rounded-full bg-white transition-all', i === index ? 'w-6' : 'w-2 opacity-55')} />
             </button>
           ))}
-        </Flex>
-        <button type="button" className="qless-showcase-arrow" aria-label="Next slide" onClick={() => go(index + 1)}>
+        </div>
+        <button
+          type="button"
+          className={cn(navButton, 'size-8 rounded-full bg-white/15 hover:bg-white/30')}
+          aria-label="Next slide"
+          onClick={() => go(index + 1)}
+        >
           <ChevronRightIcon />
         </button>
-      </Flex>
+      </div>
     </section>
   );
 }

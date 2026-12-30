@@ -56,6 +56,7 @@ export default defineConfig(({ mode }) => {
     // GitHub Pages serves the demo from https://<owner>.github.io/Qless/
     base: demo ? '/Qless/' : '/',
     plugins: [qlessDemo(demo), react(), tailwindcss()],
+    resolve: { alias: { '@': path.join(FRONTEND, 'src') } },
     define: { 'import.meta.env.VITE_DEMO': JSON.stringify(demo) },
     build: {
       outDir: demo ? 'dist-demo' : 'dist',
@@ -63,7 +64,7 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             react: ['react', 'react-dom', 'react-router-dom', 'react-redux', '@reduxjs/toolkit', '@tanstack/react-query'],
-            antd: ['antd', '@ant-design/icons'],
+            ui: ['@base-ui/react', 'lucide-react', 'sonner'],
             charts: ['recharts'],
           },
         },

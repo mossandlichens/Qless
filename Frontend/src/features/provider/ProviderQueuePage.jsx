@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { App, Button, Card, Col, Descriptions, Divider, Flex, Input, Result, Row, Skeleton, Space, Statistic, Tag, Typography, theme } from 'antd';
-import { CheckIcon, CirclePlayIcon, CircleXIcon, ClipboardListIcon, MapPinIcon, MegaphoneIcon, PhoneIcon, SaveIcon, Share2Icon } from '../../design-system/icons';
 import dayjs from 'dayjs';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/components/confirm';
+import { cn } from '@/lib/utils';
+import { CheckIcon, CirclePlayIcon, CircleXIcon, ClipboardListIcon, MapPinIcon, MegaphoneIcon, PhoneIcon, SaveIcon, Share2Icon } from '../../design-system/icons';
 import {
   EmptyState,
   HowItWorks,
@@ -34,10 +42,11 @@ const clock = (from, now) => {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
+const Spin = ({ busy, icon: Icon }) => (busy ? <Spinner data-icon="inline-start" /> : <Icon aria-hidden data-icon="inline-start" />);
+
 function CurrentToken({ token, service }) {
-  const { token: t } = theme.useToken();
   const terms = useTerms();
-  const { modal } = App.useApp();
+  const confirm = useConfirm();
   const now = useNow();
   const status = useUpdateStatus();
   const recall = useRecall();
@@ -46,97 +55,124 @@ function CurrentToken({ token, service }) {
   const [transferOpen, setTransferOpen] = useState(false);
   const set = (s) => status.mutate({ id: token.id, status: s, ...(notes !== (token.notes ?? '') && { notes }) });
   const since = token.status === 'SERVING' ? token.servedAt : token.calledAt;
+  const called = token.status === 'CALLED';
 
   return (
-    <Card
-      style={{ borderColor: token.status === 'CALLED' ? t.colorWarningBorder : t.colorPrimaryBorder, borderWidth: 2 }}
-      title={
-        <Flex align="center" gap={8}>
-          {token.status === 'CALLED' ? <MegaphoneIcon aria-hidden style={{ color: t.colorWarningText }} /> : <ClipboardListIcon aria-hidden style={{ color: t.colorPrimary }} />}
-          {token.status === 'CALLED' ? `Waiting for ${terms.customer.toLowerCase()} to arrive` : `${terms.visit} in progress`}
-        </Flex>
-      }
-      extra={<StatusTag status={token.status} />}
-    >
-      <Row gutter={[24, 24]} align="middle">
-        <Col xs={24} md={10} style={{ textAlign: 'center' }}>
-          <TokenCode code={token.displayCode} size="xl" color={token.status === 'CALLED' ? t.colorWarningText : undefined} />
-          <div style={{ marginTop: 12 }}>
-            <Statistic title={token.status === 'CALLED' ? 'Since called' : 'Duration'} value={clock(since, now)} styles={{ content: { fontFamily: 'var(--ant-font-family-code)' } }} />
+    <Card className="ring-2 ring-primary/40">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          {called ? <MegaphoneIcon aria-hidden className="size-4 text-primary" /> : <ClipboardListIcon aria-hidden className="size-4 text-primary" />}
+          {called ? `Waiting for ${terms.customer.toLowerCase()} to arrive` : `${terms.visit} in progress`}
+        </CardTitle>
+        <CardAction>
+          <StatusTag status={token.status} />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div className="grid items-center gap-6 md:grid-cols-[2fr_3fr]">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <TokenCode code={token.displayCode} size="xl" />
+            <div>
+              <div className="text-xs text-muted-foreground">{called ? 'Since called' : 'Duration'}</div>
+              <div className="text-3xl font-semibold tabular-nums">{clock(since, now)}</div>
+            </div>
           </div>
-        </Col>
-        <Col xs={24} md={14}>
-          <PersonCell name={token.customerName} subtitle={token.customerPhone ? <><PhoneIcon /> {token.customerPhone}</> : 'No phone on file'} size={48} />
-          <Space wrap style={{ marginTop: 12 }}>
-            <SourceTag source={token.source} />
-            <PriorityTag priority={token.priority} />
-          </Space>
-          <Descriptions size="small" column={1} style={{ marginTop: 16 }}>
-            <Descriptions.Item label="Issued">{formatTime(token.createdAt)}</Descriptions.Item>
-            <Descriptions.Item label="Waited">{formatMinutes(dayjs(token.calledAt).diff(token.createdAt, 'minute', true))}</Descriptions.Item>
-            <Descriptions.Item label={terms.service}>{service.name}</Descriptions.Item>
-          </Descriptions>
-        </Col>
-      </Row>
+          <div className="flex min-w-0 flex-col gap-3">
+            <PersonCell
+              name={token.customerName}
+              subtitle={
+                token.customerPhone ? (
+                  <span className="inline-flex items-center gap-1">
+                    <PhoneIcon aria-hidden /> {token.customerPhone}
+                  </span>
+                ) : (
+                  'No phone on file'
+                )
+              }
+              size="lg"
+            />
+            <div className="flex flex-wrap gap-1.5">
+              <SourceTag source={token.source} />
+              <PriorityTag priority={token.priority} />
+            </div>
+            <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-1">
+              <dt className="text-muted-foreground">Issued</dt>
+              <dd>{formatTime(token.createdAt)}</dd>
+              <dt className="text-muted-foreground">Waited</dt>
+              <dd>{formatMinutes(dayjs(token.calledAt).diff(token.createdAt, 'minute', true))}</dd>
+              <dt className="text-muted-foreground">{terms.service}</dt>
+              <dd>{service.name}</dd>
+            </dl>
+          </div>
+        </div>
 
-      <Divider />
-      <Typography.Text strong>Notes</Typography.Text>
-      <Input.TextArea
-        aria-label="Notes"
-        rows={3}
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        maxLength={1000}
-        placeholder={`Private notes about this ${terms.visit.toLowerCase()} (visible to staff only)`}
-        style={{ marginTop: 8 }}
-      />
-      <Flex justify="flex-end" style={{ marginTop: 8 }}>
-        <Button size="small" icon={<SaveIcon />} disabled={notes === (token.notes ?? '')} loading={saveNotes.isPending} onClick={() => saveNotes.mutate({ id: token.id, notes })}>
-          Save notes
-        </Button>
-      </Flex>
+        <Separator />
+        <div className="flex flex-col gap-2">
+          <label htmlFor="visit-notes" className="font-medium">
+            Notes
+          </label>
+          <Textarea
+            id="visit-notes"
+            rows={3}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={1000}
+            placeholder={`Private notes about this ${terms.visit.toLowerCase()} (visible to staff only)`}
+          />
+          <div className="flex justify-end">
+            <Button variant="outline" size="sm" disabled={notes === (token.notes ?? '') || saveNotes.isPending} onClick={() => saveNotes.mutate({ id: token.id, notes })}>
+              <Spin busy={saveNotes.isPending} icon={SaveIcon} />
+              Save notes
+            </Button>
+          </div>
+        </div>
 
-      <Divider />
-      <Flex gap={8} wrap justify="space-between">
-        <Space wrap>
-          {token.status === 'CALLED' && (
-            <>
-              <Button type="primary" size="large" icon={<CirclePlayIcon />} loading={status.isPending} onClick={() => set('SERVING')}>
-                Start {terms.visit.toLowerCase()}
+        <Separator />
+        <div className="flex flex-wrap justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            {called && (
+              <>
+                <Button size="lg" disabled={status.isPending} onClick={() => set('SERVING')}>
+                  <Spin busy={status.isPending} icon={CirclePlayIcon} />
+                  Start {terms.visit.toLowerCase()}
+                </Button>
+                <Button size="lg" variant="outline" disabled={recall.isPending} onClick={() => recall.mutate(token.id)}>
+                  <Spin busy={recall.isPending} icon={MegaphoneIcon} />
+                  Call again
+                </Button>
+              </>
+            )}
+            {token.status === 'SERVING' && (
+              <Button size="lg" disabled={status.isPending} onClick={() => set('COMPLETED')}>
+                <Spin busy={status.isPending} icon={CheckIcon} />
+                Complete
               </Button>
-              <Button size="large" icon={<MegaphoneIcon />} loading={recall.isPending} onClick={() => recall.mutate(token.id)}>
-                Call again
-              </Button>
-            </>
-          )}
-          {token.status === 'SERVING' && (
-            <Button type="primary" size="large" icon={<CheckIcon />} loading={status.isPending} onClick={() => set('COMPLETED')}>
-              Complete
+            )}
+            <Button size="lg" variant="outline" onClick={() => setTransferOpen(true)}>
+              <Share2Icon aria-hidden data-icon="inline-start" />
+              Refer
+            </Button>
+          </div>
+          {called && (
+            <Button
+              size="lg"
+              variant="destructive"
+              onClick={async () => {
+                const ok = await confirm({
+                  title: `Mark ${token.displayCode} as missed?`,
+                  description: `${token.customerName} did not respond. You can then call the next person.`,
+                  confirmLabel: 'Mark as missed',
+                  destructive: true,
+                });
+                if (ok) set('NO_SHOW');
+              }}
+            >
+              <CircleXIcon aria-hidden data-icon="inline-start" />
+              Missed
             </Button>
           )}
-          <Button size="large" icon={<Share2Icon />} onClick={() => setTransferOpen(true)}>
-            Refer
-          </Button>
-        </Space>
-        {token.status === 'CALLED' && (
-          <Button
-            size="large"
-            danger
-            icon={<CircleXIcon />}
-            onClick={() =>
-              modal.confirm({
-                title: `Mark ${token.displayCode} as missed?`,
-                content: `${token.customerName} did not respond. You can then call the next person.`,
-                okText: 'Mark as missed',
-                okButtonProps: { danger: true },
-                onOk: () => set('NO_SHOW'),
-              })
-            }
-          >
-            Missed
-          </Button>
-        )}
-      </Flex>
+        </div>
+      </CardContent>
       <TransferModal token={token} open={transferOpen} onClose={() => setTransferOpen(false)} />
     </Card>
   );
@@ -145,15 +181,14 @@ function CurrentToken({ token, service }) {
 export default function ProviderQueuePage() {
   const user = useSelector(selectUser);
   const terms = useTerms();
-  const { token: t } = theme.useToken();
   const { data, isLoading } = useManage(user.serviceId);
   const callNext = useCallNext();
   const now = useNow(30_000);
 
   if (!user.serviceId) {
-    return <Result status="info" title={`You're not assigned to a ${terms.service.toLowerCase()} yet`} subTitle="Ask your administrator to assign you." />;
+    return <EmptyState className="mt-8" title={`You're not assigned to a ${terms.service.toLowerCase()} yet`} description="Ask your administrator to assign you." />;
   }
-  if (isLoading || !data) return <Skeleton active />;
+  if (isLoading || !data) return <Skeleton className="h-64 w-full" />;
 
   const waiting = data.active.filter((x) => x.status === 'WAITING');
   const mine = data.finished.filter((x) => x.providerId === user.id);
@@ -162,17 +197,19 @@ export default function ProviderQueuePage() {
   return (
     <>
       <PageHeader
-        icon={ClipboardListIcon}
         title="My queue"
         subtitle={
-          <Space split="·" wrap>
+          <span className="flex flex-wrap items-center gap-x-2">
             <span>{data.service.name}</span>
             {user.room && (
-              <span>
-                <MapPinIcon /> {user.room}
-              </span>
+              <>
+                <span aria-hidden>·</span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPinIcon aria-hidden /> {user.room}
+                </span>
+              </>
             )}
-          </Space>
+          </span>
         }
       />
       <HowItWorks
@@ -184,80 +221,90 @@ export default function ProviderQueuePage() {
         ]}
       />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} xl={16}>
+      <div className="grid gap-4 xl:grid-cols-3">
+        <div className="xl:col-span-2">
           {data.myCurrent ? (
             <CurrentToken key={data.myCurrent.id} token={data.myCurrent} service={data.service} />
           ) : (
-            <Card style={{ textAlign: 'center' }} styles={{ body: { padding: '48px 24px' } }}>
-              <Flex vertical align="center" gap={16}>
-                <Flex align="center" justify="center" style={{ width: 72, height: 72, borderRadius: '50%', background: t.colorPrimaryBg, color: t.colorPrimary, fontSize: 30 }}>
-                  <MegaphoneIcon />
-                </Flex>
+            <Card>
+              <CardContent className="flex flex-col items-center gap-4 py-8 text-center">
+                <span className="flex size-16 items-center justify-center rounded-full bg-muted text-primary">
+                  <MegaphoneIcon aria-hidden className="size-7" />
+                </span>
                 <div>
-                  <Typography.Title level={4} style={{ margin: 0 }}>
-                    Ready for the next {terms.customer.toLowerCase()}?
-                  </Typography.Title>
-                  <Typography.Text type="secondary">
+                  <h2 className="text-base font-medium">Ready for the next {terms.customer.toLowerCase()}?</h2>
+                  <p className="text-muted-foreground">
                     {waiting.length ? `${waiting.length} waiting · next is ${waiting[0].displayCode}` : 'Nobody is waiting right now.'}
-                  </Typography.Text>
+                  </p>
                 </div>
-                <Button type="primary" size="large" icon={<MegaphoneIcon />} disabled={!waiting.length} loading={callNext.isPending} onClick={() => callNext.mutate(user.serviceId)}>
+                <Button size="lg" disabled={!waiting.length || callNext.isPending} onClick={() => callNext.mutate(user.serviceId)}>
+                  <Spin busy={callNext.isPending} icon={MegaphoneIcon} />
                   Call next {terms.customer.toLowerCase()}
                 </Button>
-              </Flex>
+              </CardContent>
             </Card>
           )}
 
-          <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0, textAlign: 'center' }}>
+          <p className="mt-3 text-center text-muted-foreground">
             You've seen {myCompleted.length} {myCompleted.length === 1 ? terms.customer.toLowerCase() : terms.customers.toLowerCase()} today
             {myCompleted.length > 0 &&
               ` · about ${formatMinutes(myCompleted.reduce((n, x) => n + dayjs(x.completedAt).diff(x.servedAt ?? x.calledAt, 'minute', true), 0) / myCompleted.length)} each`}
-          </Typography.Paragraph>
-        </Col>
+          </p>
+        </div>
 
-        <Col xs={24} xl={8}>
-          <Card title="Up next" extra={<Tag>{waiting.length}</Tag>} styles={{ body: { padding: 0 } }}>
+        <div className="flex flex-col gap-4">
+          <Card className="pb-0">
+            <CardHeader>
+              <CardTitle>Up next</CardTitle>
+              <CardAction>
+                <Badge variant="secondary">{waiting.length}</Badge>
+              </CardAction>
+            </CardHeader>
             {waiting.length ? (
-              waiting.slice(0, 8).map((x, i) => (
-                <Flex key={x.id} align="center" gap={12} style={{ padding: '12px 16px', borderBottom: `1px solid ${t.colorBorderSecondary}` }}>
-                  <Typography.Text type="secondary" style={{ width: 18 }}>
-                    {i + 1}
-                  </Typography.Text>
-                  <TokenCode code={x.displayCode} size="sm" />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <Typography.Text ellipsis style={{ display: 'block' }}>
-                      {x.customerName}
-                    </Typography.Text>
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      waiting {formatMinutes((now - new Date(x.createdAt)) / 60_000)}
-                    </Typography.Text>
-                  </div>
-                  <PriorityTag priority={x.priority} />
-                </Flex>
-              ))
+              <ul className="border-t">
+                {waiting.slice(0, 8).map((x, i) => (
+                  <li key={x.id} className="flex items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
+                    <span className="w-4 text-muted-foreground">{i + 1}</span>
+                    <TokenCode code={x.displayCode} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate">{x.customerName}</div>
+                      <div className="text-xs text-muted-foreground">waiting {formatMinutes((now - new Date(x.createdAt)) / 60_000)}</div>
+                    </div>
+                    <PriorityTag priority={x.priority} />
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <EmptyState title="Nobody waiting" />
+              <CardContent className="pb-4">
+                <EmptyState title="Nobody waiting" />
+              </CardContent>
             )}
           </Card>
 
-          <Card title="You recently finished" style={{ marginTop: 16 }} styles={{ body: { padding: 0 } }}>
+          <Card className="pb-0">
+            <CardHeader>
+              <CardTitle>You recently finished</CardTitle>
+            </CardHeader>
             {mine.length ? (
-              mine.slice(0, 5).map((x) => (
-                <Flex key={x.id} align="center" justify="space-between" gap={12} style={{ padding: '10px 16px', borderBottom: `1px solid ${t.colorBorderSecondary}` }}>
-                  <Space>
-                    <TokenCode code={x.displayCode} size="sm" color={t.colorTextSecondary} />
-                    <Typography.Text>{x.customerName}</Typography.Text>
-                  </Space>
-                  <StatusTag status={x.status} />
-                </Flex>
-              ))
+              <ul className="border-t">
+                {mine.slice(0, 5).map((x) => (
+                  <li key={x.id} className={cn('flex items-center justify-between gap-3 border-b px-4 py-2.5 last:border-b-0')}>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <TokenCode code={x.displayCode} size="sm" muted />
+                      <span className="truncate">{x.customerName}</span>
+                    </span>
+                    <StatusTag status={x.status} />
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <EmptyState title="Nothing yet today" />
+              <CardContent className="pb-4">
+                <EmptyState title="Nothing yet today" />
+              </CardContent>
             )}
           </Card>
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 }

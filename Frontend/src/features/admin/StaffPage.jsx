@@ -1,10 +1,24 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { App, Button, Card, Drawer, Flex, Form, Input, Radio, Segmented, Select, Switch, Table, Tooltip, Typography, theme } from 'antd';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet, FieldTitle, FieldError } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { FormField } from '@/components/form-field';
+import { useConfirm } from '@/components/confirm';
+import { useForm } from '@/lib/form';
 import { PencilIcon, PlusIcon, SearchIcon, ShieldCheckIcon, UsersIcon, ZapIcon } from '../../design-system/icons';
 import { EmptyState, PageHeader, PersonCell, RoleTag, SectionTabs, timeAgo, useTerms } from '../../design-system';
 import { selectUser } from '../auth/authSlice';
-import { passwordRules } from '../auth/RegisterPage';
 import { useServices } from '../queues/queueApi';
 import { useSaveStaff, useStaff } from './adminApi';
 import AccessMatrix from './AccessMatrix';
@@ -16,186 +30,266 @@ const generatePassword = () => {
   return Array.from({ length: 8 }, () => pick(chars)).join('') + pick(digits) + pick(digits);
 };
 
-function RoleOption({ title, description }) {
-  return (
-    <div>
-      <Typography.Text strong>{title}</Typography.Text>
-      <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-        {description}
-      </Typography.Text>
-    </div>
-  );
-}
+// Same rules as the sign-up form and the server.
+const password = z
+  .string()
+  .min(1, 'Choose a password')
+  .min(8, 'At least 8 characters')
+  .regex(/[A-Za-z]/, 'Include at least one letter')
+  .regex(/\d/, 'Include at least one number');
 
-function StaffDrawer({ member, open, onClose }) {
-  const [form] = Form.useForm();
-  const { token } = theme.useToken();
+const makeSchema = (isNew, serviceLabel) =>
+  z
+    .object({
+      name: z.string().trim().min(2, 'Enter a name'),
+      email: z.email('Enter a valid email'),
+      phone: z.string().optional(),
+      role: z.enum(['RECEPTIONIST', 'PROVIDER', 'ADMIN']),
+      serviceId: z.string().nullish(),
+      title: z.string().optional(),
+      room: z.string().optional(),
+      password: isNew ? password : z.string().optional(),
+    })
+    .refine((v) => v.role !== 'PROVIDER' || v.serviceId, { path: ['serviceId'], message: `Assign a ${serviceLabel}` });
+
+function StaffForm({ member, onClose }) {
   const terms = useTerms();
   const { data: services = [] } = useServices();
   const save = useSaveStaff();
   const isNew = !member?.id;
-  const role = Form.useWatch('role', form);
+  const form = useForm({
+    schema: makeSchema(isNew, terms.service.toLowerCase()),
+    initial: {
+      name: member?.name ?? '',
+      email: member?.email ?? '',
+      phone: member?.phone ?? '',
+      role: member?.role ?? 'RECEPTIONIST',
+      serviceId: member?.service?.id ?? null,
+      title: member?.title ?? '',
+      room: member?.room ?? '',
+      password: isNew ? generatePassword() : '',
+    },
+  });
+  const { bind, errors, values, setValue } = form;
 
-  const onFinish = ({ serviceId, ...values }) =>
-    save.mutate({ id: member?.id, ...values, serviceId: values.role === 'PROVIDER' ? serviceId : null }, { onSuccess: onClose });
+  const onValid = ({ serviceId, password: pw, ...data }) =>
+    save.mutate(
+      { id: member?.id, ...data, ...(isNew && { password: pw }), serviceId: data.role === 'PROVIDER' ? serviceId : null },
+      { onSuccess: onClose },
+    );
 
   const roles = [
     { value: 'RECEPTIONIST', title: 'Front desk', description: 'Issues walk-in tokens and manages every queue.' },
     { value: 'PROVIDER', title: terms.provider, description: `Serves ${terms.customers.toLowerCase()} in one assigned ${terms.service.toLowerCase()}.` },
     { value: 'ADMIN', title: 'Administrator', description: 'Full access, including staff, settings and analytics.' },
   ];
+  const serviceItems = services.map((s) => ({ value: s.id, label: s.name }));
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      size={500}
-      destroyOnHidden
-      title={isNew ? 'Add staff member' : `Edit ${member.name}`}
-      footer={
-        <Flex justify="flex-end" gap={8}>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="primary" loading={save.isPending} onClick={() => form.submit()}>
-            {isNew ? 'Create account' : 'Save changes'}
-          </Button>
-        </Flex>
-      }
-    >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        initialValues={member?.id ? { ...member, serviceId: member.service?.id } : { role: 'RECEPTIONIST', password: generatePassword() }}
-      >
-        <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: 'Enter a name' }]}>
-          <Input placeholder="Jordan Avery" />
-        </Form.Item>
-        <Form.Item name="email" label="Work email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
-          <Input placeholder="name@organization.com" disabled={!isNew} />
-        </Form.Item>
-        <Form.Item name="phone" label="Phone">
-          <Input placeholder="+1 (555) 123-4567" />
-        </Form.Item>
-        <Form.Item name="role" label="Role & access" rules={[{ required: true }]}>
-          <Radio.Group style={{ width: '100%' }}>
-            <Flex vertical gap={8}>
-              {roles.map((r) => (
-                <label
-                  key={r.value}
-                  style={{
-                    display: 'flex',
-                    gap: 8,
-                    padding: 12,
-                    cursor: 'pointer',
-                    borderRadius: token.borderRadiusLG,
-                    border: `1px solid ${role === r.value ? token.colorPrimary : token.colorBorderSecondary}`,
-                    background: role === r.value ? token.colorPrimaryBg : 'transparent',
-                  }}
-                >
-                  <Radio value={r.value} />
-                  <RoleOption {...r} />
-                </label>
+    <form onSubmit={form.handleSubmit(onValid)} noValidate className="flex min-h-0 flex-1 flex-col">
+      <SheetHeader>
+        <SheetTitle>{isNew ? 'Add staff member' : `Edit ${member.name}`}</SheetTitle>
+      </SheetHeader>
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+        <FormField label="Full name" required name="name" error={errors.name}>
+          <Input {...bind('name')} placeholder="Jordan Avery" autoComplete="off" />
+        </FormField>
+        <FormField label="Work email" required name="email" error={errors.email}>
+          <Input {...bind('email')} type="email" placeholder="name@organization.com" disabled={!isNew} autoComplete="off" />
+        </FormField>
+        <FormField label="Phone" name="phone">
+          <Input {...bind('phone')} type="tel" placeholder="+1 (555) 123-4567" />
+        </FormField>
+
+        <FieldSet>
+          <FieldLegend variant="label">
+            <span aria-hidden className="mr-1 text-destructive">
+              *
+            </span>
+            Role &amp; access
+          </FieldLegend>
+          <RadioGroup value={values.role} onValueChange={(v) => setValue('role', v)} aria-label="Role & access">
+            {roles.map((r) => (
+              <FieldLabel key={r.value} htmlFor={`role-${r.value}`}>
+                <Field orientation="horizontal">
+                  <RadioGroupItem value={r.value} id={`role-${r.value}`} />
+                  <FieldContent>
+                    <FieldTitle>{r.title}</FieldTitle>
+                    <FieldDescription>{r.description}</FieldDescription>
+                  </FieldContent>
+                </Field>
+              </FieldLabel>
+            ))}
+          </RadioGroup>
+        </FieldSet>
+
+        {values.role === 'PROVIDER' && (
+          <Select items={serviceItems} value={values.serviceId} onValueChange={(v) => setValue('serviceId', v)}>
+            <FormField label={`Assigned ${terms.service.toLowerCase()}`} required name="serviceId" error={errors.serviceId}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={`Select ${terms.service.toLowerCase()}`} />
+              </SelectTrigger>
+            </FormField>
+            <SelectContent>
+              {serviceItems.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
               ))}
-            </Flex>
-          </Radio.Group>
-        </Form.Item>
-        {role === 'PROVIDER' && (
-          <Form.Item name="serviceId" label={`Assigned ${terms.service.toLowerCase()}`} rules={[{ required: true, message: `Assign a ${terms.service.toLowerCase()}` }]}>
-            <Select placeholder={`Select ${terms.service.toLowerCase()}`} options={services.map((s) => ({ value: s.id, label: s.name }))} />
-          </Form.Item>
+            </SelectContent>
+          </Select>
         )}
-        <Flex gap={16}>
-          <Form.Item name="title" label="Job title" style={{ flex: 1 }}>
-            <Input placeholder={role === 'PROVIDER' ? 'e.g. Cardiologist' : 'e.g. Front Desk Coordinator'} />
-          </Form.Item>
-          <Form.Item name="room" label={terms.room} tooltip={`Shown to ${terms.customers.toLowerCase()} when they are called`} style={{ flex: 1 }}>
-            <Input placeholder={`${terms.room} 1`} />
-          </Form.Item>
-        </Flex>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Job title" name="title">
+            <Input {...bind('title')} placeholder={values.role === 'PROVIDER' ? 'e.g. Cardiologist' : 'e.g. Front Desk Coordinator'} />
+          </FormField>
+          <FormField label={terms.room} name="room" description={`Shown to ${terms.customers.toLowerCase()} when they are called`}>
+            <Input {...bind('room')} placeholder={`${terms.room} 1`} />
+          </FormField>
+        </div>
+
         {isNew && (
-          <Form.Item name="password" label="Temporary password" rules={passwordRules} extra="Share it securely. They can change it from their profile.">
-            <Input
-              suffix={
-                <Button type="text" size="small" icon={<ZapIcon />} onClick={() => form.setFieldValue('password', generatePassword())}>
-                  Generate
-                </Button>
-              }
-            />
-          </Form.Item>
+          <FormField
+            label="Temporary password"
+            required
+            name="password"
+            error={errors.password}
+            description="Share it securely. They can change it from their profile."
+          >
+            <Input {...bind('password')} autoComplete="new-password" />
+          </FormField>
         )}
-      </Form>
-    </Drawer>
+        {isNew && (
+          <Button type="button" variant="outline" size="sm" className="-mt-3 self-start" onClick={() => setValue('password', generatePassword())}>
+            <ZapIcon aria-hidden data-icon="inline-start" />
+            Generate
+          </Button>
+        )}
+        {errors.role && <FieldError>{errors.role}</FieldError>}
+      </div>
+      <SheetFooter className="flex-row justify-end border-t bg-muted/50">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={save.isPending}>
+          {isNew ? 'Create account' : 'Save changes'}
+        </Button>
+      </SheetFooter>
+    </form>
   );
 }
 
 export default function StaffPage() {
   const terms = useTerms();
   const me = useSelector(selectUser);
-  const { modal } = App.useApp();
+  const confirm = useConfirm();
   const [role, setRole] = useState('ALL');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(null);
   const { data = [], isLoading } = useStaff({ role: role === 'ALL' ? undefined : role, q: q || undefined });
   const save = useSaveStaff();
 
-  const toggleActive = (m) =>
-    modal.confirm({
+  const toggleActive = async (m) => {
+    const ok = await confirm({
       title: m.isActive ? `Disable ${m.name}?` : `Enable ${m.name}?`,
-      content: m.isActive ? 'They will be signed out immediately and cannot sign in until re-enabled.' : 'They will be able to sign in again.',
-      okText: m.isActive ? 'Disable' : 'Enable',
-      okButtonProps: { danger: m.isActive },
-      onOk: () => save.mutateAsync({ id: m.id, isActive: !m.isActive }),
+      description: m.isActive ? 'They will be signed out immediately and cannot sign in until re-enabled.' : 'They will be able to sign in again.',
+      confirmLabel: m.isActive ? 'Disable' : 'Enable',
+      destructive: m.isActive,
     });
+    if (ok) save.mutate({ id: m.id, isActive: !m.isActive });
+  };
 
-  const columns = [
-    { title: 'Name', key: 'name', render: (_, m) => <PersonCell name={m.name} subtitle={m.email} /> },
-    { title: 'Role', dataIndex: 'role', render: (r) => <RoleTag role={r} /> },
-    {
-      title: 'Assignment',
-      key: 'assignment',
-      render: (_, m) => (
-        <div>
-          <Typography.Text>{m.service?.name ?? m.title ?? '—'}</Typography.Text>
-          {m.room && (
-            <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-              {m.room}
-            </Typography.Text>
-          )}
+  const people = (
+    <Card className="gap-0 py-0">
+      <div className="flex flex-wrap items-center gap-3 p-3">
+        <Tabs value={role} onValueChange={setRole}>
+          <TabsList aria-label="Filter by role">
+            <TabsTrigger value="ALL">All</TabsTrigger>
+            <TabsTrigger value="ADMIN">Admins</TabsTrigger>
+            <TabsTrigger value="RECEPTIONIST">Front desk</TabsTrigger>
+            <TabsTrigger value="PROVIDER">{terms.providers}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="relative w-full sm:w-64">
+          <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input type="search" aria-label="Search staff" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className="pl-8" />
         </div>
-      ),
-    },
-    { title: 'Phone', dataIndex: 'phone', responsive: ['xl'], render: (p) => p ?? '—' },
-    {
-      title: 'Active',
-      dataIndex: 'isActive',
-      // Same on/off switch as Departments. You can't switch yourself off.
-      render: (a, m) => (
-        <Tooltip title={m.id === me.id ? "You can't disable your own account" : undefined}>
-          <Switch checked={a} size="small" disabled={m.id === me.id} onChange={() => toggleActive(m)} aria-label={`Active: ${m.name}`} />
-        </Tooltip>
-      ),
-    },
-    { title: 'Last sign-in', dataIndex: 'lastLoginAt', responsive: ['lg'], render: (d) => (d ? timeAgo(d) : <Typography.Text type="secondary">Never</Typography.Text>) },
-    {
-      title: '',
-      key: 'actions',
-      align: 'right',
-      render: (_, m) => (
-        <Button type="text" icon={<PencilIcon />} onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`}>
-          Edit
-        </Button>
-      ),
-    },
-  ];
+      </div>
+      {isLoading ? (
+        <div className="grid gap-2 p-3">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      ) : !data.length ? (
+        <EmptyState className="m-3" title="No staff found" />
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="pl-4">Name</TableHead>
+              <TableHead className="hidden sm:table-cell">Role</TableHead>
+              <TableHead className="hidden md:table-cell">Assignment</TableHead>
+              <TableHead className="hidden xl:table-cell">Phone</TableHead>
+              <TableHead>Active</TableHead>
+              <TableHead className="hidden lg:table-cell">Last sign-in</TableHead>
+              <TableHead className="pr-4">
+                <span className="qless-sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((m) => (
+              <TableRow key={m.id}>
+                <TableCell className="max-w-56 pl-4">
+                  <PersonCell name={m.name} subtitle={m.email} />
+                </TableCell>
+                <TableCell className="hidden sm:table-cell">
+                  <RoleTag role={m.role} />
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <div>{m.service?.name ?? m.title ?? '—'}</div>
+                  {m.room && <div className="text-xs text-muted-foreground">{m.room}</div>}
+                </TableCell>
+                <TableCell className="hidden xl:table-cell">{m.phone ?? '—'}</TableCell>
+                <TableCell>
+                  {/* Same on/off switch as Departments. You can't switch yourself off. */}
+                  {m.id === me.id ? (
+                    <Tooltip>
+                      <TooltipTrigger render={<span className="inline-flex" tabIndex={0} />}>
+                        <Switch checked={m.isActive} disabled aria-label={`Active: ${m.name}`} />
+                      </TooltipTrigger>
+                      <TooltipContent>You can't disable your own account</TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    <Switch checked={m.isActive} onCheckedChange={() => toggleActive(m)} aria-label={`Active: ${m.name}`} />
+                  )}
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  {m.lastLoginAt ? timeAgo(m.lastLoginAt) : <span className="text-muted-foreground">Never</span>}
+                </TableCell>
+                <TableCell className="pr-4 text-right">
+                  <Button variant="ghost" onClick={() => setEditing(m)} aria-label={`Edit ${m.name}`}>
+                    <PencilIcon aria-hidden data-icon="inline-start" />
+                    Edit
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Card>
+  );
 
   return (
     <>
       <PageHeader
-        icon={UsersIcon}
         title="Staff & access"
         subtitle="Invite your team and control what each person can see and do."
         extra={
-          <Button type="primary" icon={<PlusIcon />} onClick={() => setEditing({})}>
+          <Button onClick={() => setEditing({})}>
+            <PlusIcon aria-hidden data-icon="inline-start" />
             Add staff member
           </Button>
         }
@@ -203,50 +297,29 @@ export default function StaffPage() {
       <SectionTabs
         label="Staff view"
         items={[
-          {
-            key: 'people',
-            label: 'People',
-            icon: <UsersIcon />,
-            children: (
-              <Card styles={{ body: { padding: 0 } }}>
-                <Flex gap={12} wrap style={{ padding: 16 }} align="center">
-                  <Segmented
-                    value={role}
-                    onChange={setRole}
-                    options={[
-                      { label: 'All', value: 'ALL' },
-                      { label: 'Admins', value: 'ADMIN' },
-                      { label: 'Front desk', value: 'RECEPTIONIST' },
-                      { label: terms.providers, value: 'PROVIDER' },
-                    ]}
-                  />
-                  <Input allowClear prefix={<SearchIcon />} aria-label="Search staff" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260, maxWidth: '100%' }} />
-                </Flex>
-                <Table
-                  rowKey="id"
-                  loading={isLoading}
-                  dataSource={data}
-                  columns={columns}
-                  pagination={false}
-                  scroll={{ x: 'max-content' }}
-                  locale={{ emptyText: <EmptyState title="No staff found" /> }}
-                />
-              </Card>
-            ),
-          },
+          { key: 'people', label: 'People', icon: <UsersIcon aria-hidden />, children: people },
           {
             key: 'roles',
             label: 'Roles & permissions',
-            icon: <ShieldCheckIcon />,
+            icon: <ShieldCheckIcon aria-hidden />,
             children: (
-              <Card title="What each role can do" styles={{ body: { padding: 0 } }}>
-                <AccessMatrix />
+              <Card className="gap-0 pb-0">
+                <CardHeader className="pb-3">
+                  <CardTitle>What each role can do</CardTitle>
+                </CardHeader>
+                <CardContent className="border-t px-0">
+                  <AccessMatrix />
+                </CardContent>
               </Card>
             ),
           },
         ]}
       />
-      <StaffDrawer key={editing?.id ?? 'new'} member={editing} open={!!editing} onClose={() => setEditing(null)} />
+      <Sheet open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
+        <SheetContent className="w-full gap-0 sm:max-w-md">
+          {editing && <StaffForm key={editing.id ?? 'new'} member={editing} onClose={() => setEditing(null)} />}
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

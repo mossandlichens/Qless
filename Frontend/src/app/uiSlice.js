@@ -1,36 +1,33 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-// UI preferences for this tab. Storage can throw (private mode, blocked site data),
-// so every access is guarded and the app works without it.
-// Light is the default for every new session. ?theme=dark (used by the
-// accessibility tests and handy for demos) switches the current tab only.
+// UI preferences. Storage can throw (private mode, blocked site data), so every access
+// is guarded and the app works without it.
+// The theme is Light, Dark or System (follows the device), as in TaskFlow. System is the
+// default; index.html applies the saved choice before the first draw.
+const THEMES = ['light', 'dark', 'system'];
+
 const initialTheme = () => {
   try {
-    const fromUrl = new URLSearchParams(window.location.search).get('theme');
-    if (fromUrl === 'dark' || fromUrl === 'light') sessionStorage.setItem('qless.theme', fromUrl);
-    return sessionStorage.getItem('qless.theme') === 'dark' ? 'dark' : 'light';
+    const saved = localStorage.getItem('qless.theme');
+    return THEMES.includes(saved) ? saved : 'system';
   } catch {
-    return 'light';
+    return 'system';
   }
 };
 
 const uiSlice = createSlice({
   name: 'ui',
   initialState: {
-    // Always start in light mode; dark mode is an opt-in for the current session only.
-    themeMode: initialTheme(),
+    theme: initialTheme(),
     liveStatus: 'offline', // connecting | connected | offline
   },
   reducers: {
-    toggleTheme(state) {
-      uiSlice.caseReducers.setTheme(state, { payload: state.themeMode === 'dark' ? 'light' : 'dark' });
-    },
     setTheme(state, { payload }) {
-      state.themeMode = payload === 'dark' ? 'dark' : 'light';
+      state.theme = THEMES.includes(payload) ? payload : 'system';
       try {
-        sessionStorage.setItem('qless.theme', state.themeMode);
+        localStorage.setItem('qless.theme', state.theme);
       } catch {
-        /* ignore */
+        /* the choice still applies to this visit */
       }
     },
     setLiveStatus(state, { payload }) {
@@ -39,5 +36,5 @@ const uiSlice = createSlice({
   },
 });
 
-export const { toggleTheme, setTheme, setLiveStatus } = uiSlice.actions;
+export const { setTheme, setLiveStatus } = uiSlice.actions;
 export default uiSlice.reducer;

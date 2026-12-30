@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App } from 'antd';
+import { toast } from 'sonner';
 import { api, errorMessage } from '../../lib/api';
 
 export const useAnalytics = () =>
@@ -13,14 +13,13 @@ export const useOrganization = () =>
 
 const useAdminMutation = (fn, keys, success) => {
   const qc = useQueryClient();
-  const { message } = App.useApp();
   return useMutation({
     mutationFn: fn,
     onSuccess: () => {
       keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-      message.success(success);
+      toast.success(success);
     },
-    onError: (err) => message.error(errorMessage(err)),
+    onError: (err) => toast.error(errorMessage(err)),
   });
 };
 

@@ -1,52 +1,81 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Drawer, Dropdown, Flex, Grid, Layout, Menu, Segmented, Tooltip, Typography, theme } from 'antd';
-import { BellIcon, ChevronDownIcon, LogOutIcon, MenuIcon, MoonIcon, SunIcon, UserIcon } from '../design-system/icons';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ThemeMenu } from '@/components/theme-menu';
+import { cn } from '@/lib/utils';
+import { BellIcon, LogOutIcon, MenuIcon, UserIcon } from '../design-system/icons';
 import { BrandMark, LiveBadge, UserAvatar, layout, useTerms } from '../design-system';
 import { logout, selectUser } from '../features/auth/authSlice';
 import NotificationBell from '../features/notifications/NotificationBell';
 import { useLiveUpdates } from '../features/notifications/useLiveUpdates';
-import { setTheme } from '../app/uiSlice';
 import { navFor } from '../app/navigation';
 
-const { Sider, Header, Content } = Layout;
-
-// One flat list: daily screens first, a divider, then setup (admins only).
-function SideMenu({ onNavigate }) {
+// Side navigation: daily screens, a separator, then setup (admins only).
+// Items look like shadcn sidebar menu buttons: 32px, rounded-md, muted when active.
+function SideNav({ onNavigate }) {
   const user = useSelector(selectUser);
   const terms = useTerms();
-  const location = useLocation();
-  const navigate = useNavigate();
   const groups = navFor(user.role);
-  const all = groups.flatMap((g) => g.items);
-  const selected = all.filter((i) => location.pathname.startsWith(i.path)).sort((a, b) => b.path.length - a.path.length)[0];
-
-  const items = groups.flatMap((g, gi) => [
-    ...(gi > 0 ? [{ type: 'divider', key: `divider-${g.key}`, style: { margin: '8px 16px' } }] : []),
-    ...g.items.map((i) => ({ key: i.key, icon: <i.icon />, label: i.label(terms) })),
-  ]);
-
-  const onClick = ({ key }) => {
-    navigate(all.find((i) => i.key === key).path);
-    onNavigate?.();
-  };
-
   return (
-    <nav aria-label="Main">
-      <Menu
-        mode="inline"
-        items={items}
-        selectedKeys={selected ? [selected.key] : []}
-        onClick={onClick}
-        style={{ borderInlineEnd: 0 }}
-      />
+    <nav aria-label="Main" className="flex flex-col gap-2 p-2">
+      {groups.map((g, gi) => (
+        <div key={g.key} className="flex flex-col gap-2">
+          {gi > 0 && <Separator />}
+          <ul className="flex flex-col gap-0.5">
+            {g.items.map((i) => (
+              <li key={i.key}>
+                <NavLink
+                  to={i.path}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'qless-nav-link flex h-8 items-center gap-2 rounded-md px-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0',
+                      isActive && 'bg-muted font-medium',
+                    )
+                  }
+                >
+                  <i.icon aria-hidden />
+                  {i.label(terms)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }
 
-function useAccountMenu() {
+// Live-updates status: reassures staff that screens refresh on their own.
+function LiveStatus() {
+  const live = useSelector((s) => s.ui.liveStatus) === 'connected';
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span className="hidden sm:inline-flex" tabIndex={0} />}>
+        <LiveBadge text={live ? 'Live updates on' : 'Reconnecting…'} offline={!live} />
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{live ? 'Screens update automatically, no need to refresh' : 'Reconnecting…'}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+// The signed-in person: profile, notifications and sign out.
+function AccountMenu() {
+  const user = useSelector(selectUser);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -55,178 +84,89 @@ function useAccountMenu() {
     qc.clear();
     navigate('/login');
   };
-  return [
-    { key: 'profile', icon: <UserIcon />, label: 'My profile', onClick: () => navigate('/app/profile') },
-    { key: 'notifications', icon: <BellIcon />, label: 'Notifications', onClick: () => navigate('/app/notifications') },
-    { type: 'divider' },
-    { key: 'logout', icon: <LogOutIcon />, label: 'Sign out', danger: true, onClick: onLogout },
-  ];
-}
-
-// Live-updates status: reassures staff that screens refresh on their own.
-function LiveStatus() {
-  const live = useSelector((s) => s.ui.liveStatus) === 'connected';
   return (
-    <Tooltip title={live ? 'Screens update automatically, no need to refresh' : 'Reconnecting…'}>
-      <div className={live ? 'qless-live' : 'qless-live is-offline'}>
-        <LiveBadge text={live ? 'Live updates on' : 'Reconnecting…'} />
-      </div>
-    </Tooltip>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full" />}>
+        <UserAvatar name={user.name} />
+        <span className="qless-sr-only">Account: {user.name}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <span className="block truncate font-medium text-foreground">{user.name}</span>
+            <span className="block truncate font-normal">{user.organization?.name ?? user.email}</span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => navigate('/app/profile')}>
+          <UserIcon aria-hidden />
+          My profile
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate('/app/notifications')}>
+          <BellIcon aria-hidden />
+          Notifications
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onClick={onLogout}>
+          <LogOutIcon aria-hidden />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-// Bottom of the sidebar: theme and the signed-in person.
-function SiderFooter() {
-  const dispatch = useDispatch();
-  const user = useSelector(selectUser);
-  const themeMode = useSelector((s) => s.ui.themeMode);
-  const { token } = theme.useToken();
-  const accountItems = useAccountMenu();
-
-  return (
-    <Flex vertical gap={12} style={{ padding: 16, borderTop: `1px solid ${token.colorBorderSecondary}` }}>
-      <div>
-        <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }} id="theme-label">
-          Theme
-        </Typography.Text>
-        <Segmented
-          block
-          aria-labelledby="theme-label"
-          value={themeMode}
-          onChange={(v) => dispatch(setTheme(v))}
-          options={[
-            { value: 'light', label: 'Light', icon: <SunIcon /> },
-            { value: 'dark', label: 'Dark', icon: <MoonIcon /> },
-          ]}
-        />
-      </div>
-
-      <Dropdown menu={{ items: accountItems }} trigger={['click']} placement="topLeft">
-        <button type="button" className="qless-account" aria-haspopup="menu">
-          <UserAvatar name={user.name} />
-          <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-            <Typography.Text strong ellipsis style={{ display: 'block', fontSize: 12 }}>
-              {user.name}
-            </Typography.Text>
-            <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12 }}>
-              {user.organization?.name ?? user.email}
-            </Typography.Text>
-          </span>
-          <ChevronDownIcon style={{ fontSize: 10, color: token.colorTextTertiary }} />
-        </button>
-      </Dropdown>
-    </Flex>
-  );
-}
-
-function SiderBody({ onNavigate }) {
-  return (
-    <Flex vertical style={{ height: '100%' }}>
-      <Flex align="center" style={{ height: layout.headerHeight, padding: '0 16px 0 24px', flexShrink: 0 }}>
-        <BrandMark size={30} />
-      </Flex>
-      <div style={{ flex: 1, overflowY: 'auto', paddingTop: 4 }} className="qless-sider-scroll">
-        <SideMenu onNavigate={onNavigate} />
-      </div>
-      <SiderFooter />
-    </Flex>
-  );
-}
-
+// TaskFlow's layout: a header with the app name on the left and icon buttons on the right
+// (border-b px-4 py-3), the page below. Qless adds a side navigation, which becomes a
+// sheet on phones and tablets.
 export default function AppLayout() {
   useLiveUpdates();
-  const user = useSelector(selectUser);
-  const screens = Grid.useBreakpoint();
-  const isMobile = !screens.lg;
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const { token } = theme.useToken();
-  const accountItems = useAccountMenu();
+  const [navOpen, setNavOpen] = useState(false);
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <a href="#main" className="qless-skip">
+    <div className="min-h-svh bg-background">
+      <a href="#main" className={cn(buttonVariants(), 'qless-skip')}>
         Skip to main content
       </a>
-      {isMobile ? (
-        <Drawer
-          placement="left"
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          size={layout.siderWidth + 32}
-          closable={false}
-          styles={{ body: { padding: 0 } }}
-        >
-          <SiderBody onNavigate={() => setDrawerOpen(false)} />
-        </Drawer>
-      ) : (
-        <Sider
-          width={layout.siderWidth}
-          style={{ borderInlineEnd: `1px solid ${token.colorBorderSecondary}`, position: 'sticky', top: 0, height: '100vh' }}
-        >
-          <SiderBody />
-        </Sider>
-      )}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b bg-background px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={() => setNavOpen(true)}>
+            <MenuIcon aria-hidden />
+          </Button>
+          <BrandMark />
+        </div>
+        <div className="flex items-center gap-2">
+          <LiveStatus />
+          <NotificationBell />
+          <ThemeMenu />
+          <AccountMenu />
+        </div>
+      </header>
 
-      <Layout>
-        {/* Desktop: a slim bar for live status and notifications, top right where people look for them. */}
-        {!isMobile && (
-          <Header
-            style={{
-              position: 'sticky',
-              top: 0,
-              zIndex: 20,
-              height: layout.headerHeight,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: 16,
-              paddingInline: 24,
-              background: token.colorBgLayout,
-              borderBottom: `1px solid ${token.colorBorderSecondary}`,
-            }}
-          >
-            <LiveStatus />
-            <NotificationBell />
-          </Header>
-        )}
-        {/* Phones get a slim bar for the menu. */}
-        {isMobile && (
-          <Header
-            style={{
-              position: 'sticky',
-              top: 0,
-              zIndex: 20,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              borderBottom: `1px solid ${token.colorBorderSecondary}`,
-              paddingInline: 12,
-            }}
-          >
-            <Button type="text" aria-label="Toggle navigation" icon={<MenuIcon />} onClick={() => setDrawerOpen(true)} />
-            <BrandMark size={26} showName={false} />
-            <Flex align="center" gap={4} style={{ marginInlineStart: 'auto' }}>
-              <NotificationBell />
-              <Dropdown menu={{ items: accountItems }} trigger={['click']} placement="bottomRight">
-                <button
-                  type="button"
-                  className="qless-account is-compact"
-                  aria-haspopup="menu"
-                  aria-label={`Account: ${user.name}`}
-                >
-                  <UserAvatar name={user.name} />
-                </button>
-              </Dropdown>
-            </Flex>
-          </Header>
-        )}
+      <Sheet open={navOpen} onOpenChange={setNavOpen}>
+        <SheetContent side="left" className="w-64 gap-0 p-0">
+          <SheetHeader className="border-b px-4 py-3">
+            <SheetTitle>
+              <BrandMark />
+            </SheetTitle>
+          </SheetHeader>
+          <SideNav onNavigate={() => setNavOpen(false)} />
+        </SheetContent>
+      </Sheet>
 
-        <Content id="main" tabIndex={-1} style={{ padding: isMobile ? 16 : 24 }}>
-          <div style={{ maxWidth: layout.contentMaxWidth, margin: '0 auto' }}>
+      <div className="flex">
+        <aside
+          className="sticky top-[61px] hidden h-[calc(100svh-61px)] shrink-0 overflow-y-auto border-r lg:block"
+          style={{ width: layout.navWidth }}
+        >
+          <SideNav />
+        </aside>
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4">
+          <div className="mx-auto" style={{ maxWidth: layout.contentMaxWidth }}>
             <Outlet />
           </div>
-        </Content>
-      </Layout>
-    </Layout>
+        </main>
+      </div>
+    </div>
   );
 }

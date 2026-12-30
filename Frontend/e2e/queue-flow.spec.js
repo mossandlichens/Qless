@@ -12,9 +12,8 @@ test.describe('Queue flow', () => {
     await page.getByRole('button', { name: 'Issue walk-in token' }).click();
     const flyout = page.getByRole('dialog', { name: 'Issue walk-in token' });
     await expect(flyout).toBeVisible();
-    await page.getByLabel('Department').click();
-    await page.getByLabel('Department').fill('General');
-    await page.keyboard.press('Enter');
+    await flyout.getByLabel('Department').click();
+    await page.getByRole('option', { name: /General/ }).click();
     await page.getByLabel('Patient name').fill('Playwright Walker');
     await page.getByRole('switch').click();
     await flyout.getByRole('button', { name: 'Issue token' }).click();
@@ -61,7 +60,7 @@ test.describe('Queue flow', () => {
     await expect(page.getByText('Estimated wait')).toBeVisible();
 
     await page.getByRole('button', { name: 'Cancel token' }).click();
-    await page.getByRole('tooltip').getByRole('button', { name: 'Cancel token' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel token' }).click();
     await expect(page.getByText('Cancelled').first()).toBeVisible();
   });
 

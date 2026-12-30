@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Flex, Spin } from 'antd';
+import { Loading } from './design-system';
 import AppLayout from './layouts/AppLayout';
 import RequireAuth from './features/auth/RequireAuth';
 import LoginPage from './features/auth/LoginPage';
@@ -41,11 +41,7 @@ const PAGES = [
   ['profile', ProfilePage],
 ];
 
-const FullPageSpin = () => (
-  <Flex justify="center" align="center" style={{ minHeight: '60vh' }}>
-    <Spin size="large" />
-  </Flex>
-);
+const FullPageSpin = () => <Loading className="min-h-[60vh]" />;
 
 function Home() {
   const user = useSelector(selectUser);

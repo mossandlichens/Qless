@@ -1,21 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Badge, Button, Card, Col, Flex, Row, Skeleton, Typography, theme } from 'antd';
-import { ChevronRightIcon, HouseIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import {
-  LoadTag,
-  PageHeader,
-  PersonCell,
-  StatCard,
-  TokenCode,
-  chartColors,
-  chartColorsDark,
-  formatMinutes,
-  queueLoad,
-  useTerms,
-} from '../../design-system';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { ChevronRightIcon } from '../../design-system/icons';
+import { LoadTag, PageHeader, PersonCell, StatCard, TokenCode, formatMinutes, queueLoad, useTerms } from '../../design-system';
 import { selectUser } from '../auth/authSlice';
 import { useOverview } from '../queues/queueApi';
 import { useAnalytics } from './adminApi';
@@ -25,14 +17,14 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
 
+const tick = { fill: 'var(--muted-foreground)', fontSize: 12 };
+
 // Admin home. Designed to be understood in a few seconds:
 // one status line, three numbers, then which departments need attention.
 export default function OverviewPage() {
-  const { token } = theme.useToken();
   const terms = useTerms();
   const navigate = useNavigate();
   const user = useSelector(selectUser);
-  const mode = useSelector((st) => st.ui.themeMode);
   const { data: services, isLoading: loadingQueues } = useOverview();
   const { data: analytics, isLoading: loadingStats } = useAnalytics();
   const loading = loadingQueues || loadingStats;
@@ -49,194 +41,177 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
-        icon={HouseIcon}
         title={`${greeting()}, ${firstName}`}
         subtitle={`Here's what's happening at ${user.organization?.name ?? 'your organization'} right now.`}
       />
 
       {loading ? (
-        <Skeleton active />
+        <div className="grid gap-4">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       ) : (
-        <>
-          {/* Four plain cards: label, number, one colored line that says whether it's good or bad. */}
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12} xl={6}>
-              <StatCard
-                title="Waiting now"
-                value={waiting}
-                footer={`Across ${sorted.length} ${(sorted.length === 1 ? terms.service : terms.services).toLowerCase()}`}
-              />
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <StatCard
-                title="Being served"
-                value={serving}
-                footer={`${busyStaff} of ${analytics.byProvider.length} ${terms.providers.toLowerCase()} busy`}
-              />
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <StatCard
-                title="Finished today"
-                value={k?.completed ?? 0}
-                footer={`Typical wait ${formatMinutes(k?.avgWaitMinutes)}`}
-                footerTone="success"
-              />
-            </Col>
-            <Col xs={24} sm={12} xl={6}>
-              <StatCard
-                title="Busiest right now"
-                value={busiest && busiest.waitingCount ? busiest.name : 'All calm'}
-                footer={
-                  veryBusy.length
-                    ? `Very busy · about ${formatMinutes(busiest.estimatedWaitMinutes)} wait`
-                    : `All ${terms.services.toLowerCase()} running smoothly`
-                }
-                footerTone={veryBusy.length ? 'warning' : 'success'}
-              />
-            </Col>
-          </Row>
+        <div className="grid gap-4">
+          {/* Four plain cards: label, number, one line that says whether it's good or bad. */}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              title="Waiting now"
+              value={waiting}
+              footer={`Across ${sorted.length} ${(sorted.length === 1 ? terms.service : terms.services).toLowerCase()}`}
+            />
+            <StatCard
+              title="Being served"
+              value={serving}
+              footer={`${busyStaff} of ${analytics.byProvider.length} ${terms.providers.toLowerCase()} busy`}
+            />
+            <StatCard
+              title="Finished today"
+              value={k?.completed ?? 0}
+              footer={`Typical wait ${formatMinutes(k?.avgWaitMinutes)}`}
+              footerTone="success"
+            />
+            <StatCard
+              title="Busiest right now"
+              value={busiest && busiest.waitingCount ? busiest.name : 'All calm'}
+              footer={
+                veryBusy.length
+                  ? `Very busy · about ${formatMinutes(busiest.estimatedWaitMinutes)} wait`
+                  : `All ${terms.services.toLowerCase()} running smoothly`
+              }
+              footerTone={veryBusy.length ? 'error' : 'success'}
+            />
+          </div>
 
-          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-            <Col xs={24} xl={15}>
-              <Card
-                title={`${terms.services} right now`}
-                extra={<Typography.Text type="secondary">Busiest first</Typography.Text>}
-                styles={{ body: { padding: 0 } }}
-              >
+          <div className="grid items-start gap-4 xl:grid-cols-[3fr_2fr]">
+            <Card className="gap-0 pb-0">
+              <CardHeader className="pb-3">
+                <CardTitle>{`${terms.services} right now`}</CardTitle>
+                <CardAction className="text-muted-foreground">Busiest first</CardAction>
+              </CardHeader>
+              <ul>
                 {sorted.map((s) => {
                   const load = queueLoad(s.estimatedWaitMinutes);
                   return (
-                    <Flex
+                    <li
                       key={s.id}
-                      align="center"
-                      gap={16}
-                      wrap
                       onClick={() => navigate(`/app/queues?service=${s.id}`)}
-                      style={{ padding: '14px 20px', borderBottom: `1px solid ${token.colorBorderSecondary}`, cursor: 'pointer' }}
+                      className="flex cursor-pointer flex-wrap items-center gap-4 border-t px-4 py-3 hover:bg-muted/50"
                     >
-                      <div style={{ flex: '1 1 180px', minWidth: 0 }}>
-                        <Flex align="center" gap={8}>
-                          <Link to={`/app/queues?service=${s.id}`} style={{ fontWeight: 500 }}>
+                      <div className="min-w-0 flex-[1_1_180px]">
+                        <div className="flex items-center gap-2">
+                          <Link to={`/app/queues?service=${s.id}`} className="font-medium text-primary hover:underline">
                             {s.name}
                           </Link>
                           <LoadTag load={load} />
-                        </Flex>
-                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        </div>
+                        <div className="text-xs text-muted-foreground">
                           {s.nowServing.length ? (
                             <>
-                              Now serving <TokenCode code={s.nowServing[0].displayCode} size="sm" color={token.colorText} />
+                              Now serving <TokenCode code={s.nowServing[0].displayCode} size="sm" muted />
                               {s.nowServing[0].room && ` in ${s.nowServing[0].room}`}
                             </>
                           ) : (
                             'Nobody being served'
                           )}
-                        </Typography.Text>
+                        </div>
                       </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <Typography.Text strong style={{ fontSize: 18 }}>
-                          {s.waitingCount}
-                        </Typography.Text>
-                        <Typography.Text type="secondary"> waiting</Typography.Text>
-                        <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-                          about {formatMinutes(s.estimatedWaitMinutes)}
-                        </Typography.Text>
+                      <div className="text-right">
+                        <span className="text-lg font-medium tabular-nums">{s.waitingCount}</span>
+                        <span className="text-muted-foreground"> waiting</span>
+                        <span className="block text-xs text-muted-foreground">about {formatMinutes(s.estimatedWaitMinutes)}</span>
                       </div>
-                      <ChevronRightIcon style={{ color: token.colorTextQuaternary }} />
-                    </Flex>
+                      <ChevronRightIcon aria-hidden className="size-4 text-muted-foreground" />
+                    </li>
                   );
                 })}
-              </Card>
-            </Col>
+              </ul>
+            </Card>
 
-            <Col xs={24} xl={9}>
-              <Card title={`${terms.providers} today`} styles={{ body: { padding: 0 } }}>
+            <Card className="gap-0 pb-0">
+              <CardHeader className="pb-3">
+                <CardTitle>{`${terms.providers} today`}</CardTitle>
+              </CardHeader>
+              <ul>
                 {analytics.byProvider.map((p) => (
-                  <Flex
-                    key={p.id}
-                    align="center"
-                    gap={12}
-                    style={{ padding: '12px 20px', borderBottom: `1px solid ${token.colorBorderSecondary}` }}
-                  >
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <PersonCell name={p.name} subtitle={p.service} size="small" />
+                  <li key={p.id} className="flex items-center gap-3 border-t px-4 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <PersonCell name={p.name} subtitle={p.service} size="sm" />
                     </div>
-                    <Badge status={p.busy ? 'processing' : 'success'} text={p.busy ? 'Busy' : 'Free'} />
-                    <Typography.Text type="secondary" style={{ width: 70, textAlign: 'right', fontSize: 12 }}>
-                      {p.served} seen
-                    </Typography.Text>
-                  </Flex>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                      <span aria-hidden className={cn('size-2 rounded-full', p.busy ? 'bg-primary' : 'bg-muted-foreground')} />
+                      {p.busy ? 'Busy' : 'Free'}
+                    </span>
+                    <span className="w-16 text-right text-xs text-muted-foreground">{p.served} seen</span>
+                  </li>
                 ))}
-                <Flex justify="center" style={{ padding: 12 }}>
-                  <Button type="link" onClick={() => navigate('/app/staff')}>
-                    Manage staff
-                  </Button>
-                </Flex>
-              </Card>
-            </Col>
-          </Row>
+              </ul>
+              <div className="border-t p-1">
+                <Button variant="ghost" className="w-full" onClick={() => navigate('/app/staff')}>
+                  Manage staff
+                </Button>
+              </div>
+            </Card>
+          </div>
 
-          <Card
-            title="Arrivals today"
-            style={{ marginTop: 16 }}
-            extra={<Typography.Text type="secondary">People who joined a queue, by hour</Typography.Text>}
-          >
-            {/* The chart is a picture for sighted users; screen readers get the same numbers as a table. */}
-            <figure style={{ margin: 0 }} aria-labelledby="arrivals-caption">
-              <figcaption id="arrivals-caption" className="qless-sr-only">
-                Bar chart of people who joined a queue each hour today. The same data follows as a table.
-              </figcaption>
-              <div style={{ height: 220 }} aria-hidden="true">
-                <ResponsiveContainer>
-                  <BarChart accessibilityLayer={false} data={analytics.hourly} margin={{ left: -20, right: 8, top: 8 }}>
-                    <CartesianGrid vertical={false} stroke={token.colorBorderSecondary} />
-                    <XAxis
-                      dataKey="hour"
-                      tickFormatter={(h) => dayjs(h).format('h A')}
-                      stroke={token.colorTextTertiary}
-                      fontSize={12}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis allowDecimals={false} stroke={token.colorTextTertiary} fontSize={12} tickLine={false} axisLine={false} />
-                    <Tooltip
-                      cursor={{ fill: token.colorFillQuaternary }}
-                      labelFormatter={(h) => dayjs(h).format('h:00 – h:59 A')}
-                      formatter={(v) => [`${v} people`, 'Arrived']}
-                    />
-                    <Bar
-                      dataKey="issued"
-                      fill={(mode === 'dark' ? chartColorsDark : chartColors)[0]}
-                      radius={[6, 6, 0, 0]}
-                      maxBarSize={48}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-              {/* Wrapped: tables ignore the 1px size, so the hiding goes on a block. */}
-              <div className="qless-sr-only">
-                <table>
-                  <caption>Arrivals by hour today</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Hour</th>
-                      <th scope="col">People arrived</th>
-                      <th scope="col">Finished</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {analytics.hourly.map((h) => (
-                      <tr key={h.hour}>
-                        <th scope="row">{dayjs(h.hour).format('h A')}</th>
-                        <td>{h.issued}</td>
-                        <td>{h.completed}</td>
+          <Card>
+            <CardHeader>
+              <CardTitle>Arrivals today</CardTitle>
+              <CardDescription>People who joined a queue, by hour</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {/* The chart is a picture for sighted users; screen readers get the same numbers as a table. */}
+              <figure aria-labelledby="arrivals-caption">
+                <figcaption id="arrivals-caption" className="qless-sr-only">
+                  Bar chart of people who joined a queue each hour today. The same data follows as a table.
+                </figcaption>
+                <div className="h-56" aria-hidden="true">
+                  <ResponsiveContainer>
+                    <BarChart accessibilityLayer={false} data={analytics.hourly} margin={{ left: -20, right: 8, top: 8 }}>
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis dataKey="hour" tickFormatter={(h) => dayjs(h).format('h A')} tick={tick} tickLine={false} axisLine={false} />
+                      <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
+                      <Tooltip
+                        cursor={{ fill: 'var(--muted)' }}
+                        contentStyle={{
+                          background: 'var(--popover)',
+                          color: 'var(--popover-foreground)',
+                          border: '1px solid var(--border)',
+                          borderRadius: 'var(--radius)',
+                          fontSize: 12,
+                        }}
+                        labelFormatter={(h) => dayjs(h).format('h:00 – h:59 A')}
+                        formatter={(v) => [`${v} people`, 'Arrived']}
+                      />
+                      <Bar dataKey="issued" fill="var(--primary)" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                {/* Wrapped: tables ignore the 1px size, so the hiding goes on a block. */}
+                <div className="qless-sr-only">
+                  <table>
+                    <caption>Arrivals by hour today</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Hour</th>
+                        <th scope="col">People arrived</th>
+                        <th scope="col">Finished</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </figure>
+                    </thead>
+                    <tbody>
+                      {analytics.hourly.map((h) => (
+                        <tr key={h.hour}>
+                          <th scope="row">{dayjs(h.hour).format('h A')}</th>
+                          <td>{h.issued}</td>
+                          <td>{h.completed}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </figure>
+            </CardContent>
           </Card>
-        </>
+        </div>
       )}
     </>
   );

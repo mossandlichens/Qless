@@ -96,8 +96,8 @@ test('mobile', async ({ browser }) => {
   await shot(page, 'mobile-frontdesk-flyout');
   await page.keyboard.press('Escape');
   await page.getByRole('dialog', { name: 'Issue walk-in token' }).waitFor({ state: 'hidden' });
-  await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  await page.getByRole('menuitem', { name: 'Queues' }).waitFor();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.getByRole('link', { name: 'Queues' }).waitFor();
   await page.waitForTimeout(400);
   await shot(page, 'mobile-menu');
 
@@ -121,12 +121,4 @@ test('mobile', async ({ browser }) => {
   }
   await shot(page, 'mobile-customer-ticket');
   await context.close();
-});
-
-test('design system', async ({ page }) => {
-  await page.setViewportSize({ width: 1200, height: 900 });
-  await page.goto(process.env.DS_PREVIEW_URL);
-  await page.waitForFunction(() => [...document.querySelectorAll('iframe')].every((f) => f.contentDocument?.body?.innerText.trim()));
-  await page.waitForTimeout(1500);
-  await shot(page, 'design-system', true);
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Card, Col, Flex, Row, Typography, theme } from 'antd';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LightbulbIcon, XIcon } from '../icons';
 
 const isDismissed = (key) => {
@@ -13,7 +14,6 @@ const isDismissed = (key) => {
 // A short numbered guide shown at the top of a page for first-time users.
 // Dismissal is remembered per page on this device.
 export default function HowItWorks({ id, title = 'How it works', steps }) {
-  const { token } = theme.useToken();
   const [hidden, setHidden] = useState(() => isDismissed(id));
   if (hidden) return null;
 
@@ -27,52 +27,34 @@ export default function HowItWorks({ id, title = 'How it works', steps }) {
   };
 
   return (
-    <Card
-      size="small"
-      style={{ marginBottom: 16, background: token.colorPrimaryBg, borderColor: token.colorPrimaryBorder }}
-      styles={{ body: { padding: '16px 20px' } }}
-    >
-      <Flex justify="space-between" align="center" style={{ marginBottom: 12 }}>
-        <Flex gap={8} align="center">
-          <LightbulbIcon style={{ color: token.colorPrimary }} />
-          <Typography.Text strong>{title}</Typography.Text>
-        </Flex>
-        <Button type="text" size="small" icon={<XIcon />} onClick={dismiss}>
-          Got it
-        </Button>
-      </Flex>
-      <Row gutter={[16, 12]}>
-        {steps.map((s, i) => (
-          <Col key={s.title} xs={24} md={24 / Math.min(steps.length, 4)}>
-            <Flex gap={12} align="flex-start">
-              <Flex
-                align="center"
-                justify="center"
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
-                  background: token.colorPrimary,
-                  color: '#fff',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  flexShrink: 0,
-                }}
-              >
+    <Card size="sm" className="mb-4">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-1.5">
+          <LightbulbIcon aria-hidden className="size-4 text-muted-foreground" />
+          {title}
+        </CardTitle>
+        <CardAction>
+          <Button variant="ghost" size="sm" onClick={dismiss}>
+            <XIcon aria-hidden data-icon="inline-start" />
+            Got it
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <ol className="grid gap-3 md:grid-flow-col md:auto-cols-fr">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex items-start gap-3">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
                 {i + 1}
-              </Flex>
+              </span>
               <div>
-                <Typography.Text strong style={{ display: 'block' }}>
-                  {s.title}
-                </Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {s.text}
-                </Typography.Text>
+                <div className="font-medium">{s.title}</div>
+                <div className="text-xs text-muted-foreground">{s.text}</div>
               </div>
-            </Flex>
-          </Col>
-        ))}
-      </Row>
+            </li>
+          ))}
+        </ol>
+      </CardContent>
     </Card>
   );
 }

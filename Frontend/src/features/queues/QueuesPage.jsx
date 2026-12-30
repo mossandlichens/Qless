@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Badge, Button, Card, Collapse, Flex, Segmented, Skeleton, Table, Typography } from 'antd';
-import { ListOrderedIcon, MegaphoneIcon } from '../../design-system/icons';
 import dayjs from 'dayjs';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ChevronDownIcon, MegaphoneIcon } from '../../design-system/icons';
 import {
   EmptyState,
   HowItWorks,
@@ -11,7 +18,6 @@ import {
   PriorityTag,
   StatusTag,
   TokenCode,
-  ToneTag,
   formatMinutes,
   formatTime,
   useTerms,
@@ -19,6 +25,15 @@ import {
 import { useCallNext, useManage, useOverview } from './queueApi';
 import TokenActions from './TokenActions';
 import TokenDrawer from './TokenDrawer';
+
+// The token code opens the details sheet; the whole row does too, for mouse users.
+function CodeLink({ code, onOpen }) {
+  return (
+    <button type="button" onClick={(e) => (e.stopPropagation(), onOpen())} aria-label={`${code} details`} className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+      <TokenCode code={code} size="sm" />
+    </button>
+  );
+}
 
 export default function QueuesPage() {
   const terms = useTerms();
@@ -28,74 +43,24 @@ export default function QueuesPage() {
   const { data, isLoading } = useManage(serviceId);
   const callNext = useCallNext();
   const [selectedId, setSelectedId] = useState(null);
+  const [finishedPage, setFinishedPage] = useState(0);
   const all = useMemo(() => [...(data?.active ?? []), ...(data?.finished ?? [])], [data]);
   const selected = all.find((t) => t.id === selectedId);
 
-  const position = (t) => (data?.active ?? []).filter((x) => x.status === 'WAITING').indexOf(t) + 1;
+  const waiting = (data?.active ?? []).filter((x) => x.status === 'WAITING');
+  const position = (t) => waiting.indexOf(t) + 1;
 
-  const columns = [
-    {
-      title: '#',
-      key: 'pos',
-      width: 56,
-      render: (_, t) => (t.status === 'WAITING' ? <Typography.Text type="secondary">{position(t)}</Typography.Text> : <Badge status="processing" />),
-    },
-    {
-      title: 'Token',
-      dataIndex: 'displayCode',
-      width: 110,
-      render: (c, t) => (
-        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setSelectedId(t.id)} aria-label={`${c} details`}>
-          <TokenCode code={c} size="sm" />
-        </Button>
-      ),
-    },
-    {
-      title: terms.customer,
-      key: 'customer',
-      render: (_, t) => (
-        <Flex align="center" gap={8} wrap>
-          <PersonCell name={t.customerName} subtitle={t.customerPhone} size="small" />
-          <PriorityTag priority={t.priority} />
-        </Flex>
-      ),
-    },
-    { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag status={s} /> },
-    {
-      title: 'Waited',
-      key: 'wait',
-      responsive: ['sm'],
-      render: (_, t) => formatMinutes(dayjs(t.calledAt ?? undefined).diff(t.createdAt, 'minute', true)),
-    },
-    { title: '', key: 'actions', align: 'right', render: (_, t) => <TokenActions token={t} /> },
-  ];
-
-  const finishedColumns = [
-    {
-      title: 'Token',
-      dataIndex: 'displayCode',
-      render: (c, t) => (
-        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setSelectedId(t.id)} aria-label={`${c} details`}>
-          <TokenCode code={c} size="sm" />
-        </Button>
-      ),
-    },
-    { title: terms.customer, dataIndex: 'customerName' },
-    { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag status={s} /> },
-    { title: terms.provider, dataIndex: ['provider', 'name'], render: (n) => n ?? '—', responsive: ['md'] },
-    { title: 'Finished', key: 'at', render: (_, t) => formatTime(t.completedAt ?? t.updatedAt) },
-  ];
-
-  if (loadingOverview) return <Skeleton active />;
+  if (loadingOverview) return <Skeleton className="h-64 w-full" />;
   if (!overview?.length) return <EmptyState title={`No ${terms.services.toLowerCase()} to manage`} />;
+
+  const finished = data?.finished ?? [];
+  const PAGE = 10;
+  const finishedRows = finished.slice(finishedPage * PAGE, finishedPage * PAGE + PAGE);
+  const pages = Math.ceil(finished.length / PAGE);
 
   return (
     <>
-      <PageHeader
-        icon={ListOrderedIcon}
-        title="Queues"
-        subtitle={`Pick a ${terms.service.toLowerCase()} to see who is waiting and call the next person.`}
-      />
+      <PageHeader title="Queues" subtitle={`Pick a ${terms.service.toLowerCase()} to see who is waiting and call the next person.`} />
       <HowItWorks
         id="queues"
         steps={[
@@ -105,80 +70,140 @@ export default function QueuesPage() {
         ]}
       />
 
-      <div style={{ overflowX: 'auto', marginBottom: 16 }}>
-        <Segmented
-          value={serviceId}
-          onChange={(v) => setParams({ service: v })}
-          options={overview.map((s) => ({
-            value: s.id,
-            label: (
-              <Flex align="center" gap={8}>
+      <Tabs value={serviceId} onValueChange={(v) => (setParams({ service: v }), setFinishedPage(0))} className="mb-4">
+        <div className="max-w-full overflow-x-auto">
+          <TabsList aria-label={terms.services}>
+            {overview.map((s) => (
+              <TabsTrigger key={s.id} value={s.id} className="px-2">
                 {s.name}
                 {/* Waiting count as a secondary badge, like TaskFlow's column counts. */}
-                <ToneTag tone="neutral" style={{ marginInlineEnd: 0 }}>
+                <Badge variant="secondary" className="bg-background group-data-active:bg-muted">
                   {s.waitingCount}
-                </ToneTag>
-              </Flex>
-            ),
-          }))}
-        />
-      </div>
+                </Badge>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+      </Tabs>
 
       {isLoading || !data ? (
-        <Skeleton active />
+        <Skeleton className="h-64 w-full" />
       ) : (
-        <Flex vertical gap={16}>
-
-          <Card
-            title={
-              <Flex vertical style={{ padding: '8px 0' }}>
-                <span>{data.service.name}</span>
-                <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
-                  {data.waitingCount} waiting · about {formatMinutes(data.estimatedWaitMinutes)} · {data.completedCount} finished today
-                </Typography.Text>
-              </Flex>
-            }
-            extra={
-              <Button type="primary" icon={<MegaphoneIcon />} disabled={!data.waitingCount} loading={callNext.isPending} onClick={() => callNext.mutate(serviceId)}>
-                Call next
-              </Button>
-            }
-            styles={{ body: { padding: 0 } }}
-          >
-            <Table
-              rowKey="id"
-              columns={columns}
-              dataSource={data.active}
-              pagination={false}
-              onRow={(t) => ({ onClick: () => setSelectedId(t.id), style: { cursor: 'pointer' } })}
-              locale={{ emptyText: <EmptyState title="Queue is clear" description="New tokens will appear here instantly." /> }}
-              scroll={{ x: 'max-content' }}
-            />
+        <div className="flex flex-col gap-4">
+          <Card className="pb-0">
+            <CardHeader>
+              <CardTitle>{data.service.name}</CardTitle>
+              <CardDescription>
+                {data.waitingCount} waiting · about {formatMinutes(data.estimatedWaitMinutes)} · {data.completedCount} finished today
+              </CardDescription>
+              <CardAction>
+                <Button disabled={!data.waitingCount || callNext.isPending} onClick={() => callNext.mutate(serviceId)}>
+                  {callNext.isPending ? <Spinner data-icon="inline-start" /> : <MegaphoneIcon aria-hidden data-icon="inline-start" />}
+                  Call next
+                </Button>
+              </CardAction>
+            </CardHeader>
+            {data.active.length ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12 pl-4">#</TableHead>
+                    <TableHead>Token</TableHead>
+                    <TableHead>{terms.customer}</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="hidden sm:table-cell">Waited</TableHead>
+                    <TableHead className="pr-4">
+                      <span className="qless-sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.active.map((t) => (
+                    <TableRow key={t.id} className="cursor-pointer" onClick={() => setSelectedId(t.id)}>
+                      <TableCell className="pl-4 text-muted-foreground">
+                        {t.status === 'WAITING' ? position(t) : <span role="img" aria-label="Being served" className="inline-block size-2 rounded-full bg-primary" />}
+                      </TableCell>
+                      <TableCell>
+                        <CodeLink code={t.displayCode} onOpen={() => setSelectedId(t.id)} />
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <PersonCell name={t.customerName} subtitle={t.customerPhone} size="sm" />
+                          <PriorityTag priority={t.priority} />
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <StatusTag status={t.status} />
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">{formatMinutes(dayjs(t.calledAt ?? undefined).diff(t.createdAt, 'minute', true))}</TableCell>
+                      <TableCell className="pr-4 text-right">
+                        <TokenActions token={t} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <CardContent className="pb-4">
+                <EmptyState title="Queue is clear" description="New tokens will appear here instantly." />
+              </CardContent>
+            )}
           </Card>
 
-          <Card styles={{ body: { padding: 0 } }}>
-            <Collapse
-              ghost
-              items={[
-              {
-                key: 'finished',
-                label: `Already finished today (${data.finished.length})`,
-                children: (
-                  <Table
-                    rowKey="id"
-                    size="small"
-                    columns={finishedColumns}
-                    dataSource={data.finished}
-                    pagination={{ pageSize: 10, showSizeChanger: false }}
-                    onRow={(t) => ({ onClick: () => setSelectedId(t.id), style: { cursor: 'pointer' } })}
-                    scroll={{ x: 'max-content' }}
-                  />
-                ),
-              },
-            ]}
-            />
-          </Card>
-        </Flex>
+          <Collapsible className="rounded-xl bg-card ring-1 ring-foreground/10">
+            <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 font-medium outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50">
+              {`Already finished today (${finished.length})`}
+              <ChevronDownIcon aria-hidden className="size-4 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              {finished.length ? (
+                <>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="pl-4">Token</TableHead>
+                        <TableHead>{terms.customer}</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="hidden md:table-cell">{terms.provider}</TableHead>
+                        <TableHead className="pr-4">Finished</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {finishedRows.map((t) => (
+                        <TableRow key={t.id} className="cursor-pointer" onClick={() => setSelectedId(t.id)}>
+                          <TableCell className="pl-4">
+                            <CodeLink code={t.displayCode} onOpen={() => setSelectedId(t.id)} />
+                          </TableCell>
+                          <TableCell>{t.customerName}</TableCell>
+                          <TableCell>
+                            <StatusTag status={t.status} />
+                          </TableCell>
+                          <TableCell className="hidden md:table-cell">{t.provider?.name ?? '—'}</TableCell>
+                          <TableCell className="pr-4">{formatTime(t.completedAt ?? t.updatedAt)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                  {pages > 1 && (
+                    <div className="flex items-center justify-end gap-2 border-t px-4 py-2">
+                      <span className="text-muted-foreground">
+                        Page {finishedPage + 1} of {pages}
+                      </span>
+                      <Button variant="outline" size="sm" disabled={finishedPage === 0} onClick={() => setFinishedPage((p) => p - 1)}>
+                        Previous
+                      </Button>
+                      <Button variant="outline" size="sm" disabled={finishedPage >= pages - 1} onClick={() => setFinishedPage((p) => p + 1)}>
+                        Next
+                      </Button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="px-4 pb-4 text-muted-foreground">Nothing finished yet today.</p>
+              )}
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
       )}
       <TokenDrawer token={selected ? { ...selected, service: data?.service } : null} onClose={() => setSelectedId(null)} />
     </>

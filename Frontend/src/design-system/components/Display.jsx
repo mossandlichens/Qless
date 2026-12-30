@@ -1,39 +1,28 @@
 import { useId } from 'react';
-import { Avatar, Badge, Empty, Flex, Typography, theme } from 'antd';
-import { brand, chartColors, font } from '../tokens';
+import { Avatar, AvatarBadge, AvatarFallback } from '@/components/ui/avatar';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
+import { avatarColors, brand } from '../tokens';
 
-// Ticket code in semibold Geist with tabular digits, the most important glyph in the product.
-export function TokenCode({ code, size = 'md', color }) {
-  const { token } = theme.useToken();
-  // Large sizes shrink on narrow screens so codes never overflow at 320px (400% zoom).
-  const sizes = { sm: 15, md: 20, lg: 'clamp(28px, 10vw, 40px)', xl: 'clamp(40px, 14vw, 72px)' };
+// Ticket code: semibold Geist with tabular digits, the most important glyph in the product.
+// It takes the primary colour unless `muted`. Large sizes shrink on narrow screens (320px).
+const CODE_SIZES = { sm: 'text-sm', md: 'text-lg', lg: 'text-[clamp(28px,10vw,40px)]', xl: 'text-[clamp(40px,14vw,72px)] tracking-wider' };
+export function TokenCode({ code, size = 'md', muted, className }) {
   return (
-    <span
-      style={{
-        fontFamily: font.mono,
-        fontWeight: 600,
-        fontVariantNumeric: 'tabular-nums',
-        fontSize: sizes[size],
-        letterSpacing: size === 'xl' ? '0.04em' : '0.02em',
-        color: color ?? token.colorPrimaryText,
-        lineHeight: 1,
-        whiteSpace: 'nowrap',
-      }}
-    >
+    <span className={cn('leading-none font-semibold whitespace-nowrap tabular-nums', CODE_SIZES[size], muted ? 'text-foreground' : 'text-primary', className)}>
       {code}
     </span>
   );
 }
 
-// Pulsing indicator that tells the user data is streaming live.
-export function LiveBadge({ text = 'Live' }) {
+// Pulsing dot that tells people data is streaming live.
+export function LiveBadge({ text = 'Live', offline }) {
   return (
-    <Flex align="center" gap={8} className="qless-live">
+    <span className={cn('qless-live inline-flex items-center gap-2 text-xs font-medium text-muted-foreground', offline && 'is-offline')}>
       <span className="qless-live-dot" />
-      <Typography.Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
-        {text}
-      </Typography.Text>
-    </Flex>
+      {text}
+    </span>
   );
 }
 
@@ -46,61 +35,60 @@ const initials = (name = '') =>
     .join('')
     .toUpperCase();
 
-const colorFor = (name = '') => chartColors[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % chartColors.length];
+const colorFor = (name = '') => avatarColors[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % avatarColors.length];
 
+// Initials on a stable colour. Decorative: the person's name is always shown next to it.
 export function UserAvatar({ name, size = 'default', online }) {
-  const avatar = (
-    // Decorative: the person's name is always shown next to the avatar.
-    <Avatar aria-hidden="true" size={size} style={{ background: colorFor(name), fontWeight: 500, flexShrink: 0 }}>
-      {initials(name)}
+  return (
+    <Avatar size={size} aria-hidden="true">
+      <AvatarFallback className="font-medium text-white" style={{ background: colorFor(name) }}>
+        {initials(name)}
+      </AvatarFallback>
+      {online !== undefined && <AvatarBadge className={online ? 'bg-green-600' : 'bg-muted-foreground'} />}
     </Avatar>
   );
-  return online === undefined ? avatar : <Badge dot status={online ? 'success' : 'default'} offset={[-4, 28]}>{avatar}</Badge>;
 }
 
 export function PersonCell({ name, subtitle, size = 'default' }) {
   return (
-    <Flex align="center" gap={8} style={{ minWidth: 0 }}>
+    <div className="flex min-w-0 items-center gap-2">
       <UserAvatar name={name} size={size} />
-      <div style={{ minWidth: 0 }}>
-        <Typography.Text strong ellipsis style={{ display: 'block' }}>
-          {name}
-        </Typography.Text>
-        {subtitle && (
-          <Typography.Text type="secondary" ellipsis style={{ fontSize: 12, display: 'block' }}>
-            {subtitle}
-          </Typography.Text>
-        )}
+      <div className="min-w-0">
+        <div className="truncate font-medium">{name}</div>
+        {subtitle && <div className="truncate text-xs text-muted-foreground">{subtitle}</div>}
       </div>
-    </Flex>
+    </div>
   );
 }
 
-export function EmptyState({ title, description, action, image = Empty.PRESENTED_IMAGE_SIMPLE }) {
+// Empty data, TaskFlow style: a dashed box that says what will appear and what to do.
+export function EmptyState({ title, description, action, className }) {
   return (
-    <Empty
-      image={image}
-      className="qless-empty"
-      style={{ margin: 0 }}
-      description={
-        <Flex vertical gap={2}>
-          <Typography.Text strong>{title}</Typography.Text>
-          {description && <Typography.Text type="secondary">{description}</Typography.Text>}
-        </Flex>
-      }
-    >
-      {action}
+    <Empty className={cn('border border-dashed p-6', className)}>
+      <EmptyHeader>
+        <EmptyTitle className="text-sm">{title}</EmptyTitle>
+        {description && <EmptyDescription>{description}</EmptyDescription>}
+      </EmptyHeader>
+      {action && <EmptyContent>{action}</EmptyContent>}
     </Empty>
   );
 }
 
-export function BrandMark({ size = 32, showName = true, inverted = false }) {
+export function Loading({ className }) {
+  return (
+    <div className={cn('flex min-h-[40vh] items-center justify-center text-muted-foreground', className)}>
+      <Spinner className="size-6" />
+    </div>
+  );
+}
+
+export function BrandMark({ size = 28, showName = true, inverted = false }) {
   // Unique gradient id so several marks on one page don't clash.
-  const gradientId = `qless-bg-${useId().replace(/[^\w-]/g, "")}`;
+  const gradientId = `qless-bg-${useId().replace(/[^\w-]/g, '')}`;
   // On blue grounds (inverted) the tile turns white and the Q blue.
   const ink = inverted ? brand.primary : '#fff';
   return (
-    <Flex align="center" gap={8}>
+    <span className="inline-flex items-center gap-2">
       {/* The Q's tail is a line of people leaving the queue. Same artwork as docs/brand/qless-mark.svg. */}
       <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
         <defs>
@@ -115,11 +103,8 @@ export function BrandMark({ size = 32, showName = true, inverted = false }) {
         <circle cx="23.4" cy="23.4" r="1.7" fill={ink} fillOpacity="0.8" />
         <circle cx="26.3" cy="26.3" r="1.2" fill={ink} fillOpacity="0.55" />
       </svg>
-      {showName && (
-        <span style={{ fontWeight: 600, fontSize: Math.round(size * 0.56), letterSpacing: '-0.025em', color: inverted ? '#fff' : undefined }}>
-          Qless
-        </span>
-      )}
-    </Flex>
+      {/* The app name, as TaskFlow writes it: 18px, semibold, tight tracking. */}
+      {showName && <span className={cn('text-lg font-semibold tracking-tight', inverted && 'text-white')}>Qless</span>}
+    </span>
   );
 }

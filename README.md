@@ -17,7 +17,7 @@ Queue management for any business where people wait: hospitals, salons, service 
 
 | Layer | Tech |
 |---|---|
-| Frontend | React 19 + Vite, **Ant Design v6** + Lucide icons, Geist font ([Shared Design System](shared-design/DESIGN.md)), Recharts, Tailwind CSS (layout utilities only), Redux Toolkit (auth, UI prefs), TanStack Query (server data) |
+| Frontend | React 19 + Vite, **shadcn/ui** (base-nova, from TaskFlow) on Base UI, Tailwind CSS 4, Lucide icons, Geist font ([Shared Design System](shared-design/DESIGN.md)), Sonner toasts, Recharts, Redux Toolkit (auth, UI prefs), TanStack Query (server data) |
 | Backend | Node.js + Express 5, Zod validation |
 | Database | PostgreSQL + Prisma ORM |
 | Auth | JWT access token (15 min, in memory) + rotating refresh token (httpOnly cookie, hashed in DB); role is re-checked against the DB on every request |
@@ -49,9 +49,7 @@ From the **Salon** demo (Luxe & Co. Hair Studio). Regenerate them with `cd Front
 |---|---|---|---|---|---|---|
 | ![Mobile sign-in](docs/screenshots/mobile-login.png) | ![Mobile front desk](docs/screenshots/mobile-frontdesk.png) | ![Mobile walk-in token flyout](docs/screenshots/mobile-frontdesk-flyout.png) | ![Mobile navigation drawer](docs/screenshots/mobile-menu.png) | ![Mobile stylist queue](docs/screenshots/mobile-stylist-queue.png) | ![Mobile admin dashboard](docs/screenshots/mobile-admin-dashboard.png) | ![Mobile customer ticket](docs/screenshots/mobile-customer-ticket.png) |
 
-**Design system** ([DESIGN.md](DESIGN.md))
-
-![Design system: colour tokens, cover, status tags, ticket codes, stat and queue cards](docs/screenshots/design-system.png)
+**Design system:** Qless uses the team's [Shared Design System](shared-design/DESIGN.md), which is TaskFlow's shadcn/ui components with Qless blue as the only change ([readable version](https://claude.ai/artifact/4zUvciXm9VzMEwfAUf1rQ3)). Qless specifics are in [DESIGN.md](DESIGN.md).
 
 ## Accessibility
 

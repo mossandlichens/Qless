@@ -1,4 +1,4 @@
-import { Table, Typography, theme } from 'antd';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CircleCheckBigIcon, MinusIcon } from '../../design-system/icons';
 import { RoleTag, useTerms } from '../../design-system';
 
@@ -19,29 +19,35 @@ const CAPABILITIES = [
 const ROLES = ['ADMIN', 'RECEPTIONIST', 'PROVIDER', 'CUSTOMER'];
 
 export default function AccessMatrix() {
-  const { token } = theme.useToken();
   const terms = useTerms();
   return (
-    <Table
-      size="small"
-      rowKey="key"
-      pagination={false}
-      dataSource={CAPABILITIES}
-      scroll={{ x: 'max-content' }}
-      columns={[
-        { title: 'Capability', dataIndex: 'label', render: (l) => <Typography.Text>{l.replace('services', terms.services.toLowerCase())}</Typography.Text> },
-        ...ROLES.map((role) => ({
-          title: <RoleTag role={role} />,
-          key: role,
-          align: 'center',
-          render: (_, c) =>
-            c.roles.includes(role) ? (
-              <CircleCheckBigIcon role="img" style={{ color: token.colorSuccess }} aria-label="Allowed" />
-            ) : (
-              <MinusIcon style={{ color: token.colorTextQuaternary }} aria-label="Not allowed" />
-            ),
-        })),
-      ]}
-    />
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="pl-4">Capability</TableHead>
+          {ROLES.map((role) => (
+            <TableHead key={role} className="text-center">
+              <RoleTag role={role} />
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {CAPABILITIES.map((c) => (
+          <TableRow key={c.key}>
+            <TableCell className="pl-4">{c.label.replace('services', terms.services.toLowerCase())}</TableCell>
+            {ROLES.map((role) => (
+              <TableCell key={role} className="text-center">
+                {c.roles.includes(role) ? (
+                  <CircleCheckBigIcon role="img" aria-label="Allowed" className="inline size-4 text-primary" />
+                ) : (
+                  <MinusIcon role="img" aria-label="Not allowed" className="inline size-4 text-muted-foreground" />
+                )}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

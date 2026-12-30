@@ -1,49 +1,58 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Col, Descriptions, Flex, Input, Modal, Row, Segmented, Skeleton, Tag, Typography, theme } from 'antd';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import { ChevronRightIcon, CirclePlusIcon, ClockIcon, MapPinIcon, PhoneIcon, SearchIcon, UsersIcon } from '../../design-system/icons';
 import { EmptyState, HowItWorks, INDUSTRIES, PageHeader, ToneTag, TokenCode, formatMinutes, termsFor } from '../../design-system';
 import { useBookToken, useMyTokens, useOrganizations } from './customerApi';
 
 const ACTIVE = ['WAITING', 'CALLED', 'SERVING'];
-
-function waitTone(token, minutes) {
-  if (minutes <= 10) return token.colorSuccessText;
-  if (minutes <= 30) return token.colorWarningText;
-  return token.colorErrorText;
-}
+const waitText = (minutes) => (minutes < 1 ? 'No wait' : `about ${formatMinutes(minutes)}`);
 
 // One line per service: what it is, then the wait and the action, always in the same places.
+// Long waits are marked in the destructive colour, with the words beside it.
 function ServiceRow({ service, org, held, onBook }) {
-  const { token } = theme.useToken();
   const wait = service.estimatedWaitMinutes;
   return (
-    <div style={{ padding: '14px 0', borderTop: `1px solid ${token.colorBorderSecondary}` }}>
-      <Typography.Text strong>{service.name}</Typography.Text>
-      {service.description && (
-        <Typography.Paragraph type="secondary" ellipsis style={{ margin: 0, fontSize: 12 }}>
-          {service.description}
-        </Typography.Paragraph>
-      )}
-      <Flex justify="space-between" align="center" gap={12} wrap style={{ marginTop: 10 }}>
-        <Flex gap={12} align="center" wrap>
-          <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-            <UsersIcon /> {service.waitingCount} waiting
-          </Typography.Text>
-          <Typography.Text style={{ fontSize: 12, whiteSpace: 'nowrap', color: waitTone(token, wait) }}>
-            <ClockIcon /> {wait < 1 ? 'No wait' : `about ${formatMinutes(wait)}`}
-          </Typography.Text>
-        </Flex>
+    <div className="flex flex-col gap-2 border-t pt-3">
+      <div className="min-w-0">
+        <div className="font-medium">{service.name}</div>
+        {service.description && <p className="truncate text-xs text-muted-foreground">{service.description}</p>}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-muted-foreground">
+            <UsersIcon aria-hidden /> {service.waitingCount} waiting
+          </span>
+          <span className={cn('inline-flex items-center gap-1 font-medium whitespace-nowrap', wait > 30 ? 'text-destructive' : 'text-foreground')}>
+            <ClockIcon aria-hidden /> {waitText(wait)}
+          </span>
+        </div>
         {held ? (
-          <ToneTag tone="blue" style={{ marginInlineEnd: 0 }}>
-            You hold {held.displayCode}
-          </ToneTag>
+          <ToneTag variant="default">You hold {held.displayCode}</ToneTag>
         ) : (
-          <Button icon={<CirclePlusIcon />} onClick={() => onBook(service, org)}>
+          <Button variant="outline" onClick={() => onBook(service, org)}>
+            <CirclePlusIcon aria-hidden data-icon="inline-start" />
             Get token
           </Button>
         )}
-      </Flex>
+      </div>
+    </div>
+  );
+}
+
+function Detail({ label, children }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium">{children}</dd>
     </div>
   );
 }
@@ -69,137 +78,146 @@ export default function BookPage() {
 
   return (
     <>
-      <PageHeader icon={CirclePlusIcon} title="Book a token" subtitle="See how long the wait is and save your place before you arrive." />
+      <PageHeader title="Book a token" subtitle="See how long the wait is and save your place before you arrive." />
       <HowItWorks
         id="book"
         steps={[
-          { title: 'Pick a place', text: 'Green times are short, red times are long.' },
+          { title: 'Pick a place', text: 'Short waits say "No wait"; long ones are marked in red.' },
           { title: 'Get a token', text: 'You get a number and your place in line.' },
           { title: 'Relax', text: "We'll tell you when you're almost up and when it's your turn." },
         ]}
       />
 
       {active.length > 0 && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          title={`You have ${active.length} active token${active.length > 1 ? 's' : ''}`}
-          description={
-            <Flex gap={8} wrap>
-              {active.map((t) => (
-                <Button
-                  key={t.id}
-                  size="small"
-                  icon={<ChevronRightIcon />}
-                  iconPlacement="end"
-                  style={{ height: 'auto', maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}
-                  onClick={() => navigate(`/app/my-tokens/${t.id}`)}
-                >
-                  {t.displayCode} · {t.service.name} · {t.status === 'WAITING' ? `#${t.position} in line` : t.status.toLowerCase()}
-                </Button>
-              ))}
-            </Flex>
-          }
-        />
-      )}
-
-      <Flex gap={12} wrap style={{ marginBottom: 16 }}>
-        <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
-          <Segmented
-            value={industry}
-            onChange={setIndustry}
-            options={[
-              { value: 'ALL', label: 'All places' },
-              ...['HEALTHCARE', 'SALON', 'SERVICE_CENTER', 'BANK'].map((k) => {
-                const { label, icon: Icon } = INDUSTRIES[k];
-                return { value: k, label, icon: <Icon /> };
-              }),
-            ]}
-          />
-        </div>
-        <Input
-          allowClear
-          prefix={<SearchIcon />}
-          aria-label="Search places and services"
-          placeholder="Search a place, service or area"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          style={{ width: 300, maxWidth: '100%', marginInlineStart: 'auto' }}
-        />
-      </Flex>
-
-      {isLoading ? (
-        <Skeleton active />
-      ) : orgs?.length ? (
-        <Row gutter={[16, 16]}>
-          {orgs.map((org) => {
-            const { icon: Icon, label } = termsFor(org.industry);
-            return (
-              <Col key={org.id} xs={24} xl={12}>
-                <Card style={{ height: '100%' }}>
-                  <Flex gap={12} align="flex-start" style={{ marginBottom: 8 }}>
-                    <Flex align="center" justify="center" style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--ant-color-primary-bg)', color: 'var(--ant-color-primary)', fontSize: 20, flexShrink: 0 }}>
-                      <Icon />
-                    </Flex>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <Flex justify="space-between" gap={8} wrap>
-                        <Typography.Title level={5} style={{ margin: 0 }}>
-                          {org.name}
-                        </Typography.Title>
-                        <Tag>{label}</Tag>
-                      </Flex>
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                        <MapPinIcon /> {org.address}
-                      </Typography.Text>
-                      {org.phone && (
-                        <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
-                          <PhoneIcon /> {org.phone}
-                        </Typography.Text>
-                      )}
-                    </div>
-                  </Flex>
-                  {org.services.map((s) => (
-                    <ServiceRow key={s.id} service={s} org={org} held={heldFor(s.id)} onBook={(service) => setConfirming({ service, org })} />
-                  ))}
-                </Card>
-              </Col>
-            );
-          })}
-        </Row>
-      ) : (
-        <Card>
-          <EmptyState title="No places match your search" description="Try another name or category." />
+        <Card size="sm" className="mb-4">
+          <CardHeader>
+            <CardTitle>{`You have ${active.length} active token${active.length > 1 ? 's' : ''}`}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {active.map((t) => (
+              <Button
+                key={t.id}
+                variant="outline"
+                className="h-auto max-w-full py-1.5 text-left whitespace-normal"
+                onClick={() => navigate(`/app/my-tokens/${t.id}`)}
+              >
+                {t.displayCode} · {t.service.name} · {t.status === 'WAITING' ? `#${t.position} in line` : t.status.toLowerCase()}
+                <ChevronRightIcon aria-hidden data-icon="inline-end" />
+              </Button>
+            ))}
+          </CardContent>
         </Card>
       )}
 
-      <Modal
-        open={!!confirming}
-        title="Confirm your token"
-        okText="Book token"
-        okButtonProps={{ icon: <CirclePlusIcon /> }}
-        confirmLoading={book.isPending}
-        onOk={onConfirm}
-        onCancel={() => setConfirming(null)}
-        destroyOnHidden
-      >
-        {confirming && (
-          <>
-            <Descriptions column={1} bordered size="small" style={{ marginTop: 16 }}>
-              <Descriptions.Item label="Place">{confirming.org.name}</Descriptions.Item>
-              <Descriptions.Item label={termsFor(confirming.org.industry).service}>{confirming.service.name}</Descriptions.Item>
-              <Descriptions.Item label="People ahead">{confirming.service.waitingCount}</Descriptions.Item>
-              <Descriptions.Item label="Estimated wait">{confirming.service.estimatedWaitMinutes < 1 ? 'No wait' : `about ${formatMinutes(confirming.service.estimatedWaitMinutes)}`}</Descriptions.Item>
-              <Descriptions.Item label="Your ticket">
-                <TokenCode code={`${confirming.service.prefix}-···`} size="sm" />
-              </Descriptions.Item>
-            </Descriptions>
-            <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="max-w-full overflow-x-auto">
+          <Tabs value={industry} onValueChange={setIndustry}>
+            <TabsList aria-label="Kind of place">
+              <TabsTrigger value="ALL">All places</TabsTrigger>
+              {['HEALTHCARE', 'SALON', 'SERVICE_CENTER', 'BANK'].map((k) => {
+                const { label, icon: Icon } = INDUSTRIES[k];
+                return (
+                  <TabsTrigger key={k} value={k}>
+                    <Icon aria-hidden />
+                    {label}
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </Tabs>
+        </div>
+        <div className="relative w-full sm:ml-auto sm:w-72">
+          <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            aria-label="Search places and services"
+            placeholder="Search a place, service or area"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="pl-8"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </div>
+      ) : orgs?.length ? (
+        <div className="grid gap-4 xl:grid-cols-2">
+          {orgs.map((org) => {
+            const { icon: Icon, label } = termsFor(org.industry);
+            return (
+              <Card key={org.id}>
+                <CardHeader>
+                  <div className="flex items-start gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <CardTitle>
+                          <h2 className="text-base font-medium">{org.name}</h2>
+                        </CardTitle>
+                        <Badge variant="secondary">{label}</Badge>
+                      </div>
+                      <CardDescription className="flex flex-col gap-0.5 text-xs">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPinIcon aria-hidden /> {org.address}
+                        </span>
+                        {org.phone && (
+                          <span className="inline-flex items-center gap-1">
+                            <PhoneIcon aria-hidden /> {org.phone}
+                          </span>
+                        )}
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  {org.services.map((s) => (
+                    <ServiceRow key={s.id} service={s} org={org} held={heldFor(s.id)} onBook={(service) => setConfirming({ service, org })} />
+                  ))}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <EmptyState title="No places match your search" description="Try another name or category." />
+      )}
+
+      <Dialog open={!!confirming} onOpenChange={(open) => !open && setConfirming(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm your token</DialogTitle>
+            <DialogDescription>
               We'll notify you when you're close and again when it's your turn. You can cancel any time before you're called.
-            </Typography.Paragraph>
-          </>
-        )}
-      </Modal>
+            </DialogDescription>
+          </DialogHeader>
+          {confirming && (
+            <dl className="divide-y">
+              <Detail label="Place">{confirming.org.name}</Detail>
+              <Detail label={termsFor(confirming.org.industry).service}>{confirming.service.name}</Detail>
+              <Detail label="People ahead">{confirming.service.waitingCount}</Detail>
+              <Detail label="Estimated wait">{waitText(confirming.service.estimatedWaitMinutes)}</Detail>
+              <Detail label="Your ticket">
+                <TokenCode code={`${confirming.service.prefix}-···`} size="sm" />
+              </Detail>
+            </dl>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirming(null)}>
+              Cancel
+            </Button>
+            <Button onClick={onConfirm} disabled={book.isPending}>
+              {book.isPending ? <Spinner data-icon="inline-start" /> : <CirclePlusIcon aria-hidden data-icon="inline-start" />}
+              Book token
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

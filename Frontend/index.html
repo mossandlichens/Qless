@@ -6,8 +6,23 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#2F54EB" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
     <title>Qless – Queue management</title>
+    <script>
+      // Sets the theme before the page first draws, so the wrong one never flashes (as in TaskFlow).
+      // ?theme=light|dark|system chooses one for this browser; the theme menu saves the same key.
+      (() => {
+        let theme = 'system';
+        try {
+          const fromUrl = new URLSearchParams(location.search).get('theme');
+          if (['light', 'dark', 'system'].includes(fromUrl)) localStorage.setItem('qless.theme', fromUrl);
+          theme = localStorage.getItem('qless.theme') || 'system';
+        } catch {
+          // Blocked storage: follow the device.
+        }
+        const isDark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

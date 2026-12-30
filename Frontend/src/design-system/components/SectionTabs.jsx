@@ -1,22 +1,25 @@
-import { useState } from 'react';
-import { Segmented } from 'antd';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-// The one way to switch between views on a page: the same pill control used for filters,
-// so every page looks alike. Takes Tabs-style items: [{ key, label, icon, children }].
+// The one way to switch between views on a page: shadcn Tabs.
+// Takes items: [{ key, label, icon, children }].
 export default function SectionTabs({ items, label, defaultKey }) {
-  const [active, setActive] = useState(defaultKey ?? items[0].key);
-  const current = items.find((i) => i.key === active) ?? items[0];
   return (
-    <>
-      <div style={{ overflowX: 'auto', maxWidth: '100%', marginBottom: 16 }}>
-        <Segmented
-          aria-label={label}
-          value={current.key}
-          onChange={setActive}
-          options={items.map((i) => ({ value: i.key, label: i.label, icon: i.icon }))}
-        />
+    <Tabs defaultValue={defaultKey ?? items[0].key} className="gap-4">
+      <div className="max-w-full overflow-x-auto">
+        <TabsList aria-label={label}>
+          {items.map((i) => (
+            <TabsTrigger key={i.key} value={i.key}>
+              {i.icon}
+              {i.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </div>
-      <div>{current.children}</div>
-    </>
+      {items.map((i) => (
+        <TabsContent key={i.key} value={i.key}>
+          {i.children}
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }

@@ -1,25 +1,13 @@
-import { Flex, Typography } from 'antd';
-
-// Standard page title block: title + one-line subtitle on the left, actions on the right.
-// `icon` is accepted for older call sites but no longer drawn: the sidebar already shows where you are.
+// Page title block: title and a one-line subtitle on the left, actions on the right.
+// TaskFlow has one screen, so this follows its type scale: 18/500 title, muted 14px subtitle.
 export default function PageHeader({ title, subtitle, extra }) {
   return (
-    <Flex justify="space-between" align="center" wrap gap={16} style={{ marginBottom: 24 }}>
-      <div style={{ minWidth: 0 }}>
-        <Typography.Title level={1} style={{ margin: 0, fontSize: 24, fontWeight: 500, lineHeight: '32px' }}>
-          {title}
-        </Typography.Title>
-        {subtitle && (
-          <Typography.Text type="secondary">
-            {subtitle}
-          </Typography.Text>
-        )}
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-lg font-medium">{title}</h1>
+        {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
       </div>
-      {extra && (
-        <Flex gap={8} wrap>
-          {extra}
-        </Flex>
-      )}
-    </Flex>
+      {extra && <div className="flex flex-wrap items-center gap-2">{extra}</div>}
+    </div>
   );
 }

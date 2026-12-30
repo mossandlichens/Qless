@@ -1,85 +1,111 @@
 import { useState } from 'react';
-import { Button, Card, Col, Drawer, Flex, Form, Grid, Input, Row, Select, Skeleton, Switch, Typography } from 'antd';
-import { IdCardIcon, MonitorIcon, PhoneIcon, PlusIcon, UserIcon } from '../../design-system/icons';
 import { useSelector } from 'react-redux';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { FormField } from '@/components/form-field';
+import { useForm } from '@/lib/form';
+import { IdCardIcon, MonitorIcon, PhoneIcon, PlusIcon, UserIcon } from '../../design-system/icons';
 import { EmptyState, HowItWorks, PageHeader, formatMinutes, useTerms } from '../../design-system';
 import { useOverview, useWalkIn } from '../queues/queueApi';
 import ServiceQueueCard from './ServiceQueueCard';
 import TicketModal from './TicketModal';
 
-// Walk-in form in a flyout, opened from the page header.
-function WalkInDrawer({ open, onClose, services, onIssued }) {
-  const [form] = Form.useForm();
+// An Input with a leading icon. Takes the props FormField passes (id, aria-*).
+function IconInput({ icon: Icon, ...props }) {
+  return (
+    <div className="relative">
+      <Icon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input className="pl-8" {...props} />
+    </div>
+  );
+}
+
+const INITIAL = { serviceId: null, customerName: '', customerPhone: '', priority: false };
+
+// Walk-in form in a sheet, opened from the page header.
+function WalkInSheet({ open, onClose, services, onIssued }) {
   const terms = useTerms();
   const walkIn = useWalkIn();
-  const screens = Grid.useBreakpoint();
+  const schema = z.object({
+    serviceId: z.string({ error: `Choose a ${terms.service.toLowerCase()}` }).min(1, `Choose a ${terms.service.toLowerCase()}`),
+    customerName: z.string().trim().min(2, 'Enter a name'),
+    customerPhone: z.string().trim().optional(),
+    priority: z.boolean(),
+  });
+  const form = useForm({ initial: INITIAL, schema });
 
-  const onFinish = (values) =>
-    walkIn.mutate(values, {
-      onSuccess: (token) => {
-        form.resetFields();
-        onIssued(token);
+  const onSubmit = form.handleSubmit(({ customerPhone, ...values }) =>
+    walkIn.mutate(
+      { ...values, ...(customerPhone ? { customerPhone } : {}) },
+      {
+        onSuccess: (token) => {
+          form.reset();
+          onIssued(token);
+        },
       },
-    });
+    ),
+  );
+
+  const items = Object.fromEntries(services.map((s) => [s.id, s.name]));
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      size={screens.sm ? 440 : '100%'}
-      title="Issue walk-in token"
-      footer={
-        <Flex justify="flex-end" gap={8}>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="primary" icon={<IdCardIcon />} loading={walkIn.isPending} onClick={() => form.submit()}>
-            Issue token
-          </Button>
-        </Flex>
-      }
-    >
-      <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ priority: false }}>
-        <Form.Item name="serviceId" label={terms.service} rules={[{ required: true, message: `Choose a ${terms.service.toLowerCase()}` }]}>
-          <Select
-            size="large"
-            placeholder={`Select ${terms.service.toLowerCase()}`}
-            showSearch={{ optionFilterProp: 'title' }}
-            options={services.map((s) => ({
-              value: s.id,
-              title: s.name,
-              label: (
-                <Flex justify="space-between" gap={8}>
-                  <span>{s.name}</span>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {s.waitingCount} waiting · {formatMinutes(s.estimatedWaitMinutes)}
-                  </Typography.Text>
-                </Flex>
-              ),
-            }))}
-          />
-        </Form.Item>
-        <Form.Item name="customerName" label={`${terms.customer} name`} rules={[{ required: true, min: 2, message: 'Enter a name' }]}>
-          <Input size="large" prefix={<UserIcon />} placeholder="Full name" autoComplete="off" />
-        </Form.Item>
-        <Form.Item name="customerPhone" label="Phone number">
-          <Input size="large" prefix={<PhoneIcon />} placeholder="+1 (555) 123-4567" autoComplete="off" />
-        </Form.Item>
-        <Form.Item style={{ marginBottom: 0 }}>
-          <Flex align="center" gap={12}>
-            <Form.Item name="priority" valuePropName="checked" noStyle>
-              <Switch aria-label="Priority" />
-            </Form.Item>
-            <div>
-              <Typography.Text strong>Priority</Typography.Text>
-              <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-                Serve first: seniors, pregnancy, emergencies
-              </Typography.Text>
-            </div>
-          </Flex>
-        </Form.Item>
-        {/* Lets Enter submit from any field. */}
-        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
-      </Form>
-    </Drawer>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>Issue walk-in token</SheetTitle>
+        </SheetHeader>
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+          <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4">
+            <FormField label={terms.service} required name="serviceId" error={form.errors.serviceId}>
+              <Select items={items} value={form.values.serviceId} onValueChange={(v) => form.setValue('serviceId', v)}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={`Select ${terms.service.toLowerCase()}`} />
+                </SelectTrigger>
+                <SelectContent>
+                  {services.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      <span className="flex-1">{s.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {s.waitingCount} waiting · {formatMinutes(s.estimatedWaitMinutes)}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
+            <FormField label={`${terms.customer} name`} required name="customerName" error={form.errors.customerName}>
+              <IconInput icon={UserIcon} placeholder="Full name" autoComplete="off" {...form.bind('customerName')} />
+            </FormField>
+            <FormField label="Phone number" name="customerPhone">
+              <IconInput icon={PhoneIcon} placeholder="+1 (555) 123-4567" autoComplete="off" {...form.bind('customerPhone')} />
+            </FormField>
+            <label className="flex items-center gap-3">
+              <Switch checked={form.values.priority} onCheckedChange={(v) => form.setValue('priority', v)} aria-label="Priority" />
+              <span>
+                <span className="block font-medium">Priority</span>
+                <span className="block text-xs text-muted-foreground">Serve first: seniors, pregnancy, emergencies</span>
+              </span>
+            </label>
+          </div>
+          <SheetFooter className="flex-row justify-end border-t bg-muted/50">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={walkIn.isPending}>
+              {walkIn.isPending ? <Spinner data-icon="inline-start" /> : <IdCardIcon aria-hidden data-icon="inline-start" />}
+              Issue token
+            </Button>
+          </SheetFooter>
+        </form>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -94,7 +120,6 @@ export default function FrontDeskPage() {
   return (
     <>
       <PageHeader
-        icon={IdCardIcon}
         title="Front desk"
         subtitle={
           isLoading
@@ -102,14 +127,16 @@ export default function FrontDeskPage() {
             : `${sum('waitingCount')} people waiting · ${sum((s) => s.nowServing.length)} being served right now`
         }
         extra={
-          <Flex gap={8} wrap>
-            <Button type="primary" icon={<PlusIcon />} onClick={() => setWalkInOpen(true)}>
+          <>
+            <Button onClick={() => setWalkInOpen(true)}>
+              <PlusIcon aria-hidden data-icon="inline-start" />
               Issue walk-in token
             </Button>
-            <Button icon={<MonitorIcon />} onClick={() => window.open(`${import.meta.env.BASE_URL}display/${orgId}`, '_blank', 'noopener')}>
+            <Button variant="outline" onClick={() => window.open(`${import.meta.env.BASE_URL}display/${orgId}`, '_blank', 'noopener')}>
+              <MonitorIcon aria-hidden data-icon="inline-start" />
               Open display screen
             </Button>
-          </Flex>
+          </>
         }
       />
 
@@ -124,23 +151,21 @@ export default function FrontDeskPage() {
 
       {isLoading ? (
         <Card>
-          <Skeleton active />
+          <CardContent>
+            <Skeleton className="h-32 w-full" />
+          </CardContent>
         </Card>
       ) : services.length ? (
-        <Row gutter={[16, 16]}>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {services.map((s) => (
-            <Col key={s.id} xs={24} md={12} xl={8}>
-              <ServiceQueueCard service={s} />
-            </Col>
+            <ServiceQueueCard key={s.id} service={s} />
           ))}
-        </Row>
+        </div>
       ) : (
-        <Card>
-          <EmptyState title={`No active ${terms.services.toLowerCase()}`} description="An administrator can add them under Management." />
-        </Card>
+        <EmptyState title={`No active ${terms.services.toLowerCase()}`} description="An administrator can add them under Management." />
       )}
 
-      <WalkInDrawer
+      <WalkInSheet
         open={walkInOpen}
         onClose={() => setWalkInOpen(false)}
         services={services ?? []}

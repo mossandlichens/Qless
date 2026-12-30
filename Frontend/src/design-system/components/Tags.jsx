@@ -21,7 +21,7 @@ const SOURCE_ICONS = { ONLINE: GlobeIcon, WALK_IN: UserPlusIcon, TRANSFER: Share
 // Icons are decorative: the label carries the meaning.
 export function ToneTag({ tone = 'neutral', icon, children, style }) {
   const mode = useSelector((s) => s.ui.themeMode);
-  const [color, background, borderColor] = (tones[tone] ?? tones.neutral)[mode === 'dark' ? 'dark' : 'light'];
+  const [color, background] = (tones[tone] ?? tones.neutral)[mode === 'dark' ? 'dark' : 'light'];
   // Badge shape from the shared system: pill, 12px medium text, 20px tall.
   return (
     <Tag
@@ -29,7 +29,7 @@ export function ToneTag({ tone = 'neutral', icon, children, style }) {
       style={{
         color,
         background,
-        borderColor,
+        borderColor: 'transparent',
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,

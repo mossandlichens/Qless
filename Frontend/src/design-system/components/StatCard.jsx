@@ -27,7 +27,7 @@ export default function StatCard({ title, value, suffix, icon: Icon, tone = 'pri
   const mode = useSelector((s) => s.ui.themeMode) === 'dark' ? 'dark' : 'light';
   const [iconColor, ground] = TILE[mode][tone] ?? TILE[mode].primary;
   return (
-    <Card variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: '20px 24px' } }}>
+    <Card variant="outlined" style={{ height: '100%' }} styles={{ body: { padding: 16 } }}>
       {loading ? (
         <Skeleton active paragraph={{ rows: 1 }} />
       ) : (
@@ -66,12 +66,12 @@ export default function StatCard({ title, value, suffix, icon: Icon, tone = 'pri
               align="center"
               justify="center"
               style={{
-                width: 40,
-                height: 40,
-                borderRadius: token.borderRadiusLG,
+                width: 32,
+                height: 32,
+                borderRadius: token.borderRadius,
                 background: ground,
                 color: iconColor,
-                fontSize: 18,
+                fontSize: 16,
                 flexShrink: 0,
               }}
             >

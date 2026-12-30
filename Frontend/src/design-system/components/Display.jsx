@@ -80,7 +80,8 @@ export function EmptyState({ title, description, action, image = Empty.PRESENTED
   return (
     <Empty
       image={image}
-      style={{ padding: '24px 0' }}
+      className="qless-empty"
+      style={{ margin: 0 }}
       description={
         <Flex vertical gap={2}>
           <Typography.Text strong>{title}</Typography.Text>
@@ -115,7 +116,7 @@ export function BrandMark({ size = 32, showName = true, inverted = false }) {
         <circle cx="26.3" cy="26.3" r="1.2" fill={ink} fillOpacity="0.55" />
       </svg>
       {showName && (
-        <span style={{ fontWeight: 600, fontSize: size * 0.6, letterSpacing: '-0.01em', color: inverted ? '#fff' : undefined }}>
+        <span style={{ fontWeight: 600, fontSize: Math.round(size * 0.56), letterSpacing: '-0.025em', color: inverted ? '#fff' : undefined }}>
           Qless
         </span>
       )}

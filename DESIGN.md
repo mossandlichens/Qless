@@ -8,7 +8,21 @@ Everything lives in `Frontend/src/design-system/` and is imported from one place
 import { PageHeader, StatCard, StatusTag, TokenCode, useTerms, brand } from '../../design-system';
 ```
 
-Qless follows the team's **[Shared Design System](shared-design/DESIGN.md)** (taken from TaskFlow): Geist, 32px controls, 10px corners on buttons and fields, 14px on cards, pill tags, hairlines instead of shadows, a 4px grid and Lucide icons. Qless keeps its own colours. This file covers what is specific to Qless.
+Qless follows the team's **[Shared Design System](shared-design/DESIGN.md)**, whose source is the **TaskFlow design system** (shadcn/ui base-nova). Every component looks and behaves as it does in TaskFlow; Qless changes only colours (blue primary and focus ring, the `#F4F6FB` page ground, status tones). AntD is themed to match shadcn in `design-system/theme.js`, and `index.css` finishes what tokens can't reach.
+
+| Component | Shared (TaskFlow) look in Qless |
+|---|---|
+| Button | `type="primary"` = shadcn default (one per view); default AntD button = shadcn outline (light border, grey hover, text keeps its colour); `type="text"` = ghost; `danger` = destructive red tint, never solid red |
+| Field | 32px, `radius-lg`, grey `input` border, no hover change; focus = blue border + 3px blue ring at 50% |
+| Card | Hairline ring, no header bar or divider, title 16/500 in the card padding (16px) |
+| Dialog / Drawer | Hairline ring, blurred 10% overlay, footer on a muted band with a top line; confirm dialogs have no icon; close button top right |
+| Menu / Select list | 4px padding, hairline + shadow-md, items `radius-md`, grey on hover, check on the chosen option |
+| Badge / Tag | Pill, 20px, 12/500, no outline; Qless tones keep their tinted colours |
+| Tooltip / Toast | Near-black tooltip 12px; toasts are white cards with a hairline, 13px medium text |
+| Alert | White card with a hairline; the coloured icon carries the tone |
+| Empty state | Dashed box with muted text |
+
+This file covers what is specific to Qless.
 
 The same system is also published as a Claude Design System for reuse in future work: https://claude.ai/artifact/DyDdgBLv8Z9ryY9n1LvCFB (private to the owner until shared).
 
@@ -73,7 +87,7 @@ CSS layers are ordered `theme, base, antd, components, utilities`, so Tailwind u
 | `brand.primary` | `#2F54EB` | Primary actions, links, focus, selected nav |
 | `brand.accent` | `#006D75` | Live/streaming highlights, secondary chart series (6.1:1) |
 | `brand.success / warning / error / info` | `#237804` / `#AD6800` / `#CF1322` / `#0958D9` | Fills and icons; use `semanticText` for words |
-| `radius.sm / md / lg / xl / pill` | 6 / 8 / 10 / 14 / 26 | Chips / menu items, tooltips / buttons, fields / cards, dialogs / tags |
+| `radius.sm / md / lg / xl / pill` | 6 / 8 / 10 / 14 / 26 | Keyboard hints / menu items, tooltips / buttons, fields / cards, dialogs / badges |
 | `space(n)` | n × 4px | All spacing |
 | `shadow.md / lg` | shadcn scale | Menus / dialogs and drawers only |
 | `layout.siderWidth` | 248 | Sidebar |
@@ -175,7 +189,7 @@ Feature-level building blocks you can reuse:
 
 **Forms.** Use `layout="vertical"`. Required fields show the red asterisk (set globally in `ConfigProvider`); optional fields get no marker. Put a line-icon `prefix` on identity fields. Validate on the client with the same rules as the server (see `passwordRules`). Create and edit happen in a `Drawer` with Cancel/Save in the footer.
 
-**Destructive actions.** Confirm with `modal.confirm` (or `Popconfirm` for inline actions). The dialog names the item and the consequence, and the confirm button is `danger`. Prefer deactivating over deleting.
+**Destructive actions.** Confirm with `modal.confirm` (or `Popconfirm` for inline actions). The dialog names the item and the consequence (no icon), Cancel is an outline button, and the confirm button is `danger` (a red tint) and repeats the verb. Prefer deactivating over deleting.
 
 **Feedback.** Use `message.success/error` for command results, and `notification` for real-time events (`TOKEN_CALLED` stays until dismissed). Use skeletons while loading. `EmptyState` always says what will appear or what to do next.
 

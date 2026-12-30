@@ -112,11 +112,22 @@ body {
 
 :root {
   --qless-focus: #2f54eb;
-  --qless-focus-halo: rgba(47, 84, 235, 0.3);
+  --qless-focus-halo: rgba(47, 84, 235, 0.5);
+  /* shadcn surfaces in Qless colours, for the component rules below. */
+  --qless-muted: #f5f5f5;
+  --qless-border: #e5e5e5;
+  --qless-hairline: rgba(0, 0, 0, 0.1);
+  --qless-popover: #ffffff;
+  --qless-destructive: #a8071a;
 }
 :root[data-theme="dark"] {
   --qless-focus: #85a5ff;
-  --qless-focus-halo: rgba(133, 165, 255, 0.3);
+  --qless-focus-halo: rgba(133, 165, 255, 0.5);
+  --qless-muted: #1f2737;
+  --qless-border: rgba(255, 255, 255, 0.1);
+  --qless-hairline: rgba(255, 255, 255, 0.1);
+  --qless-popover: #141a26;
+  --qless-destructive: #ff7875;
   color-scheme: dark;
 }
 :root[data-theme="dark"] body {
@@ -124,27 +135,30 @@ body {
   color: rgba(255, 255, 255, 0.88);
 }
 
-/* 2.4.7 / 2.4.11 – a clearly visible keyboard focus indicator everywhere: the shared
-   system's ring (a solid 2px line, ≥3:1) with a soft 3px halo of the same colour around it. */
-:where(a, button, [role="button"], [role="menuitem"], [role="tab"], [role="switch"], [role="radio"], [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid var(--qless-focus) !important;
-  outline-offset: 0;
-  box-shadow: 0 0 0 5px var(--qless-focus-halo) !important;
-}
-.ant-input-affix-wrapper:focus-within,
-.ant-input:focus-visible,
-.ant-input-number:focus-within,
-.ant-select-focused .ant-select-selector,
-.ant-select:focus-within .ant-select-selector,
+/* 2.4.7 / 2.4.11 – keyboard focus, the shared system's way: a 1px ring in the focus colour
+   (≥3:1) with a 3px ring of the same colour at 50% around it. The transparent outline keeps a
+   visible ring in Windows high-contrast mode, where box shadows are not drawn. */
+:where(a, button, [role="button"], [role="menuitem"], [role="tab"], [role="switch"], [role="radio"], [role="option"], [tabindex]:not([tabindex="-1"])):focus-visible,
 .ant-segmented-item:focus-within,
 .ant-radio-wrapper:focus-within .ant-radio-inner,
-.ant-switch:focus-visible {
-  outline: 2px solid var(--qless-focus) !important;
+.ant-checkbox-wrapper:focus-within .ant-checkbox-inner {
+  outline: 2px solid transparent !important;
   outline-offset: 0;
-  box-shadow: 0 0 0 5px var(--qless-focus-halo) !important;
+  box-shadow: 0 0 0 1px var(--qless-focus), 0 0 0 4px var(--qless-focus-halo) !important;
 }
-.ant-input-affix-wrapper .ant-input:focus-visible {
+/* Fields draw their own focus: ring-coloured border plus the 3px ring (theme.js activeShadow). */
+.ant-input-affix-wrapper .ant-input:focus-visible,
+.ant-select :focus-visible {
   outline: none !important;
+  box-shadow: none !important;
+}
+.ant-input-affix-wrapper:focus-within,
+.ant-input-number:focus-within,
+.ant-select-focused .ant-select-selector,
+.ant-select-focused.ant-select,
+textarea.ant-input:focus,
+input.ant-input:focus {
+  outline: 2px solid transparent !important;
 }
 
 /* 2.4.1 – skip link: hidden until focused. */
@@ -293,4 +307,266 @@ body {
 :where(p, li, .ant-typography, .ant-alert-description) a:not(.ant-btn) {
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* ───────────── Components: the shared (TaskFlow / shadcn base-nova) look ─────────────
+   theme.js sets sizes and colours; these rules cover what AntD tokens cannot. */
+
+/* Button – destructive is a red tint with red text, never a solid red block. */
+.ant-btn-dangerous:not(.ant-btn-link):not(.ant-btn-text),
+.ant-btn-dangerous.ant-btn-text {
+  border-color: transparent !important;
+  background: color-mix(in oklab, var(--qless-destructive) 10%, transparent) !important;
+  color: var(--qless-destructive) !important;
+}
+.ant-btn-dangerous:not(.ant-btn-link):not(:disabled):hover {
+  background: color-mix(in oklab, var(--qless-destructive) 20%, transparent) !important;
+}
+:root[data-theme="dark"] .ant-btn-dangerous:not(.ant-btn-link):not(.ant-btn-text) {
+  background: color-mix(in oklab, var(--qless-destructive) 20%, transparent) !important;
+}
+.ant-btn:disabled {
+  opacity: 0.5;
+}
+.ant-btn-icon-only.ant-btn-sm {
+  border-radius: 8px;
+}
+
+/* Fields – disabled at 50% opacity; text areas grow with their content instead of a drag handle. */
+.ant-input-disabled,
+.ant-input-affix-wrapper-disabled,
+.ant-select-disabled .ant-select-selector {
+  opacity: 0.5;
+  background: transparent !important;
+}
+textarea.ant-input {
+  resize: none;
+  field-sizing: content;
+  min-height: 64px;
+}
+
+/* Card – a hairline ring, no header bar: the title sits in the card's own padding. */
+.ant-card {
+  border-color: var(--qless-hairline) !important;
+}
+.ant-card .ant-card-head {
+  min-height: 0;
+  padding: 16px 16px 0;
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+.ant-card-small .ant-card-head {
+  padding: 12px 12px 0;
+}
+.ant-card .ant-card-head-title {
+  font-weight: 500;
+}
+
+/* Dialog – hairline ring, no drop shadow, blurred backdrop, footer on a muted band. */
+.ant-modal-mask {
+  backdrop-filter: blur(4px);
+}
+.ant-modal .ant-modal-container {
+  box-shadow: 0 0 0 1px var(--qless-hairline);
+}
+.ant-modal .ant-modal-header {
+  margin-bottom: 16px;
+}
+.ant-modal .ant-modal-title {
+  font-weight: 500;
+}
+.ant-modal .ant-modal-footer,
+.ant-modal-confirm .ant-modal-confirm-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 16px -16px -16px;
+  padding: 16px;
+  border-top: 1px solid var(--qless-border);
+  border-radius: 0 0 14px 14px;
+  background: color-mix(in oklab, var(--qless-muted) 50%, transparent);
+}
+.ant-modal .ant-modal-footer > .ant-btn + .ant-btn,
+.ant-modal-confirm .ant-modal-confirm-btns > .ant-btn + .ant-btn {
+  margin-inline-start: 0;
+}
+.ant-modal .ant-modal-close {
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.ant-modal-confirm .ant-modal-confirm-title {
+  font-weight: 500;
+}
+/* Alert dialogs carry no icon: the title says what will happen. */
+.ant-modal-confirm .ant-modal-confirm-body > .anticon,
+.ant-modal-confirm .ant-modal-confirm-body > .qless-icon {
+  display: none;
+}
+.ant-modal-confirm .ant-modal-confirm-paragraph {
+  max-width: 100%;
+}
+@media (max-width: 639px) {
+  .ant-modal .ant-modal-footer,
+  .ant-modal-confirm .ant-modal-confirm-btns {
+    flex-direction: column-reverse;
+  }
+  .ant-modal .ant-modal-footer > .ant-btn,
+  .ant-modal-confirm .ant-modal-confirm-btns > .ant-btn {
+    width: 100%;
+  }
+}
+
+/* Drawer (shadcn Sheet) – no header rule, 16/500 title, footer on the same muted band. */
+.ant-drawer .ant-drawer-header {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.ant-drawer .ant-drawer-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+.ant-drawer .ant-drawer-footer {
+  border-top: 1px solid var(--qless-border);
+  background: color-mix(in oklab, var(--qless-muted) 50%, transparent);
+}
+.ant-drawer .ant-drawer-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+/* Menus and select lists – p-1, a hairline ring plus shadow-md, items px-1.5 py-1 rounded-md. */
+.ant-dropdown .ant-dropdown-menu,
+.ant-select-dropdown,
+.ant-popover .ant-popover-container {
+  padding: 4px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--qless-hairline), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+.ant-popover .ant-popover-container {
+  padding: 12px;
+}
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
+  padding: 6px 8px;
+  border-radius: 8px;
+  line-height: 20px;
+}
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-group-title {
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-divider {
+  margin: 4px -4px;
+  background: var(--qless-border);
+}
+.ant-dropdown-menu-item-danger:not(.ant-dropdown-menu-item-disabled) {
+  color: var(--qless-destructive) !important;
+}
+.ant-dropdown-menu-item-danger:not(.ant-dropdown-menu-item-disabled):hover {
+  background: color-mix(in oklab, var(--qless-destructive) 10%, transparent) !important;
+}
+.ant-select-dropdown .ant-select-item {
+  border-radius: 8px;
+}
+
+/* Tooltip – foreground fill, 12px text. */
+.ant-tooltip .ant-tooltip-container {
+  min-height: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 16px;
+}
+:root[data-theme="dark"] .ant-tooltip .ant-tooltip-container {
+  color: #171717;
+}
+
+/* Toasts (shadcn Sonner) – popover card, hairline border, 13px medium text. */
+.ant-message .ant-message-notice-content,
+.ant-notification .ant-notification-notice {
+  border: 1px solid var(--qless-border);
+  border-radius: 10px;
+  background: var(--qless-popover);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+}
+.ant-message .ant-message-notice-content {
+  padding: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.ant-notification .ant-notification-notice {
+  padding: 16px;
+}
+.ant-notification .ant-notification-notice-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Badges – shadcn badges have no outline; Qless tones keep their colours. */
+.ant-tag {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+/* Tabs list (Segmented) – the active item lifts with shadow-sm. */
+.ant-segmented .ant-segmented-item-selected,
+.ant-segmented .ant-segmented-thumb {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+.ant-segmented .ant-segmented-item-label {
+  font-weight: 500;
+}
+
+/* Table – 40px header row in medium text, hairline rows. */
+.ant-table-wrapper .ant-table-thead > tr > th {
+  height: 40px;
+  padding-block: 0;
+  font-weight: 500;
+}
+.ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+/* Menu – the active item is medium weight. */
+.ant-menu .ant-menu-item-selected {
+  font-weight: 500;
+}
+
+/* Accordion (Collapse) – rows split by a hairline, no box. */
+.ant-collapse-ghost > .ant-collapse-item:not(:last-child),
+.ant-collapse-borderless > .ant-collapse-item {
+  border-bottom: 1px solid var(--qless-border);
+}
+.ant-collapse .ant-collapse-header-text {
+  font-weight: 500;
+}
+
+/* Alert – shadcn's card-coloured box with a hairline; the coloured icon carries the tone. */
+.ant-alert {
+  border-radius: 10px;
+  border-color: var(--qless-hairline) !important;
+  background: var(--qless-popover) !important;
+}
+.ant-alert .ant-alert-title {
+  font-weight: 500;
+}
+
+/* Pagination – the current page is an outline button. */
+.ant-pagination .ant-pagination-item-active {
+  border-color: var(--qless-border);
+}
+.ant-pagination .ant-pagination-item-active a {
+  color: inherit;
+}
+
+/* Empty states – a dashed box with muted text, as in TaskFlow's empty columns. */
+.qless-empty {
+  padding: 24px 12px;
+  border: 1px dashed var(--qless-border);
+  border-radius: 10px;
+  text-align: center;
 }

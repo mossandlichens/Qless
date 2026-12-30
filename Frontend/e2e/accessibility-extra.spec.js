@@ -77,10 +77,13 @@ test.describe('Keyboard only', () => {
         const el = document.activeElement;
         const target = el.closest('.ant-input-affix-wrapper') ?? el;
         const cs = getComputedStyle(target);
-        return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), tag: el.tagName };
+        // The shared design system draws focus as a ring (box shadow) in the focus colour,
+        // backed by a transparent outline that shows in Windows high-contrast mode.
+        return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), shadow: cs.boxShadow, tag: el.tagName };
       });
-      expect(ring.style, `focus ring on ${ring.tag}`).not.toBe('none');
+      expect(ring.style, `focus outline on ${ring.tag}`).not.toBe('none');
       expect(ring.width).toBeGreaterThanOrEqual(2);
+      expect(ring.shadow, `focus ring on ${ring.tag}`).not.toBe('none');
     }
   });
 });

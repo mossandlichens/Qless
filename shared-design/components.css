@@ -1,0 +1,117 @@
+/* Shared Design System v2 — TaskFlow's component styles (shadcn/ui base-nova), unchanged.
+   Plain-CSS versions of the components, for designs, prototypes and non-React pages.
+   Wrap the page in class "tf" (add "dark" for the dark theme). All values come from tokens.css.
+   React apps use the real shadcn components instead; Ant Design apps use antd-theme.js + antd-overrides.css. */
+.tf.dark { color-scheme: dark; }
+
+/* Page base */
+.tf { background: var(--background); color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); container-type: inline-size; color-scheme: light; -webkit-font-smoothing: antialiased; }
+.tf *, .tf *::before, .tf *::after { box-sizing: border-box; border-color: var(--border); }
+.tf h1, .tf h2, .tf h3, .tf p, .tf ul { margin: 0; padding: 0; list-style: none; }
+.tf button, .tf input, .tf textarea { font: inherit; color: inherit; }
+.tf svg { flex: none; }
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.muted-text { color: var(--muted-foreground); }
+
+/* Button: default, outline, ghost, destructive; sizes default, lg, icon, icon-sm */
+.tf .btn { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: calc(var(--spacing) * 1.5); height: calc(var(--spacing) * 8); padding: 0 calc(var(--spacing) * 2.5); border: 1px solid transparent; border-radius: var(--radius-lg); background: transparent; font-weight: 500; white-space: nowrap; outline: none; user-select: none; cursor: pointer; transition: all 150ms; }
+.tf .btn:active { transform: translateY(1px); }
+.tf .btn.default { background: var(--primary); color: var(--primary-foreground); }
+.tf .btn.default:hover { background: color-mix(in oklab, var(--primary) 80%, transparent); }
+.tf .btn.outline { border-color: var(--border); background: var(--background); }
+.tf .btn.outline:hover, .tf .btn.outline[aria-expanded=true] { background: var(--muted); }
+.tf.dark .btn.outline { border-color: var(--input); background: color-mix(in oklab, var(--input) 30%, transparent); }
+.tf.dark .btn.outline:hover { background: color-mix(in oklab, var(--input) 50%, transparent); }
+.tf .btn.ghost:hover { background: var(--muted); }
+.tf.dark .btn.ghost:hover { background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.tf .btn.destructive { background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
+.tf .btn.destructive:hover { background: color-mix(in oklab, var(--destructive) 20%, transparent); }
+.tf.dark .btn.destructive { background: color-mix(in oklab, var(--destructive) 20%, transparent); }
+.tf.dark .btn.destructive:hover { background: color-mix(in oklab, var(--destructive) 30%, transparent); }
+.tf .btn.lg { height: calc(var(--spacing) * 9); }
+.tf .btn.icon { width: calc(var(--spacing) * 8); padding: 0; }
+.tf .btn.icon-sm { width: calc(var(--spacing) * 7); height: calc(var(--spacing) * 7); padding: 0; border-radius: min(var(--radius-md), 12px); }
+
+/* Input, Textarea, Select trigger */
+.tf .input, .tf .textarea, .tf .select { width: 100%; min-width: 0; border: 1px solid var(--input); border-radius: var(--radius-lg); background: transparent; outline: none; transition: color 150ms, border-color 150ms, box-shadow 150ms; }
+.tf .input { height: calc(var(--spacing) * 8); padding: var(--spacing) calc(var(--spacing) * 2.5); }
+.tf .textarea { display: block; min-height: calc(var(--spacing) * 16); padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5); field-sizing: content; resize: none; }
+.tf .select { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--spacing) * 1.5); height: calc(var(--spacing) * 8); padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 2.5); white-space: nowrap; text-align: left; cursor: pointer; }
+.tf .select span { overflow: hidden; text-overflow: ellipsis; }
+.tf .select svg { color: var(--muted-foreground); }
+.tf .input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.tf.dark .input, .tf.dark .textarea, .tf.dark .select { background: color-mix(in oklab, var(--input) 30%, transparent); }
+.tf.dark .select:hover { background: color-mix(in oklab, var(--input) 50%, transparent); }
+.tf .btn:focus-visible, .tf .input:focus-visible, .tf .textarea:focus-visible, .tf .select:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.tf .input[aria-invalid=true], .tf .input[aria-invalid=true]:focus-visible { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+.tf.dark .input[aria-invalid=true], .tf.dark .input[aria-invalid=true]:focus-visible { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
+
+/* Field, FieldLabel, FieldDescription, FieldError */
+.tf .field { display: flex; flex-direction: column; gap: calc(var(--spacing) * 2); min-width: 0; }
+.tf .label { font-weight: 500; line-height: 1.375; }
+.tf .field-description { color: var(--muted-foreground); line-height: 1.5; }
+.tf .field-error { color: var(--destructive); }
+
+/* Badge: default, secondary, outline */
+.tf .badge { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing); height: calc(var(--spacing) * 5); padding: 0 calc(var(--spacing) * 2); border: 1px solid transparent; border-radius: var(--radius-4xl); font-size: 0.75rem; line-height: 1rem; font-weight: 500; white-space: nowrap; }
+.tf .badge.default { background: var(--primary); color: var(--primary-foreground); }
+.tf .badge.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.tf .badge.outline { border-color: var(--border); color: var(--foreground); }
+
+/* Card, size sm, with CardHeader, CardTitle, CardDescription, CardAction, CardContent */
+.tf .card { position: relative; display: flex; flex-direction: column; gap: calc(var(--spacing) * 3); padding: calc(var(--spacing) * 3) 0; border-radius: var(--radius-xl); background: var(--card); color: var(--card-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
+.tf .card-header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: var(--spacing); padding: 0 calc(var(--spacing) * 3); }
+.tf .card-title { font-size: 0.875rem; line-height: 1.375; font-weight: 500; }
+.tf .card-description { grid-column: 1; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tf .card-action { grid-column: 2; grid-row: 1 / span 2; margin: calc(var(--spacing) * -1) calc(var(--spacing) * -1) 0 0; position: relative; z-index: 1; }
+.tf .card-content { padding: 0 calc(var(--spacing) * 3); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--spacing) * 2); }
+.tf .card-link { padding: 0; border: 0; background: none; text-align: left; font-weight: 500; line-height: 1.375; cursor: pointer; outline: none; overflow-wrap: anywhere; }
+.tf .card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-xl); }
+.tf .card-link:focus-visible::after { box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px color-mix(in oklab, var(--ring) 50%, transparent); }
+.tf .card:has(.card-link:hover) { background: color-mix(in oklab, var(--muted) 50%, var(--card)); }
+.tf .card.lifted { box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px color-mix(in oklab, var(--ring) 50%, transparent), 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+
+/* Dialog and Alert Dialog */
+.tf .overlay { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: calc(var(--spacing) * 4); background: rgb(0 0 0 / .1); }
+/* shadcn's backdrop-blur-xs, drawn on the layer behind so it also renders when zoomed out */
+.tf [inert] { filter: blur(4px); }
+.tf .dialog { position: relative; width: 100%; max-width: 24rem; max-height: 100%; overflow-y: auto; display: grid; gap: calc(var(--spacing) * 4); padding: calc(var(--spacing) * 4); border-radius: var(--radius-xl); background: var(--popover); color: var(--popover-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
+.tf .dialog-title { font-size: 1rem; line-height: 1; font-weight: 500; }
+.tf .dialog-footer { display: flex; justify-content: flex-end; gap: calc(var(--spacing) * 2); margin: 0 calc(var(--spacing) * -4) calc(var(--spacing) * -4); padding: calc(var(--spacing) * 4); border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-xl) var(--radius-xl); background: color-mix(in oklab, var(--muted) 50%, transparent); }
+
+/* Select content and Dropdown Menu content */
+.tf .menu { padding: var(--spacing); border-radius: var(--radius-lg); background: var(--popover); color: var(--popover-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); }
+.tf .menu-item { position: relative; display: flex; align-items: center; width: 100%; padding: var(--spacing) calc(var(--spacing) * 8) var(--spacing) calc(var(--spacing) * 1.5); border: 0; border-radius: var(--radius-md); background: none; text-align: left; white-space: nowrap; outline: none; cursor: default; }
+.tf .menu-item:focus, .tf .menu-item:hover { background: var(--accent); color: var(--accent-foreground); }
+.tf .menu-item svg { position: absolute; right: calc(var(--spacing) * 2); }
+
+/* Tooltip */
+.tf .tooltip { position: absolute; z-index: 50; top: calc(100% + 8px); right: 0; padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3); border-radius: var(--radius-md); background: var(--foreground); color: var(--background); font-size: 0.75rem; line-height: 1rem; white-space: nowrap; pointer-events: none; }
+.tf .has-tooltip { position: relative; }
+.tf .has-tooltip > .tooltip.auto { visibility: hidden; }
+.tf .has-tooltip:hover > .tooltip.auto, .tf .has-tooltip:has(:focus-visible) > .tooltip.auto { visibility: visible; }
+
+/* Sonner toast */
+.tf .toast { display: flex; align-items: center; gap: 6px; width: 356px; max-width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--popover); color: var(--popover-foreground); font-size: 13px; line-height: 1.5; font-weight: 500; box-shadow: 0 4px 12px rgb(0 0 0 / .1); }
+
+/* TaskFlow layout. Same tokens, no new values. */
+.tf .column { min-height: calc(var(--spacing) * 40); padding: calc(var(--spacing) * 3); border-radius: var(--radius-xl); background: color-mix(in oklab, var(--muted) 50%, transparent); display: flex; flex-direction: column; gap: calc(var(--spacing) * 3); }
+.tf .column.over { background: var(--accent); }
+.tf .column.over .muted-text { color: var(--foreground); }
+.tf .drop-line { height: 2px; border-radius: var(--radius-4xl); background: var(--primary); }
+.tf .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--spacing) * 4); }
+.tf .jump { display: none; }
+@container (max-width: 767px) {
+  .tf .columns { grid-template-columns: minmax(0, 1fr); }
+  .tf .jump { display: grid; }
+  .tf .input, .tf .textarea { font-size: 1rem; line-height: 1.5rem; }
+  .tf .filters > * { flex: 1 1 0 !important; max-width: none !important; }
+  .tf .filters > .search, .tf .filters > .clear { flex-basis: 100% !important; }
+  .tf .toaster { justify-content: center !important; }
+}
+@container (max-width: 639px) {
+  .tf .dialog-footer { flex-direction: column-reverse; }
+  .tf .dialog-footer .btn { width: 100%; margin: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) { .tf * { transition: none !important; } }

@@ -11,6 +11,7 @@ import {
   PriorityTag,
   StatusTag,
   TokenCode,
+  ToneTag,
   formatMinutes,
   formatTime,
   useTerms,
@@ -111,9 +112,12 @@ export default function QueuesPage() {
           options={overview.map((s) => ({
             value: s.id,
             label: (
-              <Flex align="center" gap={8} style={{ padding: '4px 2px' }}>
+              <Flex align="center" gap={8}>
                 {s.name}
-                <Badge count={s.waitingCount} showZero color={s.waitingCount ? undefined : '#5B6472'} size="small" />
+                {/* Waiting count as a secondary badge, like TaskFlow's column counts. */}
+                <ToneTag tone="neutral" style={{ marginInlineEnd: 0 }}>
+                  {s.waitingCount}
+                </ToneTag>
               </Flex>
             ),
           }))}

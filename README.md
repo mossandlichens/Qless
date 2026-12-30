@@ -25,7 +25,7 @@ Queue management for any business where people wait: hospitals, salons, service 
 | Testing | Playwright end-to-end tests, axe-core accessibility scans, keyboard, reflow and text-spacing checks (`Frontend/e2e`) |
 | Accessibility | WCAG 2.2 AA: see [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | Delivery | GitHub Actions → Docker images on GHCR → Docker Compose on the server |
-| Design | [Shared Design System](shared-design/DESIGN.md) (common to TaskFlow, PaisaTrack and Qless) + [DESIGN.md](DESIGN.md) for Qless specifics |
+| Design | [Shared Design System](shared-design/DESIGN.md): the TaskFlow design system (shadcn/ui), shared by TaskFlow, PaisaTrack and Qless; Qless changes only colours. [DESIGN.md](DESIGN.md) covers Qless specifics |
 
 ## Screenshots
 
